@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.subscribers;
 
 import java.util.concurrent.atomic.AtomicReference;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.FlowableSubscriber;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
@@ -36,53 +33,45 @@ public final class SubscriberResourceWrapper<T> extends AtomicReference<Disposab
 
     @Override
     public void onSubscribe(Subscription s) {
-        if (SubscriptionHelper.setOnce(upstream, s)) {
-            downstream.onSubscribe(this);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(T t) {
-        downstream.onNext(t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable t) {
-        DisposableHelper.dispose(this);
-        downstream.onError(t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        DisposableHelper.dispose(this);
-        downstream.onComplete();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void request(long n) {
-        if (SubscriptionHelper.validate(n)) {
-            upstream.get().request(n);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void dispose() {
-        SubscriptionHelper.cancel(upstream);
-
-        DisposableHelper.dispose(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isDisposed() {
-        return upstream.get() == SubscriptionHelper.CANCELLED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void cancel() {
-        dispose();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setResource(Disposable resource) {
-        DisposableHelper.set(this, resource);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

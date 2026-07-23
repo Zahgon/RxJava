@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.subscriptions;
 
 import org.reactivestreams.Subscriber;
-
 import io.reactivex.rxjava3.annotations.Nullable;
 import io.reactivex.rxjava3.operators.QueueSubscription;
 
@@ -22,81 +20,63 @@ import io.reactivex.rxjava3.operators.QueueSubscription;
  * An empty subscription that does nothing other than validates the request amount.
  */
 public enum EmptySubscription implements QueueSubscription<Object> {
-    /** A singleton, stateless instance. */
+
+    /**
+     * A singleton, stateless instance.
+     */
     INSTANCE;
 
     @Override
     public void request(long n) {
-        SubscriptionHelper.validate(n);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void cancel() {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "EmptySubscription";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the empty subscription instance on the subscriber and then
-     * calls onError with the supplied error.
-     *
-     * <p>Make sure this is only called if the subscriber hasn't received a
-     * subscription already (there is no way of telling this).
-     *
-     * @param e the error to deliver to the subscriber
-     * @param s the target subscriber
-     */
     public static void error(Throwable e, Subscriber<?> s) {
-        s.onSubscribe(INSTANCE);
-        s.onError(e);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the empty subscription instance on the subscriber and then
-     * calls onComplete.
-     *
-     * <p>Make sure this is only called if the subscriber hasn't received a
-     * subscription already (there is no way of telling this).
-     *
-     * @param s the target subscriber
-     */
     public static void complete(Subscriber<?> s) {
-        s.onSubscribe(INSTANCE);
-        s.onComplete();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public Object poll() {
-        return null; // always empty
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isEmpty() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clear() {
-        // nothing to do
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int requestFusion(int mode) {
-        return mode & ASYNC; // accept async mode: an onComplete or onError will be signalled after anyway
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean offer(Object value) {
-        throw new UnsupportedOperationException("Should not be called!");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean offer(Object v1, Object v2) {
-        throw new UnsupportedOperationException("Should not be called!");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

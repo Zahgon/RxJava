@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.core.*;
@@ -28,10 +27,11 @@ public final class ObservableSingleMaybe<T> extends Maybe<T> {
 
     @Override
     public void subscribeActual(MaybeObserver<? super T> t) {
-        source.subscribe(new SingleElementObserver<>(t));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class SingleElementObserver<T> implements Observer<T>, Disposable {
+
         final MaybeObserver<? super T> downstream;
 
         Disposable upstream;
@@ -46,59 +46,32 @@ public final class ObservableSingleMaybe<T> extends Maybe<T> {
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            upstream.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (done) {
-                return;
-            }
-            if (value != null) {
-                done = true;
-                upstream.dispose();
-                downstream.onError(new IllegalArgumentException("Sequence contains more than one element!"));
-                return;
-            }
-            value = t;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                RxJavaPlugins.onError(t);
-                return;
-            }
-            done = true;
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-            T v = value;
-            value = null;
-            if (v == null) {
-                downstream.onComplete();
-            } else {
-                downstream.onSuccess(v);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

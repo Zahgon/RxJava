@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.functions.Consumer;
@@ -48,8 +46,7 @@ public final class ObservableRefCount<T> extends Observable<T> {
         this(source, 1, 0L, TimeUnit.NANOSECONDS, null);
     }
 
-    public ObservableRefCount(ConnectableObservable<T> source, int n, long timeout, TimeUnit unit,
-            Scheduler scheduler) {
+    public ObservableRefCount(ConnectableObservable<T> source, int n, long timeout, TimeUnit unit, Scheduler scheduler) {
         this.source = source;
         this.n = n;
         this.timeout = timeout;
@@ -59,90 +56,22 @@ public final class ObservableRefCount<T> extends Observable<T> {
 
     @Override
     protected void subscribeActual(Observer<? super T> observer) {
-
-        RefConnection conn;
-
-        boolean connect = false;
-        synchronized (this) {
-            conn = connection;
-            if (conn == null) {
-                conn = new RefConnection(this);
-                connection = conn;
-            }
-
-            long c = conn.subscriberCount;
-            if (c == 0L && conn.timer != null) {
-                conn.timer.dispose();
-            }
-            conn.subscriberCount = c + 1;
-            if (!conn.connected && c + 1 == n) {
-                connect = true;
-                conn.connected = true;
-            }
-        }
-
-        source.subscribe(new RefCountObserver<>(observer, this, conn));
-
-        if (connect) {
-            source.connect(conn);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void cancel(RefConnection rc) {
-        SequentialDisposable sd;
-        synchronized (this) {
-            if (connection == null || connection != rc) {
-                return;
-            }
-            long c = rc.subscriberCount - 1;
-            rc.subscriberCount = c;
-            if (c != 0L || !rc.connected) {
-                return;
-            }
-            if (timeout == 0L) {
-                timeout(rc);
-                return;
-            }
-            sd = new SequentialDisposable();
-            rc.timer = sd;
-        }
-
-        sd.replace(scheduler.scheduleDirect(rc, timeout, unit));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void terminated(RefConnection rc) {
-        synchronized (this) {
-            if (connection == rc) {
-                if (rc.timer != null) {
-                    rc.timer.dispose();
-                    rc.timer = null;
-                }
-                if (--rc.subscriberCount == 0) {
-                    connection = null;
-                    source.reset();
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void timeout(RefConnection rc) {
-        synchronized (this) {
-            if (rc.subscriberCount == 0 && rc == connection) {
-                connection = null;
-                Disposable connectionObject = rc.get();
-                DisposableHelper.dispose(rc);
-
-                if (connectionObject == null) {
-                    rc.disconnectedEarly = true;
-                } else {
-                    source.reset();
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class RefConnection extends AtomicReference<Disposable>
-    implements Runnable, Consumer<Disposable> {
+    static final class RefConnection extends AtomicReference<Disposable> implements Runnable, Consumer<Disposable> {
 
         private static final long serialVersionUID = -4552101107598366241L;
 
@@ -162,22 +91,16 @@ public final class ObservableRefCount<T> extends Observable<T> {
 
         @Override
         public void run() {
-            parent.timeout(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void accept(Disposable t) {
-            DisposableHelper.replace(this, t);
-            synchronized (parent) {
-                if (disconnectedEarly) {
-                    parent.source.reset();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class RefCountObserver<T>
-    extends AtomicBoolean implements Observer<T>, Disposable {
+    static final class RefCountObserver<T> extends AtomicBoolean implements Observer<T>, Disposable {
 
         private static final long serialVersionUID = -7419642935409022375L;
 
@@ -197,47 +120,32 @@ public final class ObservableRefCount<T> extends Observable<T> {
 
         @Override
         public void onNext(T t) {
-            downstream.onNext(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (compareAndSet(false, true)) {
-                parent.terminated(connection);
-                downstream.onError(t);
-            } else {
-                RxJavaPlugins.onError(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (compareAndSet(false, true)) {
-                parent.terminated(connection);
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            upstream.dispose();
-            if (compareAndSet(false, true)) {
-                parent.cancel(connection);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(upstream, d)) {
-                this.upstream = d;
-
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

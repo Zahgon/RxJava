@@ -10,15 +10,12 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.processors;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.*;
 import java.util.concurrent.locks.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.annotations.*;
 import io.reactivex.rxjava3.exceptions.MissingBackpressureException;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
@@ -60,19 +57,19 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * processor.onNext(1);
  * // this will "clear" the cache
  * processor.onNext(EMPTY);
- * 
+ *
  * TestSubscriber&lt;Integer&gt; ts2 = flowable.test();
- * 
+ *
  * processor.onNext(2);
  * processor.onComplete();
- * 
+ *
  * // ts1 received both non-empty items
  * ts1.assertResult(1, 2);
- * 
+ *
  * // ts2 received only 2 even though the current item was EMPTY
  * // when it got subscribed
  * ts2.assertResult(2);
- * 
+ *
  * // Subscribers coming after the processor was terminated receive
  * // no items and only the onComplete event in this case.
  * flowable.test().assertResult();
@@ -126,41 +123,42 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * <p>
  * Example usage:
  * <pre> {@code
-
-  // subscriber will receive all events.
-  BehaviorProcessor<Object> processor = BehaviorProcessor.create("default");
-  processor.subscribe(subscriber);
-  processor.onNext("one");
-  processor.onNext("two");
-  processor.onNext("three");
-
-  // subscriber will receive the "one", "two" and "three" events, but not "zero"
-  BehaviorProcessor<Object> processor = BehaviorProcessor.create("default");
-  processor.onNext("zero");
-  processor.onNext("one");
-  processor.subscribe(subscriber);
-  processor.onNext("two");
-  processor.onNext("three");
-
-  // subscriber will receive only onComplete
-  BehaviorProcessor<Object> processor = BehaviorProcessor.create("default");
-  processor.onNext("zero");
-  processor.onNext("one");
-  processor.onComplete();
-  processor.subscribe(subscriber);
-
-  // subscriber will receive only onError
-  BehaviorProcessor<Object> processor = BehaviorProcessor.create("default");
-  processor.onNext("zero");
-  processor.onNext("one");
-  processor.onError(new RuntimeException("error"));
-  processor.subscribe(subscriber);
-  } </pre>
+ *
+ *  // subscriber will receive all events.
+ *  BehaviorProcessor<Object> processor = BehaviorProcessor.create("default");
+ *  processor.subscribe(subscriber);
+ *  processor.onNext("one");
+ *  processor.onNext("two");
+ *  processor.onNext("three");
+ *
+ *  // subscriber will receive the "one", "two" and "three" events, but not "zero"
+ *  BehaviorProcessor<Object> processor = BehaviorProcessor.create("default");
+ *  processor.onNext("zero");
+ *  processor.onNext("one");
+ *  processor.subscribe(subscriber);
+ *  processor.onNext("two");
+ *  processor.onNext("three");
+ *
+ *  // subscriber will receive only onComplete
+ *  BehaviorProcessor<Object> processor = BehaviorProcessor.create("default");
+ *  processor.onNext("zero");
+ *  processor.onNext("one");
+ *  processor.onComplete();
+ *  processor.subscribe(subscriber);
+ *
+ *  // subscriber will receive only onError
+ *  BehaviorProcessor<Object> processor = BehaviorProcessor.create("default");
+ *  processor.onNext("zero");
+ *  processor.onNext("one");
+ *  processor.onError(new RuntimeException("error"));
+ *  processor.subscribe(subscriber);
+ *  } </pre>
  *
  * @param <T>
  *          the type of item expected to be observed and emitted by the Processor
  */
 public final class BehaviorProcessor<@NonNull T> extends FlowableProcessor<T> {
+
     final AtomicReference<BehaviorSubscription<T>[]> subscribers;
 
     static final Object[] EMPTY_ARRAY = new Object[0];
@@ -172,7 +170,9 @@ public final class BehaviorProcessor<@NonNull T> extends FlowableProcessor<T> {
     static final BehaviorSubscription[] TERMINATED = new BehaviorSubscription[0];
 
     final ReadWriteLock lock;
+
     final Lock readLock;
+
     final Lock writeLock;
 
     final AtomicReference<Object> value;
@@ -181,36 +181,16 @@ public final class BehaviorProcessor<@NonNull T> extends FlowableProcessor<T> {
 
     long index;
 
-    /**
-     * Creates a {@link BehaviorProcessor} without a default item.
-     *
-     * @param <T>
-     *            the type of item the BehaviorProcessor will emit
-     * @return the constructed {@link BehaviorProcessor}
-     */
     @CheckReturnValue
     @NonNull
     public static <T> BehaviorProcessor<T> create() {
-        return new BehaviorProcessor<>();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a {@link BehaviorProcessor} that emits the last item it observed and all subsequent items to each
-     * {@link Subscriber} that subscribes to it.
-     *
-     * @param <T>
-     *            the type of item the BehaviorProcessor will emit
-     * @param defaultValue
-     *            the item that will be emitted first to any {@link Subscriber} as long as the
-     *            {@link BehaviorProcessor} has not yet observed any items from its source {@code Observable}
-     * @return the constructed {@link BehaviorProcessor}
-     * @throws NullPointerException if {@code defaultValue} is {@code null}
-     */
     @CheckReturnValue
     @NonNull
     public static <@NonNull T> BehaviorProcessor<T> createDefault(T defaultValue) {
-        Objects.requireNonNull(defaultValue, "defaultValue is null");
-        return new BehaviorProcessor<>(defaultValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -240,229 +220,92 @@ public final class BehaviorProcessor<@NonNull T> extends FlowableProcessor<T> {
 
     @Override
     protected void subscribeActual(@NonNull Subscriber<? super T> s) {
-        BehaviorSubscription<T> bs = new BehaviorSubscription<>(s, this);
-        s.onSubscribe(bs);
-        if (add(bs)) {
-            if (bs.cancelled) {
-                remove(bs);
-            } else {
-                bs.emitFirst();
-            }
-        } else {
-            Throwable ex = terminalEvent.get();
-            if (ex == ExceptionHelper.TERMINATED) {
-                s.onComplete();
-            } else {
-                s.onError(ex);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSubscribe(@NonNull Subscription s) {
-        if (terminalEvent.get() != null) {
-            s.cancel();
-            return;
-        }
-        s.request(Long.MAX_VALUE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(@NonNull T t) {
-        ExceptionHelper.nullCheck(t, "onNext called with a null value.");
-
-        if (terminalEvent.get() != null) {
-            return;
-        }
-        Object o = NotificationLite.next(t);
-        setCurrent(o);
-        for (BehaviorSubscription<T> bs : subscribers.get()) {
-            bs.emitNext(o, index);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(@NonNull Throwable t) {
-        ExceptionHelper.nullCheck(t, "onError called with a null Throwable.");
-        if (!terminalEvent.compareAndSet(null, t)) {
-            RxJavaPlugins.onError(t);
-            return;
-        }
-        Object o = NotificationLite.error(t);
-        for (BehaviorSubscription<T> bs : terminate(o)) {
-            bs.emitNext(o, index);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        if (!terminalEvent.compareAndSet(null, ExceptionHelper.TERMINATED)) {
-            return;
-        }
-        Object o = NotificationLite.complete();
-        for (BehaviorSubscription<T> bs : terminate(o)) {
-            bs.emitNext(o, index);  // relaxed read okay since this is the only mutator thread
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Tries to emit the item to all currently subscribed {@link Subscriber}s if all of them
-     * has requested some value, returns {@code false} otherwise.
-     * <p>
-     * This method should be called in a sequential manner just like the {@code onXXX} methods
-     * of this {@code BehaviorProcessor}.
-     * <p>History: 2.0.8 - experimental
-     * @param t the item to emit, not {@code null}
-     * @return {@code true} if the item was emitted to all {@code Subscriber}s
-     * @throws NullPointerException if {@code t} is {@code null}
-     * @since 2.2
-     */
     @CheckReturnValue
     public boolean offer(@NonNull T t) {
-        ExceptionHelper.nullCheck(t, "offer called with a null value.");
-
-        BehaviorSubscription<T>[] array = subscribers.get();
-
-        for (BehaviorSubscription<T> s : array) {
-            if (s.isFull()) {
-                return false;
-            }
-        }
-
-        Object o = NotificationLite.next(t);
-        setCurrent(o);
-        for (BehaviorSubscription<T> bs : array) {
-            bs.emitNext(o, index);
-        }
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasSubscribers() {
-        return subscribers.get().length != 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @CheckReturnValue
-    /* test support*/ int subscriberCount() {
-        return subscribers.get().length;
+    /* test support*/
+    int subscriberCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @Nullable
     @CheckReturnValue
     public Throwable getThrowable() {
-        Object o = value.get();
-        if (NotificationLite.isError(o)) {
-            return NotificationLite.getError(o);
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a single value the BehaviorProcessor currently has or null if no such value exists.
-     * <p>The method is thread-safe.
-     * @return a single value the BehaviorProcessor currently has or null if no such value exists
-     */
     @Nullable
     @CheckReturnValue
     public T getValue() {
-        Object o = value.get();
-        if (NotificationLite.isComplete(o) || NotificationLite.isError(o)) {
-            return null;
-        }
-        return NotificationLite.getValue(o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasComplete() {
-        Object o = value.get();
-        return NotificationLite.isComplete(o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasThrowable() {
-        Object o = value.get();
-        return NotificationLite.isError(o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if the BehaviorProcessor has any value.
-     * <p>The method is thread-safe.
-     * @return true if the BehaviorProcessor has any value
-     */
     @CheckReturnValue
     public boolean hasValue() {
-        Object o = value.get();
-        return o != null && !NotificationLite.isComplete(o) && !NotificationLite.isError(o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean add(BehaviorSubscription<T> rs) {
-        for (;;) {
-            BehaviorSubscription<T>[] a = subscribers.get();
-            if (a == TERMINATED) {
-                return false;
-            }
-            int len = a.length;
-            @SuppressWarnings("unchecked")
-            BehaviorSubscription<T>[] b = new BehaviorSubscription[len + 1];
-            System.arraycopy(a, 0, b, 0, len);
-            b[len] = rs;
-            if (subscribers.compareAndSet(a, b)) {
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     void remove(BehaviorSubscription<T> rs) {
-        for (;;) {
-            BehaviorSubscription<T>[] a = subscribers.get();
-            int len = a.length;
-            if (len == 0) {
-                return;
-            }
-            int j = -1;
-            for (int i = 0; i < len; i++) {
-                if (a[i] == rs) {
-                    j = i;
-                    break;
-                }
-            }
-
-            if (j < 0) {
-                return;
-            }
-            BehaviorSubscription<T>[] b;
-            if (len == 1) {
-                b = EMPTY;
-            } else {
-                b = new BehaviorSubscription[len - 1];
-                System.arraycopy(a, 0, b, 0, j);
-                System.arraycopy(a, j + 1, b, j, len - j - 1);
-            }
-            if (subscribers.compareAndSet(a, b)) {
-                return;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     BehaviorSubscription<T>[] terminate(Object terminalValue) {
-
-        setCurrent(terminalValue);
-
-        return subscribers.getAndSet(TERMINATED);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void setCurrent(Object o) {
-        Lock wl = writeLock;
-        wl.lock();
-        index++;
-        value.lazySet(o);
-        wl.unlock();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class BehaviorSubscription<@NonNull T> extends AtomicLong implements Subscription, NonThrowingPredicate<Object> {
@@ -470,10 +313,13 @@ public final class BehaviorProcessor<@NonNull T> extends FlowableProcessor<T> {
         private static final long serialVersionUID = 3293175281126227086L;
 
         final Subscriber<? super T> downstream;
+
         final BehaviorProcessor<T> state;
 
         boolean next;
+
         boolean emitting;
+
         AppendOnlyLinkedArrayList<Object> queue;
 
         boolean fastPath;
@@ -489,132 +335,33 @@ public final class BehaviorProcessor<@NonNull T> extends FlowableProcessor<T> {
 
         @Override
         public void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                BackpressureHelper.add(this, n);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            if (!cancelled) {
-                cancelled = true;
-
-                state.remove(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void emitFirst() {
-            if (cancelled) {
-                return;
-            }
-            Object o;
-            synchronized (this) {
-                if (cancelled) {
-                    return;
-                }
-                if (next) {
-                    return;
-                }
-
-                BehaviorProcessor<T> s = state;
-
-                Lock readLock = s.readLock;
-                readLock.lock();
-                index = s.index;
-                o = s.value.get();
-                readLock.unlock();
-
-                emitting = o != null;
-                next = true;
-            }
-
-            if (o != null) {
-                if (test(o)) {
-                    return;
-                }
-
-                emitLoop();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void emitNext(Object value, long stateIndex) {
-            if (cancelled) {
-                return;
-            }
-            if (!fastPath) {
-                synchronized (this) {
-                    if (cancelled) {
-                        return;
-                    }
-                    if (index == stateIndex) {
-                        return;
-                    }
-                    if (emitting) {
-                        AppendOnlyLinkedArrayList<Object> q = queue;
-                        if (q == null) {
-                            q = new AppendOnlyLinkedArrayList<>(4);
-                            queue = q;
-                        }
-                        q.add(value);
-                        return;
-                    }
-                    next = true;
-                }
-                fastPath = true;
-            }
-
-            test(value);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean test(Object o) {
-            if (cancelled) {
-                return true;
-            }
-
-            if (NotificationLite.isComplete(o)) {
-                downstream.onComplete();
-                return true;
-            } else
-            if (NotificationLite.isError(o)) {
-                downstream.onError(NotificationLite.getError(o));
-                return true;
-            }
-
-            long r = get();
-            if (r != 0L) {
-                downstream.onNext(NotificationLite.<T>getValue(o));
-                if (r != Long.MAX_VALUE) {
-                    decrementAndGet();
-                }
-                return false;
-            }
-            cancel();
-            downstream.onError(MissingBackpressureException.createDefault());
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void emitLoop() {
-            for (;;) {
-                if (cancelled) {
-                    return;
-                }
-                AppendOnlyLinkedArrayList<Object> q;
-                synchronized (this) {
-                    q = queue;
-                    if (q == null) {
-                        emitting = false;
-                        return;
-                    }
-                    queue = null;
-                }
-
-                q.forEachWhile(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public boolean isFull() {
-            return get() == 0L;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

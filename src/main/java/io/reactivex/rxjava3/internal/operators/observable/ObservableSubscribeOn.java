@@ -10,16 +10,15 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
 
 public final class ObservableSubscribeOn<T> extends AbstractObservableWithUpstream<T, T> {
+
     final Scheduler scheduler;
 
     public ObservableSubscribeOn(ObservableSource<T> source, Scheduler scheduler) {
@@ -29,16 +28,13 @@ public final class ObservableSubscribeOn<T> extends AbstractObservableWithUpstre
 
     @Override
     public void subscribeActual(final Observer<? super T> observer) {
-        final SubscribeOnObserver<T> parent = new SubscribeOnObserver<>(observer);
-
-        observer.onSubscribe(parent);
-
-        parent.setDisposable(scheduler.scheduleDirect(new SubscribeTask(parent)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class SubscribeOnObserver<T> extends AtomicReference<Disposable> implements Observer<T>, Disposable {
 
         private static final long serialVersionUID = 8094547886072529208L;
+
         final Observer<? super T> downstream;
 
         final AtomicReference<Disposable> upstream;
@@ -50,41 +46,41 @@ public final class ObservableSubscribeOn<T> extends AbstractObservableWithUpstre
 
         @Override
         public void onSubscribe(Disposable d) {
-            DisposableHelper.setOnce(this.upstream, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            downstream.onNext(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(upstream);
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return DisposableHelper.isDisposed(get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void setDisposable(Disposable d) {
-            DisposableHelper.setOnce(this, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     final class SubscribeTask implements Runnable {
+
         private final SubscribeOnObserver<T> parent;
 
         SubscribeTask(SubscribeOnObserver<T> parent) {
@@ -93,7 +89,7 @@ public final class ObservableSubscribeOn<T> extends AbstractObservableWithUpstre
 
         @Override
         public void run() {
-            source.subscribe(parent);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

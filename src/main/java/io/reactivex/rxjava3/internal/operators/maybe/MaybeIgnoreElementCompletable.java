@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.maybe;
 
 import io.reactivex.rxjava3.core.*;
@@ -34,12 +33,12 @@ public final class MaybeIgnoreElementCompletable<T> extends Completable implemen
 
     @Override
     protected void subscribeActual(CompletableObserver observer) {
-        source.subscribe(new IgnoreMaybeObserver<>(observer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Maybe<T> fuseToMaybe() {
-        return RxJavaPlugins.onAssembly(new MaybeIgnoreElement<>(source));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class IgnoreMaybeObserver<T> implements MaybeObserver<T>, Disposable {
@@ -54,42 +53,32 @@ public final class MaybeIgnoreElementCompletable<T> extends Completable implemen
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            upstream = DisposableHelper.DISPOSED;
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            upstream = DisposableHelper.DISPOSED;
-            downstream.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            upstream = DisposableHelper.DISPOSED;
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            upstream.dispose();
-            upstream = DisposableHelper.DISPOSED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
-
 }

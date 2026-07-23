@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.maybe;
 
 import io.reactivex.rxjava3.core.*;
@@ -22,11 +21,10 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 /**
  * Signals true if the source Maybe signals onComplete, signals false if the source Maybe
  * signals onSuccess.
- * 
+ *
  * @param <T> the value type
  */
-public final class MaybeIsEmptySingle<T> extends Single<Boolean>
-implements HasUpstreamMaybeSource<T>, FuseToMaybe<Boolean> {
+public final class MaybeIsEmptySingle<T> extends Single<Boolean> implements HasUpstreamMaybeSource<T>, FuseToMaybe<Boolean> {
 
     final MaybeSource<T> source;
 
@@ -36,21 +34,20 @@ implements HasUpstreamMaybeSource<T>, FuseToMaybe<Boolean> {
 
     @Override
     public MaybeSource<T> source() {
-        return source;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Maybe<Boolean> fuseToMaybe() {
-        return RxJavaPlugins.onAssembly(new MaybeIsEmpty<>(source));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void subscribeActual(SingleObserver<? super Boolean> observer) {
-        source.subscribe(new IsEmptyMaybeObserver<>(observer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class IsEmptyMaybeObserver<T>
-    implements MaybeObserver<T>, Disposable {
+    static final class IsEmptyMaybeObserver<T> implements MaybeObserver<T>, Disposable {
 
         final SingleObserver<? super Boolean> downstream;
 
@@ -62,40 +59,32 @@ implements HasUpstreamMaybeSource<T>, FuseToMaybe<Boolean> {
 
         @Override
         public void dispose() {
-            upstream.dispose();
-            upstream = DisposableHelper.DISPOSED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            upstream = DisposableHelper.DISPOSED;
-            downstream.onSuccess(false);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            upstream = DisposableHelper.DISPOSED;
-            downstream.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            upstream = DisposableHelper.DISPOSED;
-            downstream.onSuccess(true);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

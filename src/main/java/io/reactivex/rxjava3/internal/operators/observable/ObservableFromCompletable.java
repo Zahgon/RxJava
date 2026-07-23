@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.core.*;
@@ -34,17 +33,15 @@ public final class ObservableFromCompletable<T> extends Observable<T> implements
 
     @Override
     public CompletableSource source() {
-        return source;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void subscribeActual(Observer<? super T> observer) {
-        source.subscribe(new FromCompletableObserver<T>(observer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static final class FromCompletableObserver<T>
-    extends AbstractEmptyQueueFuseable<T>
-    implements CompletableObserver {
+    public static final class FromCompletableObserver<T> extends AbstractEmptyQueueFuseable<T> implements CompletableObserver {
 
         final Observer<? super T> downstream;
 
@@ -56,34 +53,27 @@ public final class ObservableFromCompletable<T> extends Observable<T> implements
 
         @Override
         public void dispose() {
-            upstream.dispose();
-            upstream = DisposableHelper.DISPOSED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            upstream = DisposableHelper.DISPOSED;
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            upstream = DisposableHelper.DISPOSED;
-            downstream.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

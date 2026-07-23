@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.subjects;
 
 import io.reactivex.rxjava3.annotations.Nullable;
@@ -26,14 +25,27 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  *
  * @param <T> the item value type
  */
-/* public */ final class SerializedSubject<T> extends Subject<T> implements NonThrowingPredicate<Object> {
-    /** The actual subscriber to serialize Subscriber calls to. */
+/* public */
+final class SerializedSubject<T> extends Subject<T> implements NonThrowingPredicate<Object> {
+
+    /**
+     * The actual subscriber to serialize Subscriber calls to.
+     */
     final Subject<T> actual;
-    /** Indicates an emission is going on, guarded by this. */
+
+    /**
+     * Indicates an emission is going on, guarded by this.
+     */
     boolean emitting;
-    /** If not null, it holds the missed NotificationLite events. */
+
+    /**
+     * If not null, it holds the missed NotificationLite events.
+     */
     AppendOnlyLinkedArrayList<Object> queue;
-    /** Indicates a terminal event has been received and all further events will be dropped. */
+
+    /**
+     * Indicates a terminal event has been received and all further events will be dropped.
+     */
     volatile boolean done;
 
     /**
@@ -46,160 +58,56 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
     @Override
     protected void subscribeActual(Observer<? super T> observer) {
-        actual.subscribe(observer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSubscribe(Disposable d) {
-        boolean cancel;
-        if (!done) {
-            synchronized (this) {
-                if (done) {
-                    cancel = true;
-                } else {
-                    if (emitting) {
-                        AppendOnlyLinkedArrayList<Object> q = queue;
-                        if (q == null) {
-                            q = new AppendOnlyLinkedArrayList<>(4);
-                            queue = q;
-                        }
-                        q.add(NotificationLite.disposable(d));
-                        return;
-                    }
-                    emitting = true;
-                    cancel = false;
-                }
-            }
-        } else {
-            cancel = true;
-        }
-        if (cancel) {
-            d.dispose();
-        } else {
-            actual.onSubscribe(d);
-            emitLoop();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(T t) {
-        if (done) {
-            return;
-        }
-        synchronized (this) {
-            if (done) {
-                return;
-            }
-            if (emitting) {
-                AppendOnlyLinkedArrayList<Object> q = queue;
-                if (q == null) {
-                    q = new AppendOnlyLinkedArrayList<>(4);
-                    queue = q;
-                }
-                q.add(NotificationLite.next(t));
-                return;
-            }
-            emitting = true;
-        }
-        actual.onNext(t);
-        emitLoop();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable t) {
-        if (done) {
-            RxJavaPlugins.onError(t);
-            return;
-        }
-        boolean reportError;
-        synchronized (this) {
-            if (done) {
-                reportError = true;
-            } else {
-                done = true;
-                if (emitting) {
-                    AppendOnlyLinkedArrayList<Object> q = queue;
-                    if (q == null) {
-                        q = new AppendOnlyLinkedArrayList<>(4);
-                        queue = q;
-                    }
-                    q.setFirst(NotificationLite.error(t));
-                    return;
-                }
-                reportError = false;
-                emitting = true;
-            }
-        }
-        if (reportError) {
-            RxJavaPlugins.onError(t);
-            return;
-        }
-        actual.onError(t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        if (done) {
-            return;
-        }
-        synchronized (this) {
-            if (done) {
-                return;
-            }
-            done = true;
-            if (emitting) {
-                AppendOnlyLinkedArrayList<Object> q = queue;
-                if (q == null) {
-                    q = new AppendOnlyLinkedArrayList<>(4);
-                    queue = q;
-                }
-                q.add(NotificationLite.complete());
-                return;
-            }
-            emitting = true;
-        }
-        actual.onComplete();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Loops until all notifications in the queue has been processed. */
     void emitLoop() {
-        for (;;) {
-            AppendOnlyLinkedArrayList<Object> q;
-            synchronized (this) {
-                q = queue;
-                if (q == null) {
-                    emitting = false;
-                    return;
-                }
-                queue = null;
-            }
-            q.forEachWhile(this);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean test(Object o) {
-        return NotificationLite.acceptFull(o, actual);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasObservers() {
-        return actual.hasObservers();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasThrowable() {
-        return actual.hasThrowable();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @Nullable
     public Throwable getThrowable() {
-        return actual.getThrowable();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasComplete() {
-        return actual.hasComplete();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.annotations.*;
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -34,8 +31,7 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * @param <T> the value type of the sources
  * @param <R> the result type
  */
-public final class FlowableCombineLatest<T, R>
-extends Flowable<R> {
+public final class FlowableCombineLatest<T, R> extends Flowable<R> {
 
     @Nullable
     final Publisher<? extends T>[] array;
@@ -49,9 +45,7 @@ extends Flowable<R> {
 
     final boolean delayErrors;
 
-    public FlowableCombineLatest(@NonNull Publisher<? extends T>[] array,
-                    @NonNull Function<? super Object[], ? extends R> combiner,
-                    int bufferSize, boolean delayErrors) {
+    public FlowableCombineLatest(@NonNull Publisher<? extends T>[] array, @NonNull Function<? super Object[], ? extends R> combiner, int bufferSize, boolean delayErrors) {
         this.array = array;
         this.iterable = null;
         this.combiner = combiner;
@@ -59,9 +53,7 @@ extends Flowable<R> {
         this.delayErrors = delayErrors;
     }
 
-    public FlowableCombineLatest(@NonNull Iterable<? extends Publisher<? extends T>> iterable,
-                    @NonNull Function<? super Object[], ? extends R> combiner,
-                    int bufferSize, boolean delayErrors) {
+    public FlowableCombineLatest(@NonNull Iterable<? extends Publisher<? extends T>> iterable, @NonNull Function<? super Object[], ? extends R> combiner, int bufferSize, boolean delayErrors) {
         this.array = null;
         this.iterable = iterable;
         this.combiner = combiner;
@@ -72,50 +64,10 @@ extends Flowable<R> {
     @SuppressWarnings("unchecked")
     @Override
     public void subscribeActual(Subscriber<? super R> s) {
-        Publisher<? extends T>[] sources = array;
-        int count;
-        if (sources == null) {
-            count = 0;
-            sources = new Publisher[8];
-
-            try {
-                for (Publisher<? extends T> p : iterable) {
-                    if (count == sources.length) {
-                        Publisher<? extends T>[] b = new Publisher[count + (count >> 2)];
-                        System.arraycopy(sources, 0, b, 0, count);
-                        sources = b;
-                    }
-                    sources[count++] = Objects.requireNonNull(p, "The Iterator returned a null Publisher");
-                }
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                EmptySubscription.error(ex, s);
-                return;
-            }
-
-        } else {
-            count = sources.length;
-        }
-
-        if (count == 0) {
-            EmptySubscription.complete(s);
-            return;
-        }
-        if (count == 1) {
-            sources[0].subscribe(new MapSubscriber<>(s, new SingletonArrayFunc()));
-            return;
-        }
-
-        CombineLatestCoordinator<T, R> coordinator =
-                new CombineLatestCoordinator<>(s, combiner, count, bufferSize, delayErrors);
-
-        s.onSubscribe(coordinator);
-
-        coordinator.subscribe(sources, count);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class CombineLatestCoordinator<T, R>
-    extends BasicIntQueueSubscription<R> {
+    static final class CombineLatestCoordinator<T, R> extends BasicIntQueueSubscription<R> {
 
         private static final long serialVersionUID = -5082275438355852221L;
 
@@ -145,9 +97,7 @@ extends Flowable<R> {
 
         final AtomicThrowable error;
 
-        CombineLatestCoordinator(Subscriber<? super R> actual,
-                Function<? super Object[], ? extends R> combiner, int n,
-                int bufferSize, boolean delayErrors) {
+        CombineLatestCoordinator(Subscriber<? super R> actual, Function<? super Object[], ? extends R> combiner, int n, int bufferSize, boolean delayErrors) {
             this.downstream = actual;
             this.combiner = combiner;
             @SuppressWarnings("unchecked")
@@ -159,304 +109,81 @@ extends Flowable<R> {
             this.latest = new Object[n];
             this.queue = new SpscLinkedArrayQueue<>(bufferSize);
             this.requested = new AtomicLong();
-            this.error = new  AtomicThrowable();
+            this.error = new AtomicThrowable();
             this.delayErrors = delayErrors;
         }
 
         @Override
         public void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                BackpressureHelper.add(requested, n);
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            cancelled = true;
-            cancelAll();
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void subscribe(Publisher<? extends T>[] sources, int n) {
-            CombineLatestInnerSubscriber<T>[] a = subscribers;
-
-            for (int i = 0; i < n; i++) {
-                if (done || cancelled) {
-                    return;
-                }
-                sources[i].subscribe(a[i]);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerValue(int index, T value) {
-
-            boolean replenishInsteadOfDrain;
-
-            synchronized (this) {
-                Object[] os = latest;
-
-                int localNonEmptySources = nonEmptySources;
-
-                if (os[index] == null) {
-                    localNonEmptySources++;
-                    nonEmptySources = localNonEmptySources;
-                }
-
-                os[index] = value;
-
-                if (os.length == localNonEmptySources) {
-
-                    queue.offer(subscribers[index], os.clone());
-
-                    replenishInsteadOfDrain = false;
-                } else {
-                    replenishInsteadOfDrain = true;
-                }
-            }
-
-            if (replenishInsteadOfDrain) {
-                subscribers[index].requestOne();
-            } else {
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerComplete(int index) {
-            synchronized (this) {
-                Object[] os = latest;
-
-                if (os[index] != null) {
-                    int localCompletedSources = completedSources + 1;
-
-                    if (localCompletedSources == os.length) {
-                        done = true;
-                    } else {
-                        completedSources = localCompletedSources;
-                        return;
-                    }
-                } else {
-                    done = true;
-                }
-            }
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerError(int index, Throwable e) {
-
-            if (ExceptionHelper.addThrowable(error, e)) {
-                if (!delayErrors) {
-                    cancelAll();
-                    done = true;
-                    drain();
-                } else {
-                    innerComplete(index);
-                }
-            } else {
-                RxJavaPlugins.onError(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drainOutput() {
-            final Subscriber<? super R> a = downstream;
-            final SpscLinkedArrayQueue<Object> q = queue;
-
-            int missed = 1;
-
-            for (;;) {
-
-                if (cancelled) {
-                    q.clear();
-                    return;
-                }
-
-                Throwable ex = error.get();
-                if (ex != null) {
-                    q.clear();
-
-                    a.onError(ex);
-                    return;
-                }
-
-                boolean d = done;
-
-                boolean empty = q.isEmpty();
-
-                if (!empty) {
-                    a.onNext(null);
-                }
-
-                if (d && empty) {
-                    a.onComplete();
-                    return;
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @SuppressWarnings("unchecked")
         void drainAsync() {
-            final Subscriber<? super R> a = downstream;
-            final SpscLinkedArrayQueue<Object> q = queue;
-
-            int missed = 1;
-
-            for (;;) {
-
-                long r = requested.get();
-                long e = 0L;
-
-                while (e != r) {
-                    boolean d = done;
-
-                    Object v = q.poll();
-
-                    boolean empty = v == null;
-
-                    if (checkTerminated(d, empty, a, q)) {
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    T[] va = (T[])q.poll();
-
-                    R w;
-
-                    try {
-                        w = Objects.requireNonNull(combiner.apply(va), "The combiner returned a null value");
-                    } catch (Throwable ex) {
-                        Exceptions.throwIfFatal(ex);
-
-                        cancelAll();
-                        ExceptionHelper.addThrowable(error, ex);
-                        ex = ExceptionHelper.terminate(error);
-
-                        a.onError(ex);
-                        return;
-                    }
-
-                    a.onNext(w);
-
-                    ((CombineLatestInnerSubscriber<T>)v).requestOne();
-
-                    e++;
-                }
-
-                if (e == r) {
-                    if (checkTerminated(done, q.isEmpty(), a, q)) {
-                        return;
-                    }
-                }
-
-                if (e != 0L && r != Long.MAX_VALUE) {
-                    requested.addAndGet(-e);
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            if (outputFused) {
-                drainOutput();
-            } else {
-                drainAsync();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         boolean checkTerminated(boolean d, boolean empty, Subscriber<?> a, SpscLinkedArrayQueue<?> q) {
-            if (cancelled) {
-                cancelAll();
-                q.clear();
-                error.tryTerminateAndReport();
-                return true;
-            }
-
-            if (d) {
-                if (delayErrors) {
-                    if (empty) {
-                        cancelAll();
-                        error.tryTerminateConsumer(a);
-                        return true;
-                    }
-                } else {
-                    Throwable e = ExceptionHelper.terminate(error);
-
-                    if (e != null && e != ExceptionHelper.TERMINATED) {
-                        cancelAll();
-                        q.clear();
-                        a.onError(e);
-                        return true;
-                    } else
-                    if (empty) {
-                        cancelAll();
-
-                        a.onComplete();
-                        return true;
-                    }
-                }
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cancelAll() {
-            for (CombineLatestInnerSubscriber<T> inner : subscribers) {
-                inner.cancel();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int requestedMode) {
-            if ((requestedMode & BOUNDARY) != 0) {
-                return NONE;
-            }
-            int m = requestedMode & ASYNC;
-            outputFused = m != 0;
-            return m;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Nullable
         @SuppressWarnings("unchecked")
         @Override
         public R poll() throws Throwable {
-            Object e = queue.poll();
-            if (e == null) {
-                return null;
-            }
-            T[] a = (T[])queue.poll();
-            R r = Objects.requireNonNull(combiner.apply(a), "The combiner returned a null value");
-            ((CombineLatestInnerSubscriber<T>)e).requestOne();
-            return r;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void clear() {
-            queue.clear();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isEmpty() {
-            return queue.isEmpty();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class CombineLatestInnerSubscriber<T>
-    extends AtomicReference<Subscription>
-            implements FlowableSubscriber<T> {
+    static final class CombineLatestInnerSubscriber<T> extends AtomicReference<Subscription> implements FlowableSubscriber<T> {
 
         private static final long serialVersionUID = -8730235182291002949L;
 
@@ -479,45 +206,38 @@ extends Flowable<R> {
 
         @Override
         public void onSubscribe(Subscription s) {
-            SubscriptionHelper.setOnce(this, s, prefetch);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            parent.innerValue(index, t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            parent.innerError(index, t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            parent.innerComplete(index);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void cancel() {
-            SubscriptionHelper.cancel(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void requestOne() {
-
-            int p = produced + 1;
-            if (p == limit) {
-                produced = 0;
-                get().request(p);
-            } else {
-                produced = p;
-            }
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     final class SingletonArrayFunc implements Function<T, R> {
+
         @Override
         public R apply(T t) throws Throwable {
-            return combiner.apply(new Object[] { t });
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

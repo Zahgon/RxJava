@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
 import io.reactivex.rxjava3.internal.util.BackpressureHelper;
@@ -27,7 +24,7 @@ import io.reactivex.rxjava3.internal.util.BackpressureHelper;
  *
  * @param <T> the value type emitted
  */
-public final class FlowableSubscribeOn<T> extends AbstractFlowableWithUpstream<T , T> {
+public final class FlowableSubscribeOn<T> extends AbstractFlowableWithUpstream<T, T> {
 
     final Scheduler scheduler;
 
@@ -41,15 +38,10 @@ public final class FlowableSubscribeOn<T> extends AbstractFlowableWithUpstream<T
 
     @Override
     public void subscribeActual(final Subscriber<? super T> s) {
-        Scheduler.Worker w = scheduler.createWorker();
-        final SubscribeOnSubscriber<T> sos = new SubscribeOnSubscriber<>(s, w, source, nonScheduledRequests);
-        s.onSubscribe(sos);
-
-        w.schedule(sos);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class SubscribeOnSubscriber<T> extends AtomicReference<Thread>
-    implements FlowableSubscriber<T>, Subscription, Runnable {
+    static final class SubscribeOnSubscriber<T> extends AtomicReference<Thread> implements FlowableSubscriber<T>, Subscription, Runnable {
 
         private static final long serialVersionUID = 8094547886072529208L;
 
@@ -76,74 +68,47 @@ public final class FlowableSubscribeOn<T> extends AbstractFlowableWithUpstream<T
 
         @Override
         public void run() {
-            lazySet(Thread.currentThread());
-            Publisher<T> src = source;
-            source = null;
-            src.subscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.setOnce(this.upstream, s)) {
-                long r = requested.getAndSet(0L);
-                if (r != 0L) {
-                    requestUpstream(r, s);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            downstream.onNext(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            downstream.onError(t);
-            worker.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            downstream.onComplete();
-            worker.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(final long n) {
-            if (SubscriptionHelper.validate(n)) {
-                Subscription s = this.upstream.get();
-                if (s != null) {
-                    requestUpstream(n, s);
-                } else {
-                    BackpressureHelper.add(requested, n);
-                    s = this.upstream.get();
-                    if (s != null) {
-                        long r = requested.getAndSet(0L);
-                        if (r != 0L) {
-                            requestUpstream(r, s);
-                        }
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void requestUpstream(final long n, final Subscription s) {
-            if (nonScheduledRequests || Thread.currentThread() == get()) {
-                s.request(n);
-            } else {
-                worker.schedule(new Request(s, n));
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            SubscriptionHelper.cancel(upstream);
-            worker.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         static final class Request implements Runnable {
+
             final Subscription upstream;
+
             final long n;
 
             Request(Subscription s, long n) {
@@ -153,7 +118,7 @@ public final class FlowableSubscribeOn<T> extends AbstractFlowableWithUpstream<T
 
             @Override
             public void run() {
-                upstream.request(n);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

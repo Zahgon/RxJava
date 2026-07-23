@@ -10,20 +10,19 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import org.reactivestreams.Subscriber;
-
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.exceptions.*;
 import io.reactivex.rxjava3.functions.Function;
 import io.reactivex.rxjava3.internal.subscribers.SinglePostCompleteSubscriber;
-
 import java.util.Objects;
 
 public final class FlowableOnErrorReturn<T> extends AbstractFlowableWithUpstream<T, T> {
+
     final Function<? super Throwable, ? extends T> valueSupplier;
+
     public FlowableOnErrorReturn(Flowable<T> source, Function<? super Throwable, ? extends T> valueSupplier) {
         super(source);
         this.valueSupplier = valueSupplier;
@@ -31,13 +30,13 @@ public final class FlowableOnErrorReturn<T> extends AbstractFlowableWithUpstream
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        source.subscribe(new OnErrorReturnSubscriber<>(s, valueSupplier));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class OnErrorReturnSubscriber<T>
-    extends SinglePostCompleteSubscriber<T, T> {
+    static final class OnErrorReturnSubscriber<T> extends SinglePostCompleteSubscriber<T, T> {
 
         private static final long serialVersionUID = -3740826063558713822L;
+
         final Function<? super Throwable, ? extends T> valueSupplier;
 
         OnErrorReturnSubscriber(Subscriber<? super T> actual, Function<? super Throwable, ? extends T> valueSupplier) {
@@ -47,26 +46,17 @@ public final class FlowableOnErrorReturn<T> extends AbstractFlowableWithUpstream
 
         @Override
         public void onNext(T t) {
-            produced++;
-            downstream.onNext(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            T v;
-            try {
-                v = Objects.requireNonNull(valueSupplier.apply(t), "The valueSupplier returned a null value");
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                downstream.onError(new CompositeException(t, ex));
-                return;
-            }
-            complete(v);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

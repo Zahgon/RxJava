@@ -10,13 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.jdk8;
 
 import java.util.NoSuchElementException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -29,8 +27,7 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * @param <T> the element type
  * @since 3.0.0
  */
-public final class CompletionStageConsumer<T> extends CompletableFuture<T>
-implements MaybeObserver<T>, SingleObserver<T>, CompletableObserver {
+public final class CompletionStageConsumer<T> extends CompletableFuture<T> implements MaybeObserver<T>, SingleObserver<T>, CompletableObserver {
 
     final AtomicReference<Disposable> upstream;
 
@@ -46,55 +43,44 @@ implements MaybeObserver<T>, SingleObserver<T>, CompletableObserver {
 
     @Override
     public void onSubscribe(@NonNull Disposable d) {
-        DisposableHelper.setOnce(upstream, d);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSuccess(@NonNull T t) {
-        clear();
-        complete(t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable t) {
-        clear();
-        if (!completeExceptionally(t)) {
-            RxJavaPlugins.onError(t);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        if (hasDefault) {
-            complete(defaultItem);
-        } else {
-            completeExceptionally(new NoSuchElementException("The source was empty"));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void cancelUpstream() {
-        DisposableHelper.dispose(upstream);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void clear() {
-        upstream.lazySet(DisposableHelper.DISPOSED);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean cancel(boolean mayInterruptIfRunning) {
-        cancelUpstream();
-        return super.cancel(mayInterruptIfRunning);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean complete(T value) {
-        cancelUpstream();
-        return super.complete(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean completeExceptionally(Throwable ex) {
-        cancelUpstream();
-        return super.completeExceptionally(ex);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

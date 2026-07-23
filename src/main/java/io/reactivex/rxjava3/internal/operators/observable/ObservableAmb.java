@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -22,7 +20,9 @@ import io.reactivex.rxjava3.internal.disposables.*;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
 public final class ObservableAmb<T> extends Observable<T> {
+
     final ObservableSource<? extends T>[] sources;
+
     final Iterable<? extends ObservableSource<? extends T>> sourcesIterable;
 
     public ObservableAmb(ObservableSource<? extends T>[] sources, Iterable<? extends ObservableSource<? extends T>> sourcesIterable) {
@@ -33,47 +33,13 @@ public final class ObservableAmb<T> extends Observable<T> {
     @Override
     @SuppressWarnings("unchecked")
     public void subscribeActual(Observer<? super T> observer) {
-        ObservableSource<? extends T>[] sources = this.sources;
-        int count = 0;
-        if (sources == null) {
-            sources = new ObservableSource[8];
-            try {
-                for (ObservableSource<? extends T> p : sourcesIterable) {
-                    if (p == null) {
-                        EmptyDisposable.error(new NullPointerException("One of the sources is null"), observer);
-                        return;
-                    }
-                    if (count == sources.length) {
-                        ObservableSource<? extends T>[] b = new ObservableSource[count + (count >> 2)];
-                        System.arraycopy(sources, 0, b, 0, count);
-                        sources = b;
-                    }
-                    sources[count++] = p;
-                }
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                EmptyDisposable.error(e, observer);
-                return;
-            }
-        } else {
-            count = sources.length;
-        }
-
-        if (count == 0) {
-            EmptyDisposable.complete(observer);
-            return;
-        } else
-        if (count == 1) {
-            sources[0].subscribe(observer);
-            return;
-        }
-
-        AmbCoordinator<T> ac = new AmbCoordinator<>(observer, count);
-        ac.subscribe(sources);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class AmbCoordinator<T> implements Disposable {
+
         final Observer<? super T> downstream;
+
         final AmbInnerObserver<T>[] observers;
 
         final AtomicInteger winner = new AtomicInteger();
@@ -85,62 +51,32 @@ public final class ObservableAmb<T> extends Observable<T> {
         }
 
         public void subscribe(ObservableSource<? extends T>[] sources) {
-            AmbInnerObserver<T>[] as = observers;
-            int len = as.length;
-            for (int i = 0; i < len; i++) {
-                as[i] = new AmbInnerObserver<>(this, i + 1, downstream);
-            }
-            winner.lazySet(0); // release the contents of 'as'
-            downstream.onSubscribe(this);
-
-            for (int i = 0; i < len; i++) {
-                if (winner.get() != 0) {
-                    return;
-                }
-
-                sources[i].subscribe(as[i]);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public boolean win(int index) {
-            int w = winner.get();
-            if (w == 0) {
-                if (winner.compareAndSet(0, index)) {
-                    AmbInnerObserver<T>[] a = observers;
-                    int n = a.length;
-                    for (int i = 0; i < n; i++) {
-                        if (i + 1 != index) {
-                            a[i].dispose();
-                        }
-                    }
-                    return true;
-                }
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            if (winner.get() != -1) {
-                winner.lazySet(-1);
-
-                for (AmbInnerObserver<T> a : observers) {
-                    a.dispose();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return winner.get() == -1;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static final class AmbInnerObserver<T> extends AtomicReference<Disposable> implements Observer<T> {
 
         private static final long serialVersionUID = -1185974347409665484L;
+
         final AmbCoordinator<T> parent;
+
         final int index;
+
         final Observer<? super T> downstream;
 
         boolean won;
@@ -153,51 +89,26 @@ public final class ObservableAmb<T> extends Observable<T> {
 
         @Override
         public void onSubscribe(Disposable d) {
-            DisposableHelper.setOnce(this, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (won) {
-                downstream.onNext(t);
-            } else {
-                if (parent.win(index)) {
-                    won = true;
-                    downstream.onNext(t);
-                } else {
-                    get().dispose();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (won) {
-                downstream.onError(t);
-            } else {
-                if (parent.win(index)) {
-                    won = true;
-                    downstream.onError(t);
-                } else {
-                    RxJavaPlugins.onError(t);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (won) {
-                downstream.onComplete();
-            } else {
-                if (parent.win(index)) {
-                    won = true;
-                    downstream.onComplete();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void dispose() {
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

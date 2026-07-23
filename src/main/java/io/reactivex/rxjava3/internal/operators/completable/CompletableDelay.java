@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.completable;
 
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
@@ -42,11 +40,10 @@ public final class CompletableDelay extends Completable {
 
     @Override
     protected void subscribeActual(final CompletableObserver observer) {
-        source.subscribe(new Delay(observer, delay, unit, scheduler, delayError));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class Delay extends AtomicReference<Disposable>
-    implements CompletableObserver, Runnable, Disposable {
+    static final class Delay extends AtomicReference<Disposable> implements CompletableObserver, Runnable, Disposable {
 
         private static final long serialVersionUID = 465972761105851022L;
 
@@ -72,41 +69,32 @@ public final class CompletableDelay extends Completable {
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.setOnce(this, d)) {
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            DisposableHelper.replace(this, scheduler.scheduleDirect(this, delay, unit));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(final Throwable e) {
-            error = e;
-            DisposableHelper.replace(this, scheduler.scheduleDirect(this, delayError ? delay : 0, unit));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return DisposableHelper.isDisposed(get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            Throwable e = error;
-            error = null;
-            if (e != null) {
-                downstream.onError(e);
-            } else {
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

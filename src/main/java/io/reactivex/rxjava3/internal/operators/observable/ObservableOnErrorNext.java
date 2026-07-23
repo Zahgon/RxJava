@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.core.*;
@@ -21,24 +20,25 @@ import io.reactivex.rxjava3.internal.disposables.SequentialDisposable;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
 public final class ObservableOnErrorNext<T> extends AbstractObservableWithUpstream<T, T> {
+
     final Function<? super Throwable, ? extends ObservableSource<? extends T>> nextSupplier;
 
-    public ObservableOnErrorNext(ObservableSource<T> source,
-                                 Function<? super Throwable, ? extends ObservableSource<? extends T>> nextSupplier) {
+    public ObservableOnErrorNext(ObservableSource<T> source, Function<? super Throwable, ? extends ObservableSource<? extends T>> nextSupplier) {
         super(source);
         this.nextSupplier = nextSupplier;
     }
 
     @Override
     public void subscribeActual(Observer<? super T> t) {
-        OnErrorNextObserver<T> parent = new OnErrorNextObserver<>(t, nextSupplier);
-        t.onSubscribe(parent.arbiter);
-        source.subscribe(parent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class OnErrorNextObserver<T> implements Observer<T> {
+
         final Observer<? super T> downstream;
+
         final Function<? super Throwable, ? extends ObservableSource<? extends T>> nextSupplier;
+
         final SequentialDisposable arbiter;
 
         boolean once;
@@ -53,57 +53,22 @@ public final class ObservableOnErrorNext<T> extends AbstractObservableWithUpstre
 
         @Override
         public void onSubscribe(Disposable d) {
-            arbiter.replace(d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (done) {
-                return;
-            }
-            downstream.onNext(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (once) {
-                if (done) {
-                    RxJavaPlugins.onError(t);
-                    return;
-                }
-                downstream.onError(t);
-                return;
-            }
-            once = true;
-
-            ObservableSource<? extends T> p;
-
-            try {
-                p = nextSupplier.apply(t);
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                downstream.onError(new CompositeException(t, e));
-                return;
-            }
-
-            if (p == null) {
-                NullPointerException npe = new NullPointerException("Observable is null");
-                npe.initCause(t);
-                downstream.onError(npe);
-                return;
-            }
-
-            p.subscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-            once = true;
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

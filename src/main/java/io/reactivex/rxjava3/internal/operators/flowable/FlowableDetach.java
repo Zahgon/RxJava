@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
 import io.reactivex.rxjava3.internal.util.EmptyComponent;
@@ -27,7 +25,7 @@ public final class FlowableDetach<T> extends AbstractFlowableWithUpstream<T, T> 
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        source.subscribe(new DetachSubscriber<>(s));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class DetachSubscriber<T> implements FlowableSubscriber<T>, Subscription {
@@ -42,46 +40,32 @@ public final class FlowableDetach<T> extends AbstractFlowableWithUpstream<T, T> 
 
         @Override
         public void request(long n) {
-            upstream.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            Subscription s = this.upstream;
-            this.upstream = EmptyComponent.INSTANCE;
-            this.downstream = EmptyComponent.asSubscriber();
-            s.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            downstream.onNext(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            Subscriber<? super T> a = downstream;
-            this.upstream = EmptyComponent.INSTANCE;
-            this.downstream = EmptyComponent.asSubscriber();
-            a.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            Subscriber<? super T> a = downstream;
-            this.upstream = EmptyComponent.INSTANCE;
-            this.downstream = EmptyComponent.asSubscriber();
-            a.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }
-

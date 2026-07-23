@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.observers;
 
 import java.util.concurrent.atomic.AtomicInteger;
-
 import io.reactivex.rxjava3.operators.QueueDisposable;
 
 /**
@@ -22,19 +20,17 @@ import io.reactivex.rxjava3.operators.QueueDisposable;
  * that defaults all unnecessary Queue methods to throw UnsupportedOperationException.
  * @param <T> the output value type
  */
-public abstract class BasicIntQueueDisposable<T>
-extends AtomicInteger
-implements QueueDisposable<T> {
+public abstract class BasicIntQueueDisposable<T> extends AtomicInteger implements QueueDisposable<T> {
 
     private static final long serialVersionUID = -1001730202384742097L;
 
     @Override
     public final boolean offer(T e) {
-        throw new UnsupportedOperationException("Should not be called");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final boolean offer(T v1, T v2) {
-        throw new UnsupportedOperationException("Should not be called");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

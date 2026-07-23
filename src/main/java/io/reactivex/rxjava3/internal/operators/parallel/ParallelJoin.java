@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.parallel;
 
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.*;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
@@ -49,18 +46,10 @@ public final class ParallelJoin<T> extends Flowable<T> {
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        JoinSubscriptionBase<T> parent;
-        if (delayErrors) {
-            parent = new JoinSubscriptionDelayError<>(s, source.parallelism(), prefetch);
-        } else {
-            parent = new JoinSubscription<>(s, source.parallelism(), prefetch);
-        }
-        s.onSubscribe(parent);
-        source.subscribe(parent.subscribers);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    abstract static class JoinSubscriptionBase<T> extends AtomicInteger
-    implements Subscription {
+    abstract static class JoinSubscriptionBase<T> extends AtomicInteger implements Subscription {
 
         private static final long serialVersionUID = 3100232009247827843L;
 
@@ -80,46 +69,29 @@ public final class ParallelJoin<T> extends Flowable<T> {
             this.downstream = actual;
             @SuppressWarnings("unchecked")
             JoinInnerSubscriber<T>[] a = new JoinInnerSubscriber[n];
-
             for (int i = 0; i < n; i++) {
                 a[i] = new JoinInnerSubscriber<>(this, prefetch);
             }
-
             this.subscribers = a;
             done.lazySet(n);
         }
 
         @Override
         public void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                BackpressureHelper.add(requested, n);
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            if (!cancelled) {
-                cancelled = true;
-
-                cancelAll();
-
-                if (getAndIncrement() == 0) {
-                    cleanup();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cancelAll() {
-            for (JoinInnerSubscriber<T> s : subscribers) {
-                s.cancel();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cleanup() {
-            for (JoinInnerSubscriber<T> s : subscribers) {
-                s.queue = null;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void onNext(JoinInnerSubscriber<T> inner, T value);
@@ -141,173 +113,26 @@ public final class ParallelJoin<T> extends Flowable<T> {
 
         @Override
         public void onNext(JoinInnerSubscriber<T> inner, T value) {
-            if (get() == 0 && compareAndSet(0, 1)) {
-                if (requested.get() != 0) {
-                    downstream.onNext(value);
-                    if (requested.get() != Long.MAX_VALUE) {
-                        requested.decrementAndGet();
-                    }
-                    inner.request(1);
-                } else {
-                    SimplePlainQueue<T> q = inner.getQueue();
-
-                    if (!q.offer(value)) {
-                        cancelAll();
-                        Throwable mbe = new QueueOverflowException();
-                        if (errors.compareAndSet(null, mbe)) {
-                            downstream.onError(mbe);
-                        } else {
-                            RxJavaPlugins.onError(mbe);
-                        }
-                        return;
-                    }
-                }
-                if (decrementAndGet() == 0) {
-                    return;
-                }
-            } else {
-                SimplePlainQueue<T> q = inner.getQueue();
-
-                if (!q.offer(value)) {
-                    cancelAll();
-                    onError(new QueueOverflowException());
-                    return;
-                }
-
-                if (getAndIncrement() != 0) {
-                    return;
-                }
-            }
-
-            drainLoop();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            if (errors.compareAndSet(null, e)) {
-                cancelAll();
-                drain();
-            } else {
-                if (e != errors.get()) {
-                    RxJavaPlugins.onError(e);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            done.decrementAndGet();
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            drainLoop();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drainLoop() {
-            int missed = 1;
-
-            JoinInnerSubscriber<T>[] s = this.subscribers;
-            int n = s.length;
-            Subscriber<? super T> a = this.downstream;
-
-            for (;;) {
-
-                long r = requested.get();
-                long e = 0;
-
-                middle:
-                while (e != r) {
-                    if (cancelled) {
-                        cleanup();
-                        return;
-                    }
-
-                    Throwable ex = errors.get();
-                    if (ex != null) {
-                        cleanup();
-                        a.onError(ex);
-                        return;
-                    }
-
-                    boolean d = done.get() == 0;
-
-                    boolean empty = true;
-
-                    for (int i = 0; i < s.length; i++) {
-                        JoinInnerSubscriber<T> inner = s[i];
-                        SimplePlainQueue<T> q = inner.queue;
-                        if (q != null) {
-                            T v = q.poll();
-
-                            if (v != null) {
-                                empty = false;
-                                a.onNext(v);
-                                inner.requestOne();
-                                if (++e == r) {
-                                    break middle;
-                                }
-                            }
-                        }
-                    }
-
-                    if (d && empty) {
-                        a.onComplete();
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-                }
-
-                if (e == r) {
-                    if (cancelled) {
-                        cleanup();
-                        return;
-                    }
-
-                    Throwable ex = errors.get();
-                    if (ex != null) {
-                        cleanup();
-                        a.onError(ex);
-                        return;
-                    }
-
-                    boolean d = done.get() == 0;
-
-                    boolean empty = true;
-
-                    for (int i = 0; i < n; i++) {
-                        JoinInnerSubscriber<T> inner = s[i];
-
-                        SimpleQueue<T> q = inner.queue;
-                        if (q != null && !q.isEmpty()) {
-                            empty = false;
-                            break;
-                        }
-                    }
-
-                    if (d && empty) {
-                        a.onComplete();
-                        return;
-                    }
-                }
-
-                if (e != 0) {
-                    BackpressureHelper.produced(requested, e);
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -321,159 +146,30 @@ public final class ParallelJoin<T> extends Flowable<T> {
 
         @Override
         void onNext(JoinInnerSubscriber<T> inner, T value) {
-            if (get() == 0 && compareAndSet(0, 1)) {
-                if (requested.get() != 0) {
-                    downstream.onNext(value);
-                    if (requested.get() != Long.MAX_VALUE) {
-                        requested.decrementAndGet();
-                    }
-                    inner.request(1);
-                } else {
-                    SimplePlainQueue<T> q = inner.getQueue();
-
-                    if (!q.offer(value)) {
-                        inner.cancel();
-                        errors.tryAddThrowableOrReport(new QueueOverflowException());
-                        done.decrementAndGet();
-                        drainLoop();
-                        return;
-                    }
-                }
-                if (decrementAndGet() == 0) {
-                    return;
-                }
-            } else {
-                SimplePlainQueue<T> q = inner.getQueue();
-
-                if (!q.offer(value)) {
-                    inner.cancel();
-                    errors.tryAddThrowableOrReport(new QueueOverflowException());
-                    done.decrementAndGet();
-                }
-
-                if (getAndIncrement() != 0) {
-                    return;
-                }
-            }
-
-            drainLoop();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void onError(Throwable e) {
-            if (errors.tryAddThrowableOrReport(e)) {
-                done.decrementAndGet();
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void onComplete() {
-            done.decrementAndGet();
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            drainLoop();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drainLoop() {
-            int missed = 1;
-
-            JoinInnerSubscriber<T>[] s = this.subscribers;
-            int n = s.length;
-            Subscriber<? super T> a = this.downstream;
-
-            for (;;) {
-
-                long r = requested.get();
-                long e = 0;
-
-                middle:
-                while (e != r) {
-                    if (cancelled) {
-                        cleanup();
-                        return;
-                    }
-
-                    boolean d = done.get() == 0;
-
-                    boolean empty = true;
-
-                    for (int i = 0; i < n; i++) {
-                        JoinInnerSubscriber<T> inner = s[i];
-
-                        SimplePlainQueue<T> q = inner.queue;
-                        if (q != null) {
-                            T v = q.poll();
-
-                            if (v != null) {
-                                empty = false;
-                                a.onNext(v);
-                                inner.requestOne();
-                                if (++e == r) {
-                                    break middle;
-                                }
-                            }
-                        }
-                    }
-
-                    if (d && empty) {
-                        errors.tryTerminateConsumer(a);
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-                }
-
-                if (e == r) {
-                    if (cancelled) {
-                        cleanup();
-                        return;
-                    }
-
-                    boolean d = done.get() == 0;
-
-                    boolean empty = true;
-
-                    for (int i = 0; i < n; i++) {
-                        JoinInnerSubscriber<T> inner = s[i];
-
-                        SimpleQueue<T> q = inner.queue;
-                        if (q != null && !q.isEmpty()) {
-                            empty = false;
-                            break;
-                        }
-                    }
-
-                    if (d && empty) {
-                        errors.tryTerminateConsumer(a);
-                        return;
-                    }
-                }
-
-                if (e != 0) {
-                    BackpressureHelper.produced(requested, e);
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class JoinInnerSubscriber<T>
-    extends AtomicReference<Subscription>
-    implements FlowableSubscriber<T> {
+    static final class JoinInnerSubscriber<T> extends AtomicReference<Subscription> implements FlowableSubscriber<T> {
 
         private static final long serialVersionUID = 8410034718427740355L;
 
@@ -489,61 +185,44 @@ public final class ParallelJoin<T> extends Flowable<T> {
 
         JoinInnerSubscriber(JoinSubscriptionBase<T> parent, int prefetch) {
             this.parent = parent;
-            this.prefetch = prefetch ;
+            this.prefetch = prefetch;
             this.limit = prefetch - (prefetch >> 2);
         }
 
         @Override
         public void onSubscribe(Subscription s) {
-            SubscriptionHelper.setOnce(this, s, prefetch);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            parent.onNext(this, t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            parent.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            parent.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void requestOne() {
-            long p = produced + 1;
-            if (p == limit) {
-                produced = 0;
-                get().request(p);
-            } else {
-                produced = p;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void request(long n) {
-            long p = produced + n;
-            if (p >= limit) {
-                produced = 0;
-                get().request(p);
-            } else {
-                produced = p;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public boolean cancel() {
-            return SubscriptionHelper.cancel(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         SimplePlainQueue<T> getQueue() {
-            SimplePlainQueue<T> q = queue;
-            if (q == null) {
-                q = new SpscArrayQueue<>(prefetch);
-                this.queue = q;
-            }
-            return q;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

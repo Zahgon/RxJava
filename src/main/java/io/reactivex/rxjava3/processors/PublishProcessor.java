@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.processors;
 
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.annotations.*;
 import io.reactivex.rxjava3.exceptions.MissingBackpressureException;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
@@ -92,44 +89,49 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  *
  * Example usage:
  * <pre> {@code
-
-  PublishProcessor<Object> processor = PublishProcessor.create();
-  // subscriber1 will receive all onNext and onComplete events
-  processor.subscribe(subscriber1);
-  processor.onNext("one");
-  processor.onNext("two");
-  // subscriber2 will only receive "three" and onComplete
-  processor.subscribe(subscriber2);
-  processor.onNext("three");
-  processor.onComplete();
-
-  } </pre>
+ *
+ *  PublishProcessor<Object> processor = PublishProcessor.create();
+ *  // subscriber1 will receive all onNext and onComplete events
+ *  processor.subscribe(subscriber1);
+ *  processor.onNext("one");
+ *  processor.onNext("two");
+ *  // subscriber2 will only receive "three" and onComplete
+ *  processor.subscribe(subscriber2);
+ *  processor.onNext("three");
+ *  processor.onComplete();
+ *
+ *  } </pre>
  * @param <T> the value type multicasted to Subscribers.
  * @see MulticastProcessor
  */
 public final class PublishProcessor<@NonNull T> extends FlowableProcessor<T> {
-    /** The terminated indicator for the subscribers array. */
+
+    /**
+     * The terminated indicator for the subscribers array.
+     */
     @SuppressWarnings("rawtypes")
     static final PublishSubscription[] TERMINATED = new PublishSubscription[0];
-    /** An empty subscribers array to avoid allocating it all the time. */
+
+    /**
+     * An empty subscribers array to avoid allocating it all the time.
+     */
     @SuppressWarnings("rawtypes")
     static final PublishSubscription[] EMPTY = new PublishSubscription[0];
 
-    /** The array of currently subscribed subscribers. */
+    /**
+     * The array of currently subscribed subscribers.
+     */
     final AtomicReference<PublishSubscription<T>[]> subscribers;
 
-    /** The error, write before terminating and read after checking subscribers. */
+    /**
+     * The error, write before terminating and read after checking subscribers.
+     */
     Throwable error;
 
-    /**
-     * Constructs a PublishProcessor.
-     * @param <T> the value type
-     * @return the new PublishProcessor
-     */
     @CheckReturnValue
     @NonNull
     public static <T> PublishProcessor<T> create() {
-        return new PublishProcessor<>();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -143,189 +145,68 @@ public final class PublishProcessor<@NonNull T> extends FlowableProcessor<T> {
 
     @Override
     protected void subscribeActual(@NonNull Subscriber<? super T> t) {
-        PublishSubscription<T> ps = new PublishSubscription<>(t, this);
-        t.onSubscribe(ps);
-        if (add(ps)) {
-            // if cancellation happened while a successful add, the remove() didn't work
-            // so we need to do it again
-            if (ps.isCancelled()) {
-                remove(ps);
-            }
-        } else {
-            Throwable ex = error;
-            if (ex != null) {
-                t.onError(ex);
-            } else {
-                t.onComplete();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Tries to add the given subscriber to the subscribers array atomically
-     * or returns false if this processor has terminated.
-     * @param ps the subscriber to add
-     * @return true if successful, false if this processor has terminated
-     */
     boolean add(PublishSubscription<T> ps) {
-        for (;;) {
-            PublishSubscription<T>[] a = subscribers.get();
-            if (a == TERMINATED) {
-                return false;
-            }
-
-            int n = a.length;
-            @SuppressWarnings("unchecked")
-            PublishSubscription<T>[] b = new PublishSubscription[n + 1];
-            System.arraycopy(a, 0, b, 0, n);
-            b[n] = ps;
-
-            if (subscribers.compareAndSet(a, b)) {
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Atomically removes the given subscriber if it is subscribed to this processor.
-     * @param ps the subscription wrapping a subscriber to remove
-     */
     @SuppressWarnings("unchecked")
     void remove(PublishSubscription<T> ps) {
-        for (;;) {
-            PublishSubscription<T>[] a = subscribers.get();
-            if (a == TERMINATED || a == EMPTY) {
-                return;
-            }
-
-            int n = a.length;
-            int j = -1;
-            for (int i = 0; i < n; i++) {
-                if (a[i] == ps) {
-                    j = i;
-                    break;
-                }
-            }
-
-            if (j < 0) {
-                return;
-            }
-
-            PublishSubscription<T>[] b;
-
-            if (n == 1) {
-                b = EMPTY;
-            } else {
-                b = new PublishSubscription[n - 1];
-                System.arraycopy(a, 0, b, 0, j);
-                System.arraycopy(a, j + 1, b, j, n - j - 1);
-            }
-            if (subscribers.compareAndSet(a, b)) {
-                return;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSubscribe(@NonNull Subscription s) {
-        if (subscribers.get() == TERMINATED) {
-            s.cancel();
-            return;
-        }
-        // PublishProcessor doesn't bother with request coordination.
-        s.request(Long.MAX_VALUE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(@NonNull T t) {
-        ExceptionHelper.nullCheck(t, "onNext called with a null value.");
-        for (PublishSubscription<T> s : subscribers.get()) {
-            s.onNext(t);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public void onError(@NonNull Throwable t) {
-        ExceptionHelper.nullCheck(t, "onError called with a null Throwable.");
-        if (subscribers.get() == TERMINATED) {
-            RxJavaPlugins.onError(t);
-            return;
-        }
-        error = t;
-
-        for (PublishSubscription<T> s : subscribers.getAndSet(TERMINATED)) {
-            s.onError(t);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public void onComplete() {
-        if (subscribers.get() == TERMINATED) {
-            return;
-        }
-        for (PublishSubscription<T> s : subscribers.getAndSet(TERMINATED)) {
-            s.onComplete();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Tries to emit the item to all currently subscribed {@link Subscriber}s if all of them
-     * has requested some value, returns {@code false} otherwise.
-     * <p>
-     * This method should be called in a sequential manner just like the {@code onXXX} methods
-     * of this {@code PublishProcessor}.
-     * <p>History: 2.0.8 - experimental
-     * @param t the item to emit, not {@code null}
-     * @return {@code true} if the item was emitted to all {@code Subscriber}s
-     * @throws NullPointerException if {@code t} is {@code null}
-     * @since 2.2
-     */
     @CheckReturnValue
     public boolean offer(@NonNull T t) {
-        ExceptionHelper.nullCheck(t, "offer called with a null value.");
-
-        PublishSubscription<T>[] array = subscribers.get();
-
-        for (PublishSubscription<T> s : array) {
-            if (s.isFull()) {
-                return false;
-            }
-        }
-
-        for (PublishSubscription<T> s : array) {
-            s.onNext(t);
-        }
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasSubscribers() {
-        return subscribers.get().length != 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @Nullable
     @CheckReturnValue
     public Throwable getThrowable() {
-        if (subscribers.get() == TERMINATED) {
-            return error;
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasThrowable() {
-        return subscribers.get() == TERMINATED && error != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasComplete() {
-        return subscribers.get() == TERMINATED && error == null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -337,9 +218,15 @@ public final class PublishProcessor<@NonNull T> extends FlowableProcessor<T> {
     static final class PublishSubscription<@NonNull T> extends AtomicLong implements Subscription {
 
         private static final long serialVersionUID = 3562861878281475070L;
-        /** The actual subscriber. */
+
+        /**
+         * The actual subscriber.
+         */
         final Subscriber<? super T> downstream;
-        /** The parent processor servicing this subscriber. */
+
+        /**
+         * The parent processor servicing this subscriber.
+         */
         final PublishProcessor<T> parent;
 
         /**
@@ -353,53 +240,33 @@ public final class PublishProcessor<@NonNull T> extends FlowableProcessor<T> {
         }
 
         public void onNext(T t) {
-            long r = get();
-            if (r == Long.MIN_VALUE) {
-                return;
-            }
-            if (r != 0L) {
-                downstream.onNext(t);
-                BackpressureHelper.producedCancel(this, 1);
-            } else {
-                cancel();
-                downstream.onError(MissingBackpressureException.createDefault());
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void onError(Throwable t) {
-            if (get() != Long.MIN_VALUE) {
-                downstream.onError(t);
-            } else {
-                RxJavaPlugins.onError(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void onComplete() {
-            if (get() != Long.MIN_VALUE) {
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                BackpressureHelper.addCancel(this, n);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            if (getAndSet(Long.MIN_VALUE) != Long.MIN_VALUE) {
-                parent.remove(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public boolean isCancelled() {
-            return get() == Long.MIN_VALUE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         boolean isFull() {
-            return get() == 0L;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.jdk8;
 
 import java.util.NoSuchElementException;
-
 import org.reactivestreams.Subscription;
 
 /**
@@ -37,24 +35,16 @@ public final class FlowableFirstStageSubscriber<T> extends FlowableStageSubscrib
 
     @Override
     public void onNext(T t) {
-        complete(t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        if (!isDone()) {
-            clear();
-            if (hasDefault) {
-                complete(defaultItem);
-            } else {
-                completeExceptionally(new NoSuchElementException());
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void afterSubscribe(Subscription s) {
-        s.request(1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

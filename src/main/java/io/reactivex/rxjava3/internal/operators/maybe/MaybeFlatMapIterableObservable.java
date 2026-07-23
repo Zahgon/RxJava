@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.maybe;
 
 import java.util.Iterator;
 import java.util.Objects;
-
 import io.reactivex.rxjava3.annotations.Nullable;
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -36,20 +34,17 @@ public final class MaybeFlatMapIterableObservable<T, R> extends Observable<R> {
 
     final Function<? super T, ? extends Iterable<? extends R>> mapper;
 
-    public MaybeFlatMapIterableObservable(MaybeSource<T> source,
-            Function<? super T, ? extends Iterable<? extends R>> mapper) {
+    public MaybeFlatMapIterableObservable(MaybeSource<T> source, Function<? super T, ? extends Iterable<? extends R>> mapper) {
         this.source = source;
         this.mapper = mapper;
     }
 
     @Override
     protected void subscribeActual(Observer<? super R> observer) {
-        source.subscribe(new FlatMapIterableObserver<>(observer, mapper));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class FlatMapIterableObserver<T, R>
-    extends BasicQueueDisposable<R>
-    implements MaybeObserver<T> {
+    static final class FlatMapIterableObserver<T, R> extends BasicQueueDisposable<R> implements MaybeObserver<T> {
 
         final Observer<? super R> downstream;
 
@@ -63,144 +58,60 @@ public final class MaybeFlatMapIterableObservable<T, R> extends Observable<R> {
 
         boolean outputFused;
 
-        FlatMapIterableObserver(Observer<? super R> actual,
-                Function<? super T, ? extends Iterable<? extends R>> mapper) {
+        FlatMapIterableObserver(Observer<? super R> actual, Function<? super T, ? extends Iterable<? extends R>> mapper) {
             this.downstream = actual;
             this.mapper = mapper;
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            Observer<? super R> a = downstream;
-
-            Iterator<? extends R> iterator;
-            boolean has;
-            try {
-                iterator = mapper.apply(value).iterator();
-
-                has = iterator.hasNext();
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                a.onError(ex);
-                return;
-            }
-
-            if (!has) {
-                a.onComplete();
-                return;
-            }
-
-            this.it = iterator;
-
-            if (outputFused) {
-                a.onNext(null);
-                a.onComplete();
-                return;
-            }
-
-            for (;;) {
-                if (cancelled) {
-                    return;
-                }
-
-                R v;
-
-                try {
-                    v = iterator.next();
-                } catch (Throwable ex) {
-                    Exceptions.throwIfFatal(ex);
-                    a.onError(ex);
-                    return;
-                }
-
-                a.onNext(v);
-
-                if (cancelled) {
-                    return;
-                }
-
-                boolean b;
-
-                try {
-                    b = iterator.hasNext();
-                } catch (Throwable ex) {
-                    Exceptions.throwIfFatal(ex);
-                    a.onError(ex);
-                    return;
-                }
-
-                if (!b) {
-                    a.onComplete();
-                    return;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            upstream = DisposableHelper.DISPOSED;
-            downstream.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            cancelled = true;
-            upstream.dispose();
-            upstream = DisposableHelper.DISPOSED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return cancelled;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int mode) {
-            if ((mode & ASYNC) != 0) {
-                outputFused = true;
-                return ASYNC;
-            }
-            return NONE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void clear() {
-            it = null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isEmpty() {
-            return it == null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Nullable
         @Override
         public R poll() {
-            Iterator<? extends R> iterator = it;
-
-            if (iterator != null) {
-                R v = Objects.requireNonNull(iterator.next(), "The iterator returned a null value");
-                if (!iterator.hasNext()) {
-                    it = null;
-                }
-                return v;
-            }
-            return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 }

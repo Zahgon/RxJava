@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.subscriptions;
 
 import java.util.concurrent.atomic.AtomicBoolean;
-
 import org.reactivestreams.Subscription;
 
 /**
@@ -27,24 +25,20 @@ public final class BooleanSubscription extends AtomicBoolean implements Subscrip
 
     @Override
     public void request(long n) {
-        SubscriptionHelper.validate(n);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void cancel() {
-        lazySet(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this BooleanSubscription has been cancelled.
-     * @return true if this BooleanSubscription has been cancelled
-     */
     public boolean isCancelled() {
-        return get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "BooleanSubscription(cancelled=" + get() + ")";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

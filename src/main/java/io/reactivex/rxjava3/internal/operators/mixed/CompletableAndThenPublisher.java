@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.mixed;
 
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
@@ -25,7 +22,7 @@ import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
 /**
  * After Completable completes, it relays the signals
  * of the Publisher to the downstream subscriber.
- * 
+ *
  * @param <R> the result type of the Publisher and this operator
  * @since 2.1.15
  */
@@ -35,20 +32,17 @@ public final class CompletableAndThenPublisher<R> extends Flowable<R> {
 
     final Publisher<? extends R> other;
 
-    public CompletableAndThenPublisher(CompletableSource source,
-            Publisher<? extends R> other) {
+    public CompletableAndThenPublisher(CompletableSource source, Publisher<? extends R> other) {
         this.source = source;
         this.other = other;
     }
 
     @Override
     protected void subscribeActual(Subscriber<? super R> s) {
-        source.subscribe(new AndThenPublisherSubscriber<R>(s, other));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class AndThenPublisherSubscriber<R>
-    extends AtomicReference<Subscription>
-    implements FlowableSubscriber<R>, CompletableObserver, Subscription {
+    static final class AndThenPublisherSubscriber<R> extends AtomicReference<Subscription> implements FlowableSubscriber<R>, CompletableObserver, Subscription {
 
         private static final long serialVersionUID = -8948264376121066672L;
 
@@ -68,47 +62,37 @@ public final class CompletableAndThenPublisher<R> extends Flowable<R> {
 
         @Override
         public void onNext(R t) {
-            downstream.onNext(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            Publisher<? extends R> p = other;
-            if (p == null) {
-                downstream.onComplete();
-            } else {
-                other = null;
-                p.subscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            SubscriptionHelper.deferredRequest(this, requested, n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            upstream.dispose();
-            SubscriptionHelper.cancel(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(upstream, d)) {
-                this.upstream = d;
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Subscription s) {
-            SubscriptionHelper.deferredSetOnce(this, requested, s);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

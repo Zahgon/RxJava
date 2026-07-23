@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.flowables;
 
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.annotations.*;
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -85,302 +82,81 @@ public abstract class ConnectableFlowable<T> extends Flowable<T> {
     @SchedulerSupport(SchedulerSupport.NONE)
     public abstract void reset();
 
-    /**
-     * Instructs the {@code ConnectableFlowable} to begin emitting the items from its underlying
-     * {@link Flowable} to its {@link Subscriber}s.
-     * <p>
-     * To disconnect from a synchronous source, use the {@link #connect(io.reactivex.rxjava3.functions.Consumer)} method.
-     * <dl>
-     *  <dt><b>Scheduler:</b></dt>
-     *  <dd>The behavior is determined by the implementor of this abstract class.</dd>
-     * </dl>
-     *
-     * @return the subscription representing the connection
-     * @see <a href="http://reactivex.io/documentation/operators/connect.html">ReactiveX documentation: Connect</a>
-     */
     @NonNull
     @SchedulerSupport(SchedulerSupport.NONE)
     public final Disposable connect() {
-        ConnectConsumer cc = new ConnectConsumer();
-        connect(cc);
-        return cc.disposable;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a {@link Flowable} that stays connected to this {@code ConnectableFlowable} as long as there
-     * is at least one subscription to this {@code ConnectableFlowable}.
-     * <dl>
-     *  <dt><b>Backpressure:</b></dt>
-     *  <dd>The operator itself doesn't interfere with backpressure which is determined by the upstream
-     *  {@code ConnectableFlowable}'s backpressure behavior.</dd>
-     *  <dt><b>Scheduler:</b></dt>
-     *  <dd>This {@code refCount} overload does not operate on any particular {@link Scheduler}.</dd>
-     * </dl>
-     * @return the new {@code Flowable} instance
-     * @see <a href="http://reactivex.io/documentation/operators/refcount.html">ReactiveX documentation: RefCount</a>
-     * @see #refCount(int)
-     * @see #refCount(long, TimeUnit)
-     * @see #refCount(int, long, TimeUnit)
-     */
     @NonNull
     @CheckReturnValue
     @SchedulerSupport(SchedulerSupport.NONE)
     @BackpressureSupport(BackpressureKind.PASS_THROUGH)
     public Flowable<T> refCount() {
-        return RxJavaPlugins.onAssembly(new FlowableRefCount<>(this));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Connects to the upstream {@code ConnectableFlowable} if the number of subscribed
-     * subscriber reaches the specified count and disconnect if all subscribers have unsubscribed.
-     * <dl>
-     *  <dt><b>Backpressure:</b></dt>
-     *  <dd>The operator itself doesn't interfere with backpressure which is determined by the upstream
-     *  {@code ConnectableFlowable}'s backpressure behavior.</dd>
-     *  <dt><b>Scheduler:</b></dt>
-     *  <dd>This {@code refCount} overload does not operate on any particular {@link Scheduler}.</dd>
-     * </dl>
-     * <p>History: 2.1.14 - experimental
-     * @param subscriberCount the number of subscribers required to connect to the upstream
-     * @return the new {@link Flowable} instance
-     * @throws IllegalArgumentException if {@code subscriberCount} is non-positive
-     * @since 2.2
-     */
     @CheckReturnValue
     @SchedulerSupport(SchedulerSupport.NONE)
     @BackpressureSupport(BackpressureKind.PASS_THROUGH)
     @NonNull
     public final Flowable<T> refCount(int subscriberCount) {
-        return refCount(subscriberCount, 0, TimeUnit.NANOSECONDS, Schedulers.trampoline());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Connects to the upstream {@code ConnectableFlowable} if the number of subscribed
-     * subscriber reaches 1 and disconnect after the specified
-     * timeout if all subscribers have unsubscribed.
-     * <dl>
-     *  <dt><b>Backpressure:</b></dt>
-     *  <dd>The operator itself doesn't interfere with backpressure which is determined by the upstream
-     *  {@code ConnectableFlowable}'s backpressure behavior.</dd>
-     *  <dt><b>Scheduler:</b></dt>
-     *  <dd>This {@code refCount} overload operates on the {@code computation} {@link Scheduler}.</dd>
-     * </dl>
-     * <p>History: 2.1.14 - experimental
-     * @param timeout the time to wait before disconnecting after all subscribers unsubscribed
-     * @param unit the time unit of the timeout
-     * @return the new {@link Flowable} instance
-     * @throws NullPointerException if {@code unit} is {@code null}
-     * @see #refCount(long, TimeUnit, Scheduler)
-     * @since 2.2
-     */
     @CheckReturnValue
     @SchedulerSupport(SchedulerSupport.COMPUTATION)
     @BackpressureSupport(BackpressureKind.PASS_THROUGH)
     @NonNull
     public final Flowable<T> refCount(long timeout, @NonNull TimeUnit unit) {
-        return refCount(1, timeout, unit, Schedulers.computation());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Connects to the upstream {@code ConnectableFlowable} if the number of subscribed
-     * subscriber reaches 1 and disconnect after the specified
-     * timeout if all subscribers have unsubscribed.
-     * <dl>
-     *  <dt><b>Backpressure:</b></dt>
-     *  <dd>The operator itself doesn't interfere with backpressure which is determined by the upstream
-     *  {@code ConnectableFlowable}'s backpressure behavior.</dd>
-     *  <dt><b>Scheduler:</b></dt>
-     *  <dd>This {@code refCount} overload operates on the specified {@link Scheduler}.</dd>
-     * </dl>
-     * <p>History: 2.1.14 - experimental
-     * @param timeout the time to wait before disconnecting after all subscribers unsubscribed
-     * @param unit the time unit of the timeout
-     * @param scheduler the target scheduler to wait on before disconnecting
-     * @return the new {@link Flowable} instance
-     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
-     * @since 2.2
-     */
     @CheckReturnValue
     @SchedulerSupport(SchedulerSupport.CUSTOM)
     @BackpressureSupport(BackpressureKind.PASS_THROUGH)
     @NonNull
     public final Flowable<T> refCount(long timeout, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
-        return refCount(1, timeout, unit, scheduler);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Connects to the upstream {@code ConnectableFlowable} if the number of subscribed
-     * subscriber reaches the specified count and disconnect after the specified
-     * timeout if all subscribers have unsubscribed.
-     * <dl>
-     *  <dt><b>Backpressure:</b></dt>
-     *  <dd>The operator itself doesn't interfere with backpressure which is determined by the upstream
-     *  {@code ConnectableFlowable}'s backpressure behavior.</dd>
-     *  <dt><b>Scheduler:</b></dt>
-     *  <dd>This {@code refCount} overload operates on the {@code computation} {@link Scheduler}.</dd>
-     * </dl>
-     * <p>History: 2.1.14 - experimental
-     * @param subscriberCount the number of subscribers required to connect to the upstream
-     * @param timeout the time to wait before disconnecting after all subscribers unsubscribed
-     * @param unit the time unit of the timeout
-     * @return the new {@link Flowable} instance
-     * @throws NullPointerException if {@code unit} is {@code null}
-     * @throws IllegalArgumentException if {@code subscriberCount} is non-positive
-     * @see #refCount(int, long, TimeUnit, Scheduler)
-     * @since 2.2
-     */
     @CheckReturnValue
     @SchedulerSupport(SchedulerSupport.COMPUTATION)
     @BackpressureSupport(BackpressureKind.PASS_THROUGH)
     @NonNull
     public final Flowable<T> refCount(int subscriberCount, long timeout, @NonNull TimeUnit unit) {
-        return refCount(subscriberCount, timeout, unit, Schedulers.computation());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Connects to the upstream {@code ConnectableFlowable} if the number of subscribed
-     * subscriber reaches the specified count and disconnect after the specified
-     * timeout if all subscribers have unsubscribed.
-     * <dl>
-     *  <dt><b>Backpressure:</b></dt>
-     *  <dd>The operator itself doesn't interfere with backpressure which is determined by the upstream
-     *  {@code ConnectableFlowable}'s backpressure behavior.</dd>
-     *  <dt><b>Scheduler:</b></dt>
-     *  <dd>This {@code refCount} overload operates on the specified {@link Scheduler}.</dd>
-     * </dl>
-     * <p>History: 2.1.14 - experimental
-     * @param subscriberCount the number of subscribers required to connect to the upstream
-     * @param timeout the time to wait before disconnecting after all subscribers unsubscribed
-     * @param unit the time unit of the timeout
-     * @param scheduler the target scheduler to wait on before disconnecting
-     * @return the new {@link Flowable} instance
-     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
-     * @throws IllegalArgumentException if {@code subscriberCount} is non-positive
-     * @since 2.2
-     */
     @CheckReturnValue
     @SchedulerSupport(SchedulerSupport.CUSTOM)
     @BackpressureSupport(BackpressureKind.PASS_THROUGH)
     @NonNull
     public final Flowable<T> refCount(int subscriberCount, long timeout, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
-        ObjectHelper.verifyPositive(subscriberCount, "subscriberCount");
-        Objects.requireNonNull(unit, "unit is null");
-        Objects.requireNonNull(scheduler, "scheduler is null");
-        return RxJavaPlugins.onAssembly(new FlowableRefCount<>(this, subscriberCount, timeout, unit, scheduler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a {@link Flowable} that automatically connects (at most once) to this {@code ConnectableFlowable}
-     * when the first {@link Subscriber} subscribes.
-     * <p>
-     * <img width="640" height="392" src="https://raw.github.com/wiki/ReactiveX/RxJava/images/rx-operators/autoConnect.f.png" alt="">
-     * <p>
-     * The connection happens after the first subscription and happens at most once
-     * during the lifetime of the returned {@code Flowable}. If this {@code ConnectableFlowable}
-     * terminates, the connection is never renewed, no matter how {@code Subscriber}s come
-     * and go. Use {@link #refCount()} to renew a connection or dispose an active
-     * connection when all {@code Subscriber}s have cancelled their {@link Subscription}s.
-     * <p>
-     * This overload does not allow disconnecting the connection established via
-     * {@link #connect(Consumer)}. Use the {@link #autoConnect(int, Consumer)} overload
-     * to gain access to the {@link Disposable} representing the only connection.
-     * <dl>
-     *  <dt><b>Backpressure:</b></dt>
-     *  <dd>The operator itself doesn't interfere with backpressure which is determined by
-     *  the upstream {@code ConnectableFlowable}'s behavior.</dd>
-     *  <dt><b>Scheduler:</b></dt>
-     *  <dd>{@code autoConnect} does not operate by default on a particular {@link Scheduler}.</dd>
-     * </dl>
-     *
-     * @return a new {@code Flowable} instance that automatically connects to this {@code ConnectableFlowable}
-     *         when the first {@code Subscriber} subscribes
-     * @see #refCount()
-     * @see #autoConnect(int, Consumer)
-     */
     @NonNull
     @CheckReturnValue
     @BackpressureSupport(BackpressureKind.PASS_THROUGH)
     @SchedulerSupport(SchedulerSupport.NONE)
     public Flowable<T> autoConnect() {
-        return autoConnect(1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    /**
-     * Returns a {@link Flowable} that automatically connects (at most once) to this {@code ConnectableFlowable}
-     * when the specified number of {@link Subscriber}s subscribe to it.
-     * <p>
-     * <img width="640" height="392" src="https://raw.github.com/wiki/ReactiveX/RxJava/images/rx-operators/autoConnect.f.png" alt="">
-     * <p>
-     * The connection happens after the given number of subscriptions and happens at most once
-     * during the lifetime of the returned {@code Flowable}. If this {@code ConnectableFlowable}
-     * terminates, the connection is never renewed, no matter how {@code Subscriber}s come
-     * and go. Use {@link #refCount()} to renew a connection or dispose an active
-     * connection when all {@code Subscriber}s have cancelled their {@link Subscription}s.
-     * <p>
-     * This overload does not allow disconnecting the connection established via
-     * {@link #connect(Consumer)}. Use the {@link #autoConnect(int, Consumer)} overload
-     * to gain access to the {@link Disposable} representing the only connection.
-     * <dl>
-     *  <dt><b>Backpressure:</b></dt>
-     *  <dd>The operator itself doesn't interfere with backpressure which is determined by
-     *  the upstream {@code ConnectableFlowable}'s behavior.</dd>
-     *  <dt><b>Scheduler:</b></dt>
-     *  <dd>{@code autoConnect} does not operate by default on a particular {@link Scheduler}.</dd>
-     * </dl>
-     *
-     * @param numberOfSubscribers the number of subscribers to await before calling connect
-     *                            on the {@code ConnectableFlowable}. A non-positive value indicates
-     *                            an immediate connection.
-     * @return a new {@code Flowable} instance that automatically connects to this {@code ConnectableFlowable}
-     *         when the specified number of {@code Subscriber}s subscribe to it
-     */
+
     @NonNull
     @CheckReturnValue
     @BackpressureSupport(BackpressureKind.PASS_THROUGH)
     @SchedulerSupport(SchedulerSupport.NONE)
     public Flowable<T> autoConnect(int numberOfSubscribers) {
-        return autoConnect(numberOfSubscribers, Functions.emptyConsumer());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a {@link Flowable} that automatically connects (at most once) to this {@code ConnectableFlowable}
-     * when the specified number of {@link Subscriber}s subscribe to it and calls the
-     * specified callback with the {@link Disposable} associated with the established connection.
-     * <p>
-     * <img width="640" height="392" src="https://raw.github.com/wiki/ReactiveX/RxJava/images/rx-operators/autoConnect.f.png" alt="">
-     * <p>
-     * The connection happens after the given number of subscriptions and happens at most once
-     * during the lifetime of the returned {@code Flowable}. If this {@code ConnectableFlowable}
-     * terminates, the connection is never renewed, no matter how {@code Subscriber}s come
-     * and go. Use {@link #refCount()} to renew a connection or dispose an active
-     * connection when all {@code Subscriber}s have cancelled their {@link Subscription}s.
-     * <dl>
-     *  <dt><b>Backpressure:</b></dt>
-     *  <dd>The operator itself doesn't interfere with backpressure which is determined by
-     *  the upstream {@code ConnectableFlowable}'s behavior.</dd>
-     *  <dt><b>Scheduler:</b></dt>
-     *  <dd>{@code autoConnect} does not operate by default on a particular {@link Scheduler}.</dd>
-     * </dl>
-     *
-     * @param numberOfSubscribers the number of subscribers to await before calling connect
-     *                            on the {@code ConnectableFlowable}. A non-positive value indicates
-     *                            an immediate connection.
-     * @param connection the callback {@link Consumer} that will receive the {@code Disposable} representing the
-     *                   established connection
-     * @return a new {@code Flowable} instance that automatically connects to this {@code ConnectableFlowable}
-     *         when the specified number of {@code Subscriber}s subscribe to it and calls the
-     *         specified callback with the {@code Disposable} associated with the established connection
-     * @throws NullPointerException if {@code connection} is {@code null}
-     */
     @NonNull
     @CheckReturnValue
     @BackpressureSupport(BackpressureKind.PASS_THROUGH)
     @SchedulerSupport(SchedulerSupport.NONE)
     public Flowable<T> autoConnect(int numberOfSubscribers, @NonNull Consumer<? super Disposable> connection) {
-        Objects.requireNonNull(connection, "connection is null");
-        if (numberOfSubscribers <= 0) {
-            this.connect(connection);
-            return RxJavaPlugins.onAssembly(this);
-        }
-        return RxJavaPlugins.onAssembly(new FlowableAutoConnect<>(this, numberOfSubscribers, connection));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -10,13 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.subjects;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.*;
-
 import io.reactivex.rxjava3.annotations.*;
 import io.reactivex.rxjava3.core.Observer;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -113,36 +111,36 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * <p>
  * Example usage:
  * <pre> {@code
-
-  // observer will receive all 4 events (including "default").
-  BehaviorSubject<Object> subject = BehaviorSubject.createDefault("default");
-  subject.subscribe(observer);
-  subject.onNext("one");
-  subject.onNext("two");
-  subject.onNext("three");
-
-  // observer will receive the "one", "two" and "three" events, but not "zero"
-  BehaviorSubject<Object> subject = BehaviorSubject.create();
-  subject.onNext("zero");
-  subject.onNext("one");
-  subject.subscribe(observer);
-  subject.onNext("two");
-  subject.onNext("three");
-
-  // observer will receive only onComplete
-  BehaviorSubject<Object> subject = BehaviorSubject.create();
-  subject.onNext("zero");
-  subject.onNext("one");
-  subject.onComplete();
-  subject.subscribe(observer);
-
-  // observer will receive only onError
-  BehaviorSubject<Object> subject = BehaviorSubject.create();
-  subject.onNext("zero");
-  subject.onNext("one");
-  subject.onError(new RuntimeException("error"));
-  subject.subscribe(observer);
-  } </pre>
+ *
+ *  // observer will receive all 4 events (including "default").
+ *  BehaviorSubject<Object> subject = BehaviorSubject.createDefault("default");
+ *  subject.subscribe(observer);
+ *  subject.onNext("one");
+ *  subject.onNext("two");
+ *  subject.onNext("three");
+ *
+ *  // observer will receive the "one", "two" and "three" events, but not "zero"
+ *  BehaviorSubject<Object> subject = BehaviorSubject.create();
+ *  subject.onNext("zero");
+ *  subject.onNext("one");
+ *  subject.subscribe(observer);
+ *  subject.onNext("two");
+ *  subject.onNext("three");
+ *
+ *  // observer will receive only onComplete
+ *  BehaviorSubject<Object> subject = BehaviorSubject.create();
+ *  subject.onNext("zero");
+ *  subject.onNext("one");
+ *  subject.onComplete();
+ *  subject.subscribe(observer);
+ *
+ *  // observer will receive only onError
+ *  BehaviorSubject<Object> subject = BehaviorSubject.create();
+ *  subject.onNext("zero");
+ *  subject.onNext("one");
+ *  subject.onError(new RuntimeException("error"));
+ *  subject.subscribe(observer);
+ *  } </pre>
  *
  * @param <T>
  *          the type of item expected to be observed by the Subject
@@ -158,44 +156,27 @@ public final class BehaviorSubject<T> extends Subject<T> {
 
     @SuppressWarnings("rawtypes")
     static final BehaviorDisposable[] TERMINATED = new BehaviorDisposable[0];
+
     final ReadWriteLock lock;
+
     final Lock readLock;
+
     final Lock writeLock;
 
     final AtomicReference<Throwable> terminalEvent;
 
     long index;
 
-    /**
-     * Creates a {@link BehaviorSubject} without a default item.
-     *
-     * @param <T>
-     *            the type of item the Subject will emit
-     * @return the constructed {@link BehaviorSubject}
-     */
     @CheckReturnValue
     @NonNull
     public static <T> BehaviorSubject<T> create() {
-        return new BehaviorSubject<>(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a {@link BehaviorSubject} that emits the last item it observed and all subsequent items to each
-     * {@link Observer} that subscribes to it.
-     *
-     * @param <T>
-     *            the type of item the Subject will emit
-     * @param defaultValue
-     *            the item that will be emitted first to any {@link Observer} as long as the
-     *            {@link BehaviorSubject} has not yet observed any items from its source {@code Observable}
-     * @return the constructed {@link BehaviorSubject}
-     * @throws NullPointerException if {@code defaultValue} is {@code null}
-     */
     @CheckReturnValue
     @NonNull
     public static <@NonNull T> BehaviorSubject<T> createDefault(T defaultValue) {
-        Objects.requireNonNull(defaultValue, "defaultValue is null");
-        return new BehaviorSubject<>(defaultValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -215,203 +196,99 @@ public final class BehaviorSubject<T> extends Subject<T> {
 
     @Override
     protected void subscribeActual(Observer<? super T> observer) {
-        BehaviorDisposable<T> bs = new BehaviorDisposable<>(observer, this);
-        observer.onSubscribe(bs);
-        if (add(bs)) {
-            if (bs.cancelled) {
-                remove(bs);
-            } else {
-                bs.emitFirst();
-            }
-        } else {
-            Throwable ex = terminalEvent.get();
-            if (ex == ExceptionHelper.TERMINATED) {
-                observer.onComplete();
-            } else {
-                observer.onError(ex);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSubscribe(Disposable d) {
-        if (terminalEvent.get() != null) {
-            d.dispose();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(T t) {
-        ExceptionHelper.nullCheck(t, "onNext called with a null value.");
-
-        if (terminalEvent.get() != null) {
-            return;
-        }
-        Object o = NotificationLite.next(t);
-        setCurrent(o);
-        for (BehaviorDisposable<T> bs : observers.get()) {
-            bs.emitNext(o, index);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable t) {
-        ExceptionHelper.nullCheck(t, "onError called with a null Throwable.");
-        if (!terminalEvent.compareAndSet(null, t)) {
-            RxJavaPlugins.onError(t);
-            return;
-        }
-        Object o = NotificationLite.error(t);
-        for (BehaviorDisposable<T> bs : terminate(o)) {
-            bs.emitNext(o, index);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        if (!terminalEvent.compareAndSet(null, ExceptionHelper.TERMINATED)) {
-            return;
-        }
-        Object o = NotificationLite.complete();
-        for (BehaviorDisposable<T> bs : terminate(o)) {
-            bs.emitNext(o, index);  // relaxed read okay since this is the only mutator thread
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasObservers() {
-        return observers.get().length != 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @CheckReturnValue
-    /* test support*/ int subscriberCount() {
-        return observers.get().length;
+    /* test support*/
+    int subscriberCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @Nullable
     @CheckReturnValue
     public Throwable getThrowable() {
-        Object o = value.get();
-        if (NotificationLite.isError(o)) {
-            return NotificationLite.getError(o);
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a single value the Subject currently has or null if no such value exists.
-     * <p>The method is thread-safe.
-     * @return a single value the Subject currently has or null if no such value exists
-     */
     @Nullable
     @CheckReturnValue
     public T getValue() {
-        Object o = value.get();
-        if (NotificationLite.isComplete(o) || NotificationLite.isError(o)) {
-            return null;
-        }
-        return NotificationLite.getValue(o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasComplete() {
-        Object o = value.get();
-        return NotificationLite.isComplete(o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasThrowable() {
-        Object o = value.get();
-        return NotificationLite.isError(o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if the subject has any value.
-     * <p>The method is thread-safe.
-     * @return true if the subject has any value
-     */
     @CheckReturnValue
     public boolean hasValue() {
-        Object o = value.get();
-        return o != null && !NotificationLite.isComplete(o) && !NotificationLite.isError(o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean add(BehaviorDisposable<T> rs) {
-        for (;;) {
-            BehaviorDisposable<T>[] a = observers.get();
-            if (a == TERMINATED) {
-                return false;
-            }
-            int len = a.length;
-            @SuppressWarnings("unchecked")
-            BehaviorDisposable<T>[] b = new BehaviorDisposable[len + 1];
-            System.arraycopy(a, 0, b, 0, len);
-            b[len] = rs;
-            if (observers.compareAndSet(a, b)) {
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     void remove(BehaviorDisposable<T> rs) {
-        for (;;) {
-            BehaviorDisposable<T>[] a = observers.get();
-            int len = a.length;
-            if (len == 0) {
-                return;
-            }
-            int j = -1;
-            for (int i = 0; i < len; i++) {
-                if (a[i] == rs) {
-                    j = i;
-                    break;
-                }
-            }
-
-            if (j < 0) {
-                return;
-            }
-            BehaviorDisposable<T>[] b;
-            if (len == 1) {
-                b = EMPTY;
-            } else {
-                b = new BehaviorDisposable[len - 1];
-                System.arraycopy(a, 0, b, 0, j);
-                System.arraycopy(a, j + 1, b, j, len - j - 1);
-            }
-            if (observers.compareAndSet(a, b)) {
-                return;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     BehaviorDisposable<T>[] terminate(Object terminalValue) {
-
-        setCurrent(terminalValue);
-
-        return observers.getAndSet(TERMINATED);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void setCurrent(Object o) {
-        writeLock.lock();
-        index++;
-        value.lazySet(o);
-        writeLock.unlock();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class BehaviorDisposable<T> implements Disposable, NonThrowingPredicate<Object> {
 
         final Observer<? super T> downstream;
+
         final BehaviorSubject<T> state;
 
         boolean next;
+
         boolean emitting;
+
         AppendOnlyLinkedArrayList<Object> queue;
 
         boolean fastPath;
@@ -427,103 +304,29 @@ public final class BehaviorSubject<T> extends Subject<T> {
 
         @Override
         public void dispose() {
-            if (!cancelled) {
-                cancelled = true;
-
-                state.remove(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return cancelled;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void emitFirst() {
-            if (cancelled) {
-                return;
-            }
-            Object o;
-            synchronized (this) {
-                if (cancelled) {
-                    return;
-                }
-                if (next) {
-                    return;
-                }
-
-                BehaviorSubject<T> s = state;
-                Lock lock = s.readLock;
-
-                lock.lock();
-                index = s.index;
-                o = s.value.get();
-                lock.unlock();
-
-                emitting = o != null;
-                next = true;
-            }
-
-            if (o != null) {
-                if (test(o)) {
-                    return;
-                }
-
-                emitLoop();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void emitNext(Object value, long stateIndex) {
-            if (cancelled) {
-                return;
-            }
-            if (!fastPath) {
-                synchronized (this) {
-                    if (cancelled) {
-                        return;
-                    }
-                    if (index == stateIndex) {
-                        return;
-                    }
-                    if (emitting) {
-                        AppendOnlyLinkedArrayList<Object> q = queue;
-                        if (q == null) {
-                            q = new AppendOnlyLinkedArrayList<>(4);
-                            queue = q;
-                        }
-                        q.add(value);
-                        return;
-                    }
-                    next = true;
-                }
-                fastPath = true;
-            }
-
-            test(value);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean test(Object o) {
-            return cancelled || NotificationLite.accept(o, downstream);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void emitLoop() {
-            for (;;) {
-                if (cancelled) {
-                    return;
-                }
-                AppendOnlyLinkedArrayList<Object> q;
-                synchronized (this) {
-                    q = queue;
-                    if (q == null) {
-                        emitting = false;
-                        return;
-                    }
-                    queue = null;
-                }
-
-                q.forEachWhile(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

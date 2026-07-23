@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.concurrent.atomic.AtomicLong;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.internal.subscriptions.*;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
@@ -32,12 +29,10 @@ public final class FlowableTake<T> extends AbstractFlowableWithUpstream<T, T> {
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        source.subscribe(new TakeSubscriber<>(s, n));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class TakeSubscriber<T>
-    extends AtomicLong
-    implements FlowableSubscriber<T>, Subscription {
+    static final class TakeSubscriber<T> extends AtomicLong implements FlowableSubscriber<T>, Subscription {
 
         private static final long serialVersionUID = 2288246011222124525L;
 
@@ -55,70 +50,32 @@ public final class FlowableTake<T> extends AbstractFlowableWithUpstream<T, T> {
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                if (remaining == 0L) {
-                    s.cancel();
-                    EmptySubscription.complete(downstream);
-                } else {
-                    this.upstream = s;
-                    downstream.onSubscribe(this);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            long r = remaining;
-            if (r > 0L) {
-                remaining = --r;
-                downstream.onNext(t);
-                if (r == 0L) {
-                    upstream.cancel();
-                    downstream.onComplete();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (remaining > 0L) {
-                remaining = 0L;
-                downstream.onError(t);
-            } else {
-                RxJavaPlugins.onError(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (remaining > 0L) {
-                remaining = 0L;
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                for (;;) {
-                    long r = get();
-                    if (r == 0L) {
-                        break;
-                    }
-                    long toRequest = Math.min(r, n);
-                    long u = r - toRequest;
-                    if (compareAndSet(r, u)) {
-                        upstream.request(toRequest);
-                        break;
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 }

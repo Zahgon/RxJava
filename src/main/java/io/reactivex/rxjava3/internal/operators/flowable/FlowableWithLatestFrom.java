@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.functions.BiFunction;
@@ -26,8 +23,11 @@ import io.reactivex.rxjava3.operators.ConditionalSubscriber;
 import io.reactivex.rxjava3.subscribers.SerializedSubscriber;
 
 public final class FlowableWithLatestFrom<T, U, R> extends AbstractFlowableWithUpstream<T, R> {
+
     final BiFunction<? super T, ? super U, ? extends R> combiner;
+
     final Publisher<? extends U> other;
+
     public FlowableWithLatestFrom(Flowable<T> source, BiFunction<? super T, ? super U, ? extends R> combiner, Publisher<? extends U> other) {
         super(source);
         this.combiner = combiner;
@@ -36,18 +36,10 @@ public final class FlowableWithLatestFrom<T, U, R> extends AbstractFlowableWithU
 
     @Override
     protected void subscribeActual(Subscriber<? super R> s) {
-        final SerializedSubscriber<R> serial = new SerializedSubscriber<>(s);
-        final WithLatestFromSubscriber<T, U, R> wlf = new WithLatestFromSubscriber<>(serial, combiner);
-
-        serial.onSubscribe(wlf);
-
-        other.subscribe(new FlowableWithLatestSubscriber(wlf));
-
-        source.subscribe(wlf);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class WithLatestFromSubscriber<T, U, R> extends AtomicReference<U>
-    implements ConditionalSubscriber<T>, Subscription {
+    static final class WithLatestFromSubscriber<T, U, R> extends AtomicReference<U> implements ConditionalSubscriber<T>, Subscription {
 
         private static final long serialVersionUID = -312246233408980075L;
 
@@ -68,70 +60,50 @@ public final class FlowableWithLatestFrom<T, U, R> extends AbstractFlowableWithU
 
         @Override
         public void onSubscribe(Subscription s) {
-            SubscriptionHelper.deferredSetOnce(this.upstream, requested, s);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (!tryOnNext(t)) {
-                upstream.get().request(1);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T t) {
-            U u = get();
-            if (u != null) {
-                R r;
-                try {
-                    r = Objects.requireNonNull(combiner.apply(t, u), "The combiner returned a null value");
-                } catch (Throwable e) {
-                    Exceptions.throwIfFatal(e);
-                    cancel();
-                    downstream.onError(e);
-                    return false;
-                }
-                downstream.onNext(r);
-                return true;
-            } else {
-                return false;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            SubscriptionHelper.cancel(other);
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            SubscriptionHelper.cancel(other);
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            SubscriptionHelper.deferredRequest(upstream, requested, n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            SubscriptionHelper.cancel(upstream);
-            SubscriptionHelper.cancel(other);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public boolean setOther(Subscription o) {
-            return SubscriptionHelper.setOnce(other, o);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void otherError(Throwable e) {
-            SubscriptionHelper.cancel(upstream);
-            downstream.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     final class FlowableWithLatestSubscriber implements FlowableSubscriber<U> {
+
         private final WithLatestFromSubscriber<T, U, R> wlf;
 
         FlowableWithLatestSubscriber(WithLatestFromSubscriber<T, U, R> wlf) {
@@ -140,24 +112,22 @@ public final class FlowableWithLatestFrom<T, U, R> extends AbstractFlowableWithU
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (wlf.setOther(s)) {
-                s.request(Long.MAX_VALUE);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(U t) {
-            wlf.lazySet(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            wlf.otherError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            // nothing to do, the wlf will complete on its own pace
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

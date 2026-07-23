@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.MissingBackpressureException;
@@ -25,9 +22,13 @@ import io.reactivex.rxjava3.internal.disposables.*;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
 
 public final class FlowableTimer extends Flowable<Long> {
+
     final Scheduler scheduler;
+
     final long delay;
+
     final TimeUnit unit;
+
     public FlowableTimer(long delay, TimeUnit unit, Scheduler scheduler) {
         this.delay = delay;
         this.unit = unit;
@@ -36,16 +37,10 @@ public final class FlowableTimer extends Flowable<Long> {
 
     @Override
     public void subscribeActual(Subscriber<? super Long> s) {
-        TimerSubscriber ios = new TimerSubscriber(s);
-        s.onSubscribe(ios);
-
-        Disposable d = scheduler.scheduleDirect(ios, delay, unit);
-
-        ios.setResource(d);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class TimerSubscriber extends AtomicReference<Disposable>
-    implements Subscription, Runnable {
+    static final class TimerSubscriber extends AtomicReference<Disposable> implements Subscription, Runnable {
 
         private static final long serialVersionUID = -2809475196591179431L;
 
@@ -59,32 +54,21 @@ public final class FlowableTimer extends Flowable<Long> {
 
         @Override
         public void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                requested = true;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            if (get() != DisposableHelper.DISPOSED) {
-                if (requested) {
-                    downstream.onNext(0L);
-                    lazySet(EmptyDisposable.INSTANCE);
-                    downstream.onComplete();
-                } else {
-                    lazySet(EmptyDisposable.INSTANCE);
-                    downstream.onError(MissingBackpressureException.createDefault());
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void setResource(Disposable d) {
-            DisposableHelper.trySet(this, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

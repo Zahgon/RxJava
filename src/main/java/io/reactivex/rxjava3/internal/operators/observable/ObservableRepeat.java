@@ -10,17 +10,17 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.concurrent.atomic.AtomicInteger;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.SequentialDisposable;
 
 public final class ObservableRepeat<T> extends AbstractObservableWithUpstream<T, T> {
+
     final long count;
+
     public ObservableRepeat(Observable<T> source, long count) {
         super(source);
         this.count = count;
@@ -28,11 +28,7 @@ public final class ObservableRepeat<T> extends AbstractObservableWithUpstream<T,
 
     @Override
     public void subscribeActual(Observer<? super T> observer) {
-        SequentialDisposable sd = new SequentialDisposable();
-        observer.onSubscribe(sd);
-
-        RepeatObserver<T> rs = new RepeatObserver<>(observer, count != Long.MAX_VALUE ? count - 1 : Long.MAX_VALUE, sd, source);
-        rs.subscribeNext();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class RepeatObserver<T> extends AtomicInteger implements Observer<T> {
@@ -40,9 +36,13 @@ public final class ObservableRepeat<T> extends AbstractObservableWithUpstream<T,
         private static final long serialVersionUID = -7098360935104053232L;
 
         final Observer<? super T> downstream;
+
         final SequentialDisposable sd;
+
         final ObservableSource<? extends T> source;
+
         long remaining;
+
         RepeatObserver(Observer<? super T> actual, long count, SequentialDisposable sd, ObservableSource<? extends T> source) {
             this.downstream = actual;
             this.sd = sd;
@@ -52,50 +52,26 @@ public final class ObservableRepeat<T> extends AbstractObservableWithUpstream<T,
 
         @Override
         public void onSubscribe(Disposable d) {
-            sd.replace(d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            downstream.onNext(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            long r = remaining;
-            if (r != Long.MAX_VALUE) {
-                remaining = r - 1;
-            }
-            if (r != 0L) {
-                subscribeNext();
-            } else {
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Subscribes to the source again via trampolining.
-         */
         void subscribeNext() {
-            if (getAndIncrement() == 0) {
-                int missed = 1;
-                for (;;) {
-                    if (sd.isDisposed()) {
-                        return;
-                    }
-                    source.subscribe(this);
-
-                    missed = addAndGet(-missed);
-                    if (missed == 0) {
-                        break;
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

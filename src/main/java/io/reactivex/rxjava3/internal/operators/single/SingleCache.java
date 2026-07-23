@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.single;
 
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 
@@ -22,6 +20,7 @@ public final class SingleCache<T> extends Single<T> implements SingleObserver<T>
 
     @SuppressWarnings("rawtypes")
     static final CacheDisposable[] EMPTY = new CacheDisposable[0];
+
     @SuppressWarnings("rawtypes")
     static final CacheDisposable[] TERMINATED = new CacheDisposable[0];
 
@@ -44,113 +43,36 @@ public final class SingleCache<T> extends Single<T> implements SingleObserver<T>
 
     @Override
     protected void subscribeActual(final SingleObserver<? super T> observer) {
-        CacheDisposable<T> d = new CacheDisposable<>(observer, this);
-        observer.onSubscribe(d);
-
-        if (add(d)) {
-            if (d.isDisposed()) {
-                remove(d);
-            }
-        } else {
-            Throwable ex = error;
-            if (ex != null) {
-                observer.onError(ex);
-            } else {
-                observer.onSuccess(value);
-            }
-            return;
-        }
-
-        if (wip.getAndIncrement() == 0) {
-            source.subscribe(this);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean add(CacheDisposable<T> observer) {
-        for (;;) {
-            CacheDisposable<T>[] a = observers.get();
-            if (a == TERMINATED) {
-                return false;
-            }
-            int n = a.length;
-            @SuppressWarnings("unchecked")
-            CacheDisposable<T>[] b = new CacheDisposable[n + 1];
-            System.arraycopy(a, 0, b, 0, n);
-            b[n] = observer;
-            if (observers.compareAndSet(a, b)) {
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     void remove(CacheDisposable<T> observer) {
-        for (;;) {
-            CacheDisposable<T>[] a = observers.get();
-            int n = a.length;
-            if (n == 0) {
-                return;
-            }
-
-            int j = -1;
-            for (int i = 0; i < n; i++) {
-                if (a[i] == observer) {
-                    j = i;
-                    break;
-                }
-            }
-
-            if (j < 0) {
-                return;
-            }
-
-            CacheDisposable<T>[] b;
-
-            if (n == 1) {
-                b = EMPTY;
-            } else {
-                b = new CacheDisposable[n - 1];
-                System.arraycopy(a, 0, b, 0, j);
-                System.arraycopy(a, j + 1, b, j, n - j - 1);
-            }
-            if (observers.compareAndSet(a, b)) {
-                return;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSubscribe(Disposable d) {
-        // not supported by this operator
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public void onSuccess(T value) {
-        this.value = value;
-
-        for (CacheDisposable<T> d : observers.getAndSet(TERMINATED)) {
-            if (!d.isDisposed()) {
-                d.downstream.onSuccess(value);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public void onError(Throwable e) {
-        this.error = e;
-
-        for (CacheDisposable<T> d : observers.getAndSet(TERMINATED)) {
-            if (!d.isDisposed()) {
-                d.downstream.onError(e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class CacheDisposable<T>
-    extends AtomicBoolean
-    implements Disposable {
+    static final class CacheDisposable<T> extends AtomicBoolean implements Disposable {
 
         private static final long serialVersionUID = 7514387411091976596L;
 
@@ -165,14 +87,12 @@ public final class SingleCache<T> extends Single<T> implements SingleObserver<T>
 
         @Override
         public boolean isDisposed() {
-            return get();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            if (compareAndSet(false, true)) {
-                parent.remove(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

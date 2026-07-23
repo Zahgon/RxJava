@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.schedulers;
 
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
@@ -30,16 +29,6 @@ public final class ScheduledDirectPeriodicTask extends AbstractDirectTask implem
 
     @Override
     public void run() {
-        runner = Thread.currentThread();
-        try {
-            runnable.run();
-            runner = null;
-        } catch (Throwable ex) {
-            // Exceptions.throwIfFatal(ex); nowhere to go
-            dispose();
-            runner = null;
-            RxJavaPlugins.onError(ex);
-            throw ex;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

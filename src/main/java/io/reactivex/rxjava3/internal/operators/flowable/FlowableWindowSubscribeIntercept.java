@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.concurrent.atomic.AtomicBoolean;
-
 import org.reactivestreams.Subscriber;
-
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.processors.FlowableProcessor;
 
@@ -38,11 +35,10 @@ final class FlowableWindowSubscribeIntercept<T> extends Flowable<T> {
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        window.subscribe(s);
-        once.set(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean tryAbandon() {
-        return !once.get() && once.compareAndSet(false, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

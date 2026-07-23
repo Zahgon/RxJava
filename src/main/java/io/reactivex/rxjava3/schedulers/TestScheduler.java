@@ -10,13 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.schedulers;
 
 import java.util.Queue;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.annotations.*;
 import io.reactivex.rxjava3.core.Scheduler;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -33,12 +31,22 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * create a {@code TestScheduler} via {@link #TestScheduler(boolean)} or {@link #TestScheduler(long, TimeUnit, boolean)}.
  */
 public final class TestScheduler extends Scheduler {
-    /** The ordered queue for the runnable tasks. */
+
+    /**
+     * The ordered queue for the runnable tasks.
+     */
     final Queue<TimedRunnable> queue = new PriorityBlockingQueue<>(11);
-    /** Use the {@link RxJavaPlugins#onSchedule(Runnable)} hook when scheduling tasks. */
+
+    /**
+     * Use the {@link RxJavaPlugins#onSchedule(Runnable)} hook when scheduling tasks.
+     */
     final boolean useOnScheduleHook;
-    /** The per-scheduler global order counter. */
+
+    /**
+     * The per-scheduler global order counter.
+     */
     long counter;
+
     // Storing time in nanoseconds internally.
     volatile long time;
 
@@ -96,9 +104,13 @@ public final class TestScheduler extends Scheduler {
     static final class TimedRunnable implements Comparable<TimedRunnable> {
 
         final long time;
+
         final Runnable run;
+
         final TestWorker scheduler;
-        final long count; // for differentiating tasks at same time
+
+        // for differentiating tasks at same time
+        final long count;
 
         TimedRunnable(TestWorker scheduler, long time, Runnable run, long count) {
             this.time = time;
@@ -109,58 +121,34 @@ public final class TestScheduler extends Scheduler {
 
         @Override
         public String toString() {
-            return String.format("TimedRunnable(time = %d, run = %s)", time, run.toString());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int compareTo(TimedRunnable o) {
-            if (time == o.time) {
-                return Long.compare(count, o.count);
-            }
-            return Long.compare(time, o.time);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Override
     public long now(@NonNull TimeUnit unit) {
-        return unit.convert(time, TimeUnit.NANOSECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Moves the Scheduler's clock forward by a specified amount of time.
-     *
-     * @param delayTime
-     *          the amount of time to move the Scheduler's clock forward
-     * @param unit
-     *          the units of time that {@code delayTime} is expressed in
-     */
     public void advanceTimeBy(long delayTime, TimeUnit unit) {
-        advanceTimeTo(time + unit.toNanos(delayTime), TimeUnit.NANOSECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Moves the Scheduler's clock to a particular moment in time.
-     *
-     * @param delayTime
-     *          the point in time to move the Scheduler's clock to
-     * @param unit
-     *          the units of time that {@code delayTime} is expressed in
-     */
     public void advanceTimeTo(long delayTime, TimeUnit unit) {
-        long targetTime = unit.toNanos(delayTime);
-        triggerActions(targetTime);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Triggers any actions that have not yet been triggered and that are scheduled to be triggered at or
-     * before this Scheduler's present time.
-     */
     public void triggerActions() {
-        triggerActions(time);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void triggerActions(long targetTimeInNanoseconds) {
-        for (;;) {
+        for (; ; ) {
             TimedRunnable current = queue.peek();
             if (current == null || current.time > targetTimeInNanoseconds) {
                 break;
@@ -168,7 +156,6 @@ public final class TestScheduler extends Scheduler {
             // if scheduled time is 0 (immediate) use current virtual time
             time = current.time == 0 ? time : current.time;
             queue.remove(current);
-
             // Only execute if not unsubscribed
             if (!current.scheduler.disposed) {
                 current.run.run();
@@ -180,7 +167,7 @@ public final class TestScheduler extends Scheduler {
     @NonNull
     @Override
     public Worker createWorker() {
-        return new TestWorker();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final class TestWorker extends Worker {
@@ -189,46 +176,29 @@ public final class TestScheduler extends Scheduler {
 
         @Override
         public void dispose() {
-            disposed = true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return disposed;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @NonNull
         @Override
         public Disposable schedule(@NonNull Runnable run, long delayTime, @NonNull TimeUnit unit) {
-            if (disposed) {
-                return EmptyDisposable.INSTANCE;
-            }
-            if (useOnScheduleHook) {
-                run = RxJavaPlugins.onSchedule(run);
-            }
-            final TimedRunnable timedAction = new TimedRunnable(this, time + unit.toNanos(delayTime), run, counter++);
-            queue.add(timedAction);
-
-            return new QueueRemove(timedAction);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @NonNull
         @Override
         public Disposable schedule(@NonNull Runnable run) {
-            if (disposed) {
-                return EmptyDisposable.INSTANCE;
-            }
-            if (useOnScheduleHook) {
-                run = RxJavaPlugins.onSchedule(run);
-            }
-            final TimedRunnable timedAction = new TimedRunnable(this, 0, run, counter++);
-            queue.add(timedAction);
-            return new QueueRemove(timedAction);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public long now(@NonNull TimeUnit unit) {
-            return TestScheduler.this.now(unit);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final class QueueRemove extends AtomicReference<TimedRunnable> implements Disposable {
@@ -241,15 +211,12 @@ public final class TestScheduler extends Scheduler {
 
             @Override
             public void dispose() {
-                TimedRunnable tr = getAndSet(null);
-                if (tr != null) {
-                    queue.remove(tr);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public boolean isDisposed() {
-                return get() == null;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

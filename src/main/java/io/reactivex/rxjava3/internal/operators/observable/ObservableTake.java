@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.core.*;
@@ -19,7 +18,9 @@ import io.reactivex.rxjava3.internal.disposables.*;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
 public final class ObservableTake<T> extends AbstractObservableWithUpstream<T, T> {
+
     final long limit;
+
     public ObservableTake(ObservableSource<T> source, long limit) {
         super(source);
         this.limit = limit;
@@ -27,10 +28,11 @@ public final class ObservableTake<T> extends AbstractObservableWithUpstream<T, T
 
     @Override
     protected void subscribeActual(Observer<? super T> observer) {
-        source.subscribe(new TakeObserver<>(observer, limit));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class TakeObserver<T> implements Observer<T>, Disposable {
+
         final Observer<? super T> downstream;
 
         boolean done;
@@ -38,6 +40,7 @@ public final class ObservableTake<T> extends AbstractObservableWithUpstream<T, T
         Disposable upstream;
 
         long remaining;
+
         TakeObserver(Observer<? super T> actual, long limit) {
             this.downstream = actual;
             this.remaining = limit;
@@ -45,58 +48,32 @@ public final class ObservableTake<T> extends AbstractObservableWithUpstream<T, T
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                upstream = d;
-                if (remaining == 0) {
-                    done = true;
-                    d.dispose();
-                    EmptyDisposable.complete(downstream);
-                } else {
-                    downstream.onSubscribe(this);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (!done && remaining-- > 0) {
-                boolean stop = remaining == 0;
-                downstream.onNext(t);
-                if (stop) {
-                    onComplete();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                RxJavaPlugins.onError(t);
-                return;
-            }
-
-            done = true;
-            upstream.dispose();
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (!done) {
-                done = true;
-                upstream.dispose();
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            upstream.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

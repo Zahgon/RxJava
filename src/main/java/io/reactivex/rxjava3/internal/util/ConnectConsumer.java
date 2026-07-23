@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.util;
 
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -20,10 +19,11 @@ import io.reactivex.rxjava3.functions.Consumer;
  * Store the Disposable received from the connection.
  */
 public final class ConnectConsumer implements Consumer<Disposable> {
+
     public Disposable disposable;
 
     @Override
     public void accept(Disposable t) {
-        this.disposable = t;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

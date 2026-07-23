@@ -10,14 +10,13 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.maybe;
 
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.*;
+
 /**
  * Subscribes to the upstream MaybeSource on the specified scheduler.
  *
@@ -34,14 +33,13 @@ public final class MaybeSubscribeOn<T> extends AbstractMaybeWithUpstream<T, T> {
 
     @Override
     protected void subscribeActual(MaybeObserver<? super T> observer) {
-        SubscribeOnMaybeObserver<T> parent = new SubscribeOnMaybeObserver<>(observer);
-        observer.onSubscribe(parent);
-
-        parent.task.replace(scheduler.scheduleDirect(new SubscribeTask<>(parent, source)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class SubscribeTask<T> implements Runnable {
+
         final MaybeObserver<? super T> observer;
+
         final MaybeSource<T> source;
 
         SubscribeTask(MaybeObserver<? super T> observer, MaybeSource<T> source) {
@@ -51,13 +49,11 @@ public final class MaybeSubscribeOn<T> extends AbstractMaybeWithUpstream<T, T> {
 
         @Override
         public void run() {
-            source.subscribe(observer);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class SubscribeOnMaybeObserver<T>
-    extends AtomicReference<Disposable>
-    implements MaybeObserver<T>, Disposable {
+    static final class SubscribeOnMaybeObserver<T> extends AtomicReference<Disposable> implements MaybeObserver<T>, Disposable {
 
         final SequentialDisposable task;
 
@@ -72,33 +68,32 @@ public final class MaybeSubscribeOn<T> extends AbstractMaybeWithUpstream<T, T> {
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(this);
-            task.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return DisposableHelper.isDisposed(get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            DisposableHelper.setOnce(this, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            downstream.onSuccess(value);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            downstream.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

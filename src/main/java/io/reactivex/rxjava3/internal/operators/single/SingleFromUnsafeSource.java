@@ -10,12 +10,12 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.single;
 
 import io.reactivex.rxjava3.core.*;
 
 public final class SingleFromUnsafeSource<T> extends Single<T> {
+
     final SingleSource<T> source;
 
     public SingleFromUnsafeSource(SingleSource<T> source) {
@@ -24,6 +24,6 @@ public final class SingleFromUnsafeSource<T> extends Single<T> {
 
     @Override
     protected void subscribeActual(SingleObserver<? super T> observer) {
-        source.subscribe(observer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

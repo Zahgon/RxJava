@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.maybe;
 
 import io.reactivex.rxjava3.core.*;
@@ -26,6 +25,7 @@ import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
  * @param <T> the upstream value type
  */
 public final class MaybeFilterSingle<T> extends Maybe<T> {
+
     final SingleSource<T> source;
 
     final Predicate<? super T> predicate;
@@ -37,7 +37,7 @@ public final class MaybeFilterSingle<T> extends Maybe<T> {
 
     @Override
     protected void subscribeActual(MaybeObserver<? super T> observer) {
-        source.subscribe(new FilterMaybeObserver<>(observer, predicate));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class FilterMaybeObserver<T> implements SingleObserver<T>, Disposable {
@@ -55,48 +55,27 @@ public final class MaybeFilterSingle<T> extends Maybe<T> {
 
         @Override
         public void dispose() {
-            Disposable d = this.upstream;
-            this.upstream = DisposableHelper.DISPOSED;
-            d.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            boolean b;
-
-            try {
-                b = predicate.test(value);
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                downstream.onError(ex);
-                return;
-            }
-
-            if (b) {
-                downstream.onSuccess(value);
-            } else {
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            downstream.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 }

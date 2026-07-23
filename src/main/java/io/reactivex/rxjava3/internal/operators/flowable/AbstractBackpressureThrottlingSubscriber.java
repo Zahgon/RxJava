@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import io.reactivex.rxjava3.core.FlowableSubscriber;
@@ -18,7 +17,6 @@ import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
 import io.reactivex.rxjava3.internal.util.BackpressureHelper;
 import org.reactivestreams.Subscriber;
 import org.reactivestreams.Subscription;
-
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
@@ -39,6 +37,7 @@ abstract class AbstractBackpressureThrottlingSubscriber<T, R> extends AtomicInte
     Subscription upstream;
 
     volatile boolean done;
+
     Throwable error;
 
     volatile boolean cancelled;
@@ -53,11 +52,7 @@ abstract class AbstractBackpressureThrottlingSubscriber<T, R> extends AtomicInte
 
     @Override
     public void onSubscribe(Subscription s) {
-        if (SubscriptionHelper.validate(this.upstream, s)) {
-            this.upstream = s;
-            downstream.onSubscribe(this);
-            s.request(Long.MAX_VALUE);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
@@ -65,101 +60,29 @@ abstract class AbstractBackpressureThrottlingSubscriber<T, R> extends AtomicInte
 
     @Override
     public void onError(Throwable t) {
-        error = t;
-        done = true;
-        drain();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        done = true;
-        drain();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void request(long n) {
-        if (SubscriptionHelper.validate(n)) {
-            BackpressureHelper.add(requested, n);
-            drain();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void cancel() {
-        if (!cancelled) {
-            cancelled = true;
-            upstream.cancel();
-
-            if (getAndIncrement() == 0) {
-                current.lazySet(null);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void drain() {
-        if (getAndIncrement() != 0) {
-            return;
-        }
-        final Subscriber<? super R> a = downstream;
-        int missed = 1;
-        final AtomicLong r = requested;
-        final AtomicReference<R> q = current;
-
-        for (;;) {
-            long e = 0L;
-
-            while (e != r.get()) {
-                boolean d = done;
-                R v = q.getAndSet(null);
-                boolean empty = v == null;
-
-                if (checkTerminated(d, empty, a, q)) {
-                    return;
-                }
-
-                if (empty) {
-                    break;
-                }
-
-                a.onNext(v);
-
-                e++;
-            }
-
-            if (e == r.get() && checkTerminated(done, q.get() == null, a, q)) {
-                return;
-            }
-
-            if (e != 0L) {
-                BackpressureHelper.produced(r, e);
-            }
-
-            missed = addAndGet(-missed);
-            if (missed == 0) {
-                break;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean checkTerminated(boolean d, boolean empty, Subscriber<?> a, AtomicReference<R> q) {
-        if (cancelled) {
-            q.lazySet(null);
-            return true;
-        }
-
-        if (d) {
-            Throwable e = error;
-            if (e != null) {
-                q.lazySet(null);
-                a.onError(e);
-                return true;
-            } else
-            if (empty) {
-                a.onComplete();
-                return true;
-            }
-        }
-
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

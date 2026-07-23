@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.jdk8;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
-
 import org.reactivestreams.Subscription;
-
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.FlowableSubscriber;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
@@ -37,45 +34,36 @@ abstract class FlowableStageSubscriber<T> extends CompletableFuture<T> implement
 
     @Override
     public final void onSubscribe(@NonNull Subscription s) {
-        if (SubscriptionHelper.setOnce(upstream, s)) {
-            afterSubscribe(s);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected abstract void afterSubscribe(Subscription s);
 
     @Override
     public final void onError(Throwable t) {
-        clear();
-        if (!completeExceptionally(t)) {
-            RxJavaPlugins.onError(t);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected final void cancelUpstream() {
-        SubscriptionHelper.cancel(upstream);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected final void clear() {
-        value = null;
-        upstream.lazySet(SubscriptionHelper.CANCELLED);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final boolean cancel(boolean mayInterruptIfRunning) {
-        cancelUpstream();
-        return super.cancel(mayInterruptIfRunning);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final boolean complete(T value) {
-        cancelUpstream();
-        return super.complete(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final boolean completeExceptionally(Throwable ex) {
-        cancelUpstream();
-        return super.completeExceptionally(ex);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

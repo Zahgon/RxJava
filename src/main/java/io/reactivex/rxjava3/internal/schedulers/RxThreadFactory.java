@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.schedulers;
 
 import io.reactivex.rxjava3.annotations.NonNull;
-
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -32,8 +30,7 @@ public final class RxThreadFactory extends AtomicLong implements ThreadFactory {
 
     final boolean nonBlocking;
 
-//    static volatile boolean CREATE_TRACE;
-
+    //    static volatile boolean CREATE_TRACE;
     public RxThreadFactory(String prefix) {
         this(prefix, Thread.NORM_PRIORITY, false);
     }
@@ -50,41 +47,16 @@ public final class RxThreadFactory extends AtomicLong implements ThreadFactory {
 
     @Override
     public Thread newThread(@NonNull Runnable r) {
-        StringBuilder nameBuilder = new StringBuilder(prefix).append('-').append(incrementAndGet());
-
-//        if (CREATE_TRACE) {
-//            nameBuilder.append("\r\n");
-//            for (StackTraceElement se :Thread.currentThread().getStackTrace()) {
-//                String s = se.toString();
-//                if (s.contains("sun.reflect.")) {
-//                    continue;
-//                }
-//                if (s.contains("junit.runners.")) {
-//                    continue;
-//                }
-//                if (s.contains("org.gradle.internal.")) {
-//                    continue;
-//                }
-//                if (s.contains("java.util.concurrent.ThreadPoolExecutor")) {
-//                    continue;
-//                }
-//                nameBuilder.append(s).append("\r\n");
-//            }
-//        }
-
-        String name = nameBuilder.toString();
-        Thread t = nonBlocking ? new RxCustomThread(r, name) : new Thread(r, name);
-        t.setPriority(priority);
-        t.setDaemon(true);
-        return t;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "RxThreadFactory[" + prefix + "]";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class RxCustomThread extends Thread implements NonBlockingThread {
+
         RxCustomThread(Runnable run, String name) {
             super(run, name);
         }

@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.subjects;
 
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.annotations.*;
 import io.reactivex.rxjava3.core.Observer;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -82,7 +80,7 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * Example usage:
  * <pre><code>
  * AsyncSubject&lt;Object&gt; subject = AsyncSubject.create();
- * 
+ *
  * TestObserver&lt;Object&gt; to1 = subject.test();
  *
  * to1.assertEmpty();
@@ -115,21 +113,20 @@ public final class AsyncSubject<T> extends Subject<T> {
 
     final AtomicReference<AsyncDisposable<T>[]> subscribers;
 
-    /** Write before updating subscribers, read after reading subscribers as TERMINATED. */
+    /**
+     * Write before updating subscribers, read after reading subscribers as TERMINATED.
+     */
     Throwable error;
 
-    /** Write before updating subscribers, read after reading subscribers as TERMINATED. */
+    /**
+     * Write before updating subscribers, read after reading subscribers as TERMINATED.
+     */
     T value;
 
-    /**
-     * Creates a new AsyncProcessor.
-     * @param <T> the value type to be received and emitted
-     * @return the new AsyncProcessor instance
-     */
     @CheckReturnValue
     @NonNull
     public static <T> AsyncSubject<T> create() {
-        return new AsyncSubject<>();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -143,188 +140,77 @@ public final class AsyncSubject<T> extends Subject<T> {
 
     @Override
     public void onSubscribe(Disposable d) {
-        if (subscribers.get() == TERMINATED) {
-            d.dispose();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(T t) {
-        ExceptionHelper.nullCheck(t, "onNext called with a null value.");
-        if (subscribers.get() == TERMINATED) {
-            return;
-        }
-        value = t;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public void onError(Throwable t) {
-        ExceptionHelper.nullCheck(t, "onError called with a null Throwable.");
-        if (subscribers.get() == TERMINATED) {
-            RxJavaPlugins.onError(t);
-            return;
-        }
-        value = null;
-        error = t;
-        for (AsyncDisposable<T> as : subscribers.getAndSet(TERMINATED)) {
-            as.onError(t);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public void onComplete() {
-        if (subscribers.get() == TERMINATED) {
-            return;
-        }
-        T v = value;
-        AsyncDisposable<T>[] array = subscribers.getAndSet(TERMINATED);
-        if (v == null) {
-            for (AsyncDisposable<T> as : array) {
-                as.onComplete();
-            }
-        } else {
-            for (AsyncDisposable<T> as : array) {
-                as.complete(v);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasObservers() {
-        return subscribers.get().length != 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasThrowable() {
-        return subscribers.get() == TERMINATED && error != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasComplete() {
-        return subscribers.get() == TERMINATED && error == null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public Throwable getThrowable() {
-        return subscribers.get() == TERMINATED ? error : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void subscribeActual(Observer<? super T> observer) {
-        AsyncDisposable<T> as = new AsyncDisposable<>(observer, this);
-        observer.onSubscribe(as);
-        if (add(as)) {
-            if (as.isDisposed()) {
-                remove(as);
-            }
-        } else {
-            Throwable ex = error;
-            if (ex != null) {
-                observer.onError(ex);
-            } else {
-                T v = value;
-                if (v != null) {
-                    as.complete(v);
-                } else {
-                    as.onComplete();
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Tries to add the given subscriber to the subscribers array atomically
-     * or returns false if the subject has terminated.
-     * @param ps the subscriber to add
-     * @return true if successful, false if the subject has terminated
-     */
     boolean add(AsyncDisposable<T> ps) {
-        for (;;) {
-            AsyncDisposable<T>[] a = subscribers.get();
-            if (a == TERMINATED) {
-                return false;
-            }
-
-            int n = a.length;
-            @SuppressWarnings("unchecked")
-            AsyncDisposable<T>[] b = new AsyncDisposable[n + 1];
-            System.arraycopy(a, 0, b, 0, n);
-            b[n] = ps;
-
-            if (subscribers.compareAndSet(a, b)) {
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Atomically removes the given subscriber if it is subscribed to the subject.
-     * @param ps the subject to remove
-     */
     @SuppressWarnings("unchecked")
     void remove(AsyncDisposable<T> ps) {
-        for (;;) {
-            AsyncDisposable<T>[] a = subscribers.get();
-            int n = a.length;
-            if (n == 0) {
-                return;
-            }
-
-            int j = -1;
-            for (int i = 0; i < n; i++) {
-                if (a[i] == ps) {
-                    j = i;
-                    break;
-                }
-            }
-
-            if (j < 0) {
-                return;
-            }
-
-            AsyncDisposable<T>[] b;
-
-            if (n == 1) {
-                b = EMPTY;
-            } else {
-                b = new AsyncDisposable[n - 1];
-                System.arraycopy(a, 0, b, 0, j);
-                System.arraycopy(a, j + 1, b, j, n - j - 1);
-            }
-            if (subscribers.compareAndSet(a, b)) {
-                return;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if the subject has any value.
-     * <p>The method is thread-safe.
-     * @return true if the subject has any value
-     */
     @CheckReturnValue
     public boolean hasValue() {
-        return subscribers.get() == TERMINATED && value != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a single value the Subject currently has or null if no such value exists.
-     * <p>The method is thread-safe.
-     * @return a single value the Subject currently has or null if no such value exists
-     */
     @Nullable
     @CheckReturnValue
     public T getValue() {
-        return subscribers.get() == TERMINATED ? value : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class AsyncDisposable<T> extends DeferredScalarDisposable<T> {
+
         private static final long serialVersionUID = 5629876084736248016L;
 
         final AsyncSubject<T> parent;
@@ -336,23 +222,15 @@ public final class AsyncSubject<T> extends Subject<T> {
 
         @Override
         public void dispose() {
-            if (super.tryDispose()) {
-                parent.remove(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void onComplete() {
-            if (!isDisposed()) {
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void onError(Throwable t) {
-            if (isDisposed()) {
-                RxJavaPlugins.onError(t);
-            } else {
-                downstream.onError(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

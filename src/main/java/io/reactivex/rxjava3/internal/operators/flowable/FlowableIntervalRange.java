@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.core.Scheduler.Worker;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -28,11 +25,17 @@ import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
 import io.reactivex.rxjava3.internal.util.BackpressureHelper;
 
 public final class FlowableIntervalRange extends Flowable<Long> {
+
     final Scheduler scheduler;
+
     final long start;
+
     final long end;
+
     final long initialDelay;
+
     final long period;
+
     final TimeUnit unit;
 
     public FlowableIntervalRange(long start, long end, long initialDelay, long period, TimeUnit unit, Scheduler scheduler) {
@@ -46,27 +49,15 @@ public final class FlowableIntervalRange extends Flowable<Long> {
 
     @Override
     public void subscribeActual(Subscriber<? super Long> s) {
-        IntervalRangeSubscriber is = new IntervalRangeSubscriber(s, start, end);
-        s.onSubscribe(is);
-
-        Scheduler sch = scheduler;
-
-        if (sch instanceof TrampolineScheduler) {
-            Worker worker = sch.createWorker();
-            is.setResource(worker);
-            worker.schedulePeriodically(is, initialDelay, period, unit);
-        } else {
-            Disposable d = sch.schedulePeriodicallyDirect(is, initialDelay, period, unit);
-            is.setResource(d);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class IntervalRangeSubscriber extends AtomicLong
-    implements Subscription, Runnable {
+    static final class IntervalRangeSubscriber extends AtomicLong implements Subscription, Runnable {
 
         private static final long serialVersionUID = -2809475196591179431L;
 
         final Subscriber<? super Long> downstream;
+
         final long end;
 
         long count;
@@ -81,47 +72,21 @@ public final class FlowableIntervalRange extends Flowable<Long> {
 
         @Override
         public void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                BackpressureHelper.add(this, n);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            DisposableHelper.dispose(resource);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            if (resource.get() != DisposableHelper.DISPOSED) {
-                long r = get();
-
-                if (r != 0L) {
-                    long c = count;
-                    downstream.onNext(c);
-
-                    if (c == end) {
-                        if (resource.get() != DisposableHelper.DISPOSED) {
-                            downstream.onComplete();
-                        }
-                        DisposableHelper.dispose(resource);
-                        return;
-                    }
-
-                    count = c + 1;
-
-                    if (r != Long.MAX_VALUE) {
-                        decrementAndGet();
-                    }
-                } else {
-                    downstream.onError(new MissingBackpressureException("Could not emit value " + count + " due to lack of requests"));
-                    DisposableHelper.dispose(resource);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void setResource(Disposable d) {
-            DisposableHelper.setOnce(resource, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

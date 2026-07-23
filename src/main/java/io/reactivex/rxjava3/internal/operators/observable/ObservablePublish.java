@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -37,8 +35,7 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * @param <T> the element type
  * @since 2.2.10
  */
-public final class ObservablePublish<T> extends ConnectableObservable<T>
-implements HasUpstreamObservableSource<T> {
+public final class ObservablePublish<T> extends ConnectableObservable<T> implements HasUpstreamObservableSource<T> {
 
     final ObservableSource<T> source;
 
@@ -51,86 +48,25 @@ implements HasUpstreamObservableSource<T> {
 
     @Override
     public void connect(Consumer<? super Disposable> connection) {
-        boolean doConnect = false;
-        PublishConnection<T> conn;
-
-        for (;;) {
-            conn = current.get();
-
-            if (conn == null || conn.isDisposed()) {
-                PublishConnection<T> fresh = new PublishConnection<>(current);
-                if (!current.compareAndSet(conn, fresh)) {
-                    continue;
-                }
-                conn = fresh;
-            }
-
-            doConnect = !conn.connect.get() && conn.connect.compareAndSet(false, true);
-            break;
-        }
-
-        try {
-            connection.accept(conn);
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-            throw ExceptionHelper.wrapOrThrow(ex);
-        }
-
-        if (doConnect) {
-            source.subscribe(conn);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void subscribeActual(Observer<? super T> observer) {
-        PublishConnection<T> conn;
-
-        for (;;) {
-            conn = current.get();
-            // we don't create a fresh connection if the current is terminated
-            if (conn == null) {
-                PublishConnection<T> fresh = new PublishConnection<>(current);
-                if (!current.compareAndSet(conn, fresh)) {
-                    continue;
-                }
-                conn = fresh;
-            }
-            break;
-        }
-
-        InnerDisposable<T> inner = new InnerDisposable<>(observer, conn);
-        observer.onSubscribe(inner);
-        if (conn.add(inner)) {
-            if (inner.isDisposed()) {
-                conn.remove(inner);
-            }
-            return;
-        }
-        // Late observers will be simply terminated
-        Throwable error = conn.error;
-        if (error != null) {
-            observer.onError(error);
-        } else {
-            observer.onComplete();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void reset() {
-        PublishConnection<T> conn = current.get();
-        if (conn != null && conn.isDisposed()) {
-            current.compareAndSet(conn, null);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ObservableSource<T> source() {
-        return source;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class PublishConnection<T>
-    extends AtomicReference<InnerDisposable<T>[]>
-    implements Observer<T>, Disposable {
+    static final class PublishConnection<T> extends AtomicReference<InnerDisposable<T>[]> implements Observer<T>, Disposable {
 
         private static final long serialVersionUID = -3251430252873581268L;
 
@@ -159,98 +95,43 @@ implements HasUpstreamObservableSource<T> {
         @SuppressWarnings("unchecked")
         @Override
         public void dispose() {
-            getAndSet(TERMINATED);
-            current.compareAndSet(this, null);
-            DisposableHelper.dispose(upstream);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return get() == TERMINATED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            DisposableHelper.setOnce(upstream, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            for (InnerDisposable<T> inner : get()) {
-                inner.downstream.onNext(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         @SuppressWarnings("unchecked")
         public void onError(Throwable e) {
-            if (upstream.get() != DisposableHelper.DISPOSED) {
-                error = e;
-                upstream.lazySet(DisposableHelper.DISPOSED);
-                for (InnerDisposable<T> inner : getAndSet(TERMINATED)) {
-                    inner.downstream.onError(e);
-                }
-            } else {
-                RxJavaPlugins.onError(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         @SuppressWarnings("unchecked")
         public void onComplete() {
-            upstream.lazySet(DisposableHelper.DISPOSED);
-            for (InnerDisposable<T> inner : getAndSet(TERMINATED)) {
-                inner.downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public boolean add(InnerDisposable<T> inner) {
-            for (;;) {
-                InnerDisposable<T>[] a = get();
-                if (a == TERMINATED) {
-                    return false;
-                }
-                int n = a.length;
-                @SuppressWarnings("unchecked")
-                InnerDisposable<T>[] b = new InnerDisposable[n + 1];
-                System.arraycopy(a, 0, b, 0, n);
-                b[n] = inner;
-                if (compareAndSet(a, b)) {
-                    return true;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @SuppressWarnings("unchecked")
         public void remove(InnerDisposable<T> inner) {
-            for (;;) {
-                InnerDisposable<T>[] a = get();
-                int n = a.length;
-                if (n == 0) {
-                    return;
-                }
-
-                int j = -1;
-                for (int i = 0; i < n; i++) {
-                    if (a[i] == inner) {
-                        j = i;
-                        break;
-                    }
-                }
-
-                if (j < 0) {
-                    return;
-                }
-                InnerDisposable<T>[] b = EMPTY;
-                if (n != 1) {
-                    b = new InnerDisposable[n - 1];
-                    System.arraycopy(a, 0, b, 0, j);
-                    System.arraycopy(a, j + 1, b, j, n - j - 1);
-                }
-                if (compareAndSet(a, b)) {
-                    return;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -260,9 +141,7 @@ implements HasUpstreamObservableSource<T> {
      * at most once.
      * @param <T> the element type
      */
-    static final class InnerDisposable<T>
-    extends AtomicReference<PublishConnection<T>>
-    implements Disposable {
+    static final class InnerDisposable<T> extends AtomicReference<PublishConnection<T>> implements Disposable {
 
         private static final long serialVersionUID = 7463222674719692880L;
 
@@ -275,16 +154,12 @@ implements HasUpstreamObservableSource<T> {
 
         @Override
         public void dispose() {
-            PublishConnection<T> p = getAndSet(null);
-            if (p != null) {
-                p.remove(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return get() == null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }
-

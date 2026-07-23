@@ -10,13 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
-
 import java.util.Objects;
 
 /**
@@ -29,7 +27,10 @@ import java.util.Objects;
  * @param <R> the downstream parameter type
  */
 public final class ObservableLift<R, T> extends AbstractObservableWithUpstream<T, R> {
-    /** The actual operator. */
+
+    /**
+     * The actual operator.
+     */
     final ObservableOperator<? extends R, ? super T> operator;
 
     public ObservableLift(ObservableSource<T> source, ObservableOperator<? extends R, ? super T> operator) {
@@ -39,22 +40,6 @@ public final class ObservableLift<R, T> extends AbstractObservableWithUpstream<T
 
     @Override
     public void subscribeActual(Observer<? super R> observer) {
-        Observer<? super T> liftedObserver;
-        try {
-            liftedObserver = Objects.requireNonNull(operator.apply(observer), "Operator " + operator + " returned a null Observer");
-        } catch (NullPointerException e) { // NOPMD
-            throw e;
-        } catch (Throwable e) {
-            Exceptions.throwIfFatal(e);
-            // can't call onError because no way to know if a Disposable has been set or not
-            // can't call onSubscribe because the call might have set a Disposable already
-            RxJavaPlugins.onError(e);
-
-            NullPointerException npe = new NullPointerException("Actually not, but can't throw other exceptions due to RS");
-            npe.initCause(e);
-            throw npe;
-        }
-
-        source.subscribe(liftedObserver);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

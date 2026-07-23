@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.*;
 import io.reactivex.rxjava3.functions.*;
@@ -25,15 +22,16 @@ import io.reactivex.rxjava3.internal.subscriptions.*;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
 public final class FlowableUsing<T, D> extends Flowable<T> {
+
     final Supplier<? extends D> resourceSupplier;
+
     final Function<? super D, ? extends Publisher<? extends T>> sourceSupplier;
+
     final Consumer<? super D> disposer;
+
     final boolean eager;
 
-    public FlowableUsing(Supplier<? extends D> resourceSupplier,
-            Function<? super D, ? extends Publisher<? extends T>> sourceSupplier,
-            Consumer<? super D> disposer,
-            boolean eager) {
+    public FlowableUsing(Supplier<? extends D> resourceSupplier, Function<? super D, ? extends Publisher<? extends T>> sourceSupplier, Consumer<? super D> disposer, boolean eager) {
         this.resourceSupplier = resourceSupplier;
         this.sourceSupplier = sourceSupplier;
         this.disposer = disposer;
@@ -42,35 +40,7 @@ public final class FlowableUsing<T, D> extends Flowable<T> {
 
     @Override
     public void subscribeActual(Subscriber<? super T> s) {
-        D resource;
-
-        try {
-            resource = resourceSupplier.get();
-        } catch (Throwable e) {
-            Exceptions.throwIfFatal(e);
-            EmptySubscription.error(e, s);
-            return;
-        }
-
-        Publisher<? extends T> source;
-        try {
-            source = Objects.requireNonNull(sourceSupplier.apply(resource), "The sourceSupplier returned a null Publisher");
-        } catch (Throwable e) {
-            Exceptions.throwIfFatal(e);
-            try {
-                disposer.accept(resource);
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                EmptySubscription.error(new CompositeException(e, ex), s);
-                return;
-            }
-            EmptySubscription.error(e, s);
-            return;
-        }
-
-        UsingSubscriber<T, D> us = new UsingSubscriber<>(s, resource, disposer, eager);
-
-        source.subscribe(us);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class UsingSubscriber<T, D> extends AtomicBoolean implements FlowableSubscriber<T>, Subscription {
@@ -78,8 +48,11 @@ public final class FlowableUsing<T, D> extends Flowable<T> {
         private static final long serialVersionUID = 5904473792286235046L;
 
         final Subscriber<? super T> downstream;
+
         final D resource;
+
         final Consumer<? super D> disposer;
+
         final boolean eager;
 
         Subscription upstream;
@@ -93,89 +66,36 @@ public final class FlowableUsing<T, D> extends Flowable<T> {
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            downstream.onNext(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (eager) {
-                Throwable innerError = null;
-                if (compareAndSet(false, true)) {
-                    try {
-                        disposer.accept(resource);
-                    } catch (Throwable e) {
-                        Exceptions.throwIfFatal(e);
-                        innerError = e;
-                    }
-                }
-
-                if (innerError != null) {
-                    downstream.onError(new CompositeException(t, innerError));
-                } else {
-                    downstream.onError(t);
-                }
-            } else {
-                downstream.onError(t);
-                disposeResource();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (eager) {
-                if (compareAndSet(false, true)) {
-                    try {
-                        disposer.accept(resource);
-                    } catch (Throwable e) {
-                        Exceptions.throwIfFatal(e);
-                        downstream.onError(e);
-                        return;
-                    }
-                }
-
-                downstream.onComplete();
-            } else {
-                downstream.onComplete();
-                disposeResource();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            upstream.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            if (eager) {
-                disposeResource();
-                upstream.cancel();
-                upstream = SubscriptionHelper.CANCELLED;
-            } else {
-                upstream.cancel();
-                upstream = SubscriptionHelper.CANCELLED;
-                disposeResource();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void disposeResource() {
-            if (compareAndSet(false, true)) {
-                try {
-                    disposer.accept(resource);
-                } catch (Throwable e) {
-                    Exceptions.throwIfFatal(e);
-                    // can't call actual.onError unless it is serialized, which is expensive
-                    RxJavaPlugins.onError(e);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

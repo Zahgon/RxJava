@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.subscribers;
 
 import java.util.concurrent.atomic.AtomicReference;
-
 import org.reactivestreams.Subscription;
-
 import io.reactivex.rxjava3.core.FlowableSubscriber;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
@@ -74,50 +71,33 @@ import io.reactivex.rxjava3.internal.util.EndConsumerHelper;
  * @param <T> the received value type.
  */
 public abstract class DisposableSubscriber<T> implements FlowableSubscriber<T>, Disposable {
+
     final AtomicReference<Subscription> upstream = new AtomicReference<>();
 
     @Override
     public final void onSubscribe(Subscription s) {
-        if (EndConsumerHelper.setOnce(this.upstream, s, getClass())) {
-            onStart();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Called once the single upstream {@link Subscription} is set via {@link #onSubscribe(Subscription)}.
-     */
     protected void onStart() {
-        upstream.get().request(Long.MAX_VALUE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Requests the specified amount from the upstream if its {@link Subscription} is set via
-     * onSubscribe already.
-     * <p>Note that calling this method before a {@link Subscription} is set via {@link #onSubscribe(Subscription)}
-     * leads to {@link NullPointerException} and meant to be called from inside {@link #onStart()} or
-     * {@link #onNext(Object)}.
-     * @param n the request amount, positive
-     */
     protected final void request(long n) {
-        upstream.get().request(n);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Cancels the Subscription set via {@link #onSubscribe(Subscription)} or makes sure a
-     * {@link Subscription} set asynchronously (later) is cancelled immediately.
-     * <p>This method is thread-safe and can be exposed as a public API.
-     */
     protected final void cancel() {
-        dispose();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final boolean isDisposed() {
-        return upstream.get() == SubscriptionHelper.CANCELLED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final void dispose() {
-        SubscriptionHelper.cancel(upstream);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

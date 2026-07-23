@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.*;
 import io.reactivex.rxjava3.functions.*;
@@ -38,9 +35,7 @@ public final class FlowableConcatMapScheduler<T, R> extends AbstractFlowableWith
 
     final Scheduler scheduler;
 
-    public FlowableConcatMapScheduler(Flowable<T> source,
-            Function<? super T, ? extends Publisher<? extends R>> mapper,
-            int prefetch, ErrorMode errorMode, Scheduler scheduler) {
+    public FlowableConcatMapScheduler(Flowable<T> source, Function<? super T, ? extends Publisher<? extends R>> mapper, int prefetch, ErrorMode errorMode, Scheduler scheduler) {
         super(source);
         this.mapper = mapper;
         this.prefetch = prefetch;
@@ -50,21 +45,10 @@ public final class FlowableConcatMapScheduler<T, R> extends AbstractFlowableWith
 
     @Override
     protected void subscribeActual(Subscriber<? super R> s) {
-        switch (errorMode) {
-        case BOUNDARY:
-            source.subscribe(new ConcatMapDelayed<>(s, mapper, prefetch, false, scheduler.createWorker()));
-            break;
-        case END:
-            source.subscribe(new ConcatMapDelayed<>(s, mapper, prefetch, true, scheduler.createWorker()));
-            break;
-        default:
-            source.subscribe(new ConcatMapImmediate<>(s, mapper, prefetch, scheduler.createWorker()));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    abstract static class BaseConcatMapSubscriber<T, R>
-    extends AtomicInteger
-    implements FlowableSubscriber<T>, ConcatMapSupport<R>, Subscription, Runnable {
+    abstract static class BaseConcatMapSubscriber<T, R> extends AtomicInteger implements FlowableSubscriber<T>, ConcatMapSupport<R>, Subscription, Runnable {
 
         private static final long serialVersionUID = -3511336836796789179L;
 
@@ -94,9 +78,7 @@ public final class FlowableConcatMapScheduler<T, R> extends AbstractFlowableWith
 
         int sourceMode;
 
-        BaseConcatMapSubscriber(
-                Function<? super T, ? extends Publisher<? extends R>> mapper,
-                int prefetch, Scheduler.Worker worker) {
+        BaseConcatMapSubscriber(Function<? super T, ? extends Publisher<? extends R>> mapper, int prefetch, Scheduler.Worker worker) {
             this.mapper = mapper;
             this.prefetch = prefetch;
             this.limit = prefetch - (prefetch >> 2);
@@ -107,39 +89,7 @@ public final class FlowableConcatMapScheduler<T, R> extends AbstractFlowableWith
 
         @Override
         public final void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s))  {
-                this.upstream = s;
-
-                if (s instanceof QueueSubscription) {
-                    @SuppressWarnings("unchecked") QueueSubscription<T> f = (QueueSubscription<T>)s;
-                    int m = f.requestFusion(QueueSubscription.ANY | QueueSubscription.BOUNDARY);
-                    if (m == QueueSubscription.SYNC) {
-                        sourceMode = m;
-                        queue = f;
-                        done = true;
-
-                        subscribeActual();
-
-                        schedule();
-                        return;
-                    }
-                    if (m == QueueSubscription.ASYNC) {
-                        sourceMode = m;
-                        queue = f;
-
-                        subscribeActual();
-
-                        s.request(prefetch);
-                        return;
-                    }
-                }
-
-                queue = new SpscArrayQueue<>(prefetch);
-
-                subscribeActual();
-
-                s.request(prefetch);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void schedule();
@@ -148,32 +98,21 @@ public final class FlowableConcatMapScheduler<T, R> extends AbstractFlowableWith
 
         @Override
         public final void onNext(T t) {
-            if (sourceMode != QueueSubscription.ASYNC) {
-                if (!queue.offer(t)) {
-                    upstream.cancel();
-                    onError(new QueueOverflowException());
-                    return;
-                }
-            }
-            schedule();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onComplete() {
-            done = true;
-            schedule();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void innerComplete() {
-            active = false;
-            schedule();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
-    static final class ConcatMapImmediate<T, R>
-    extends BaseConcatMapSubscriber<T, R> {
+    static final class ConcatMapImmediate<T, R> extends BaseConcatMapSubscriber<T, R> {
 
         private static final long serialVersionUID = 7898995095634264146L;
 
@@ -181,9 +120,7 @@ public final class FlowableConcatMapScheduler<T, R> extends AbstractFlowableWith
 
         final AtomicInteger wip;
 
-        ConcatMapImmediate(Subscriber<? super R> actual,
-                Function<? super T, ? extends Publisher<? extends R>> mapper,
-                int prefetch, Scheduler.Worker worker) {
+        ConcatMapImmediate(Subscriber<? super R> actual, Function<? super T, ? extends Publisher<? extends R>> mapper, int prefetch, Scheduler.Worker worker) {
             super(mapper, prefetch, worker);
             this.downstream = actual;
             this.wip = new AtomicInteger();
@@ -191,180 +128,50 @@ public final class FlowableConcatMapScheduler<T, R> extends AbstractFlowableWith
 
         @Override
         void subscribeActual() {
-            downstream.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (errors.tryAddThrowableOrReport(t)) {
-                inner.cancel();
-
-                if (getAndIncrement() == 0) {
-                    errors.tryTerminateConsumer(downstream);
-                    worker.dispose();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         boolean tryEnter() {
-            return get() == 0 && compareAndSet(0, 1);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void innerNext(R value) {
-            if (tryEnter()) {
-                downstream.onNext(value);
-                if (compareAndSet(1, 0)) {
-                    return;
-                }
-                errors.tryTerminateConsumer(downstream);
-                worker.dispose();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void innerError(Throwable e) {
-            if (errors.tryAddThrowableOrReport(e)) {
-                upstream.cancel();
-
-                if (getAndIncrement() == 0) {
-                    errors.tryTerminateConsumer(downstream);
-                    worker.dispose();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            inner.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            if (!cancelled) {
-                cancelled = true;
-
-                inner.cancel();
-                upstream.cancel();
-                worker.dispose();
-                errors.tryTerminateAndReport();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void schedule() {
-            if (wip.getAndIncrement() == 0) {
-                worker.schedule(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            for (;;) {
-                if (cancelled) {
-                    return;
-                }
-
-                if (!active) {
-                    boolean d = done;
-
-                    T v;
-
-                    try {
-                        v = queue.poll();
-                    } catch (Throwable e) {
-                        Exceptions.throwIfFatal(e);
-                        upstream.cancel();
-                        errors.tryAddThrowableOrReport(e);
-                        errors.tryTerminateConsumer(downstream);
-                        worker.dispose();
-                        return;
-                    }
-
-                    boolean empty = v == null;
-
-                    if (d && empty) {
-                        downstream.onComplete();
-                        worker.dispose();
-                        return;
-                    }
-
-                    if (!empty) {
-                        Publisher<? extends R> p;
-
-                        try {
-                            p = Objects.requireNonNull(mapper.apply(v), "The mapper returned a null Publisher");
-                        } catch (Throwable e) {
-                            Exceptions.throwIfFatal(e);
-
-                            upstream.cancel();
-                            errors.tryAddThrowableOrReport(e);
-                            errors.tryTerminateConsumer(downstream);
-                            worker.dispose();
-                            return;
-                        }
-
-                        if (sourceMode != QueueSubscription.SYNC) {
-                            int c = consumed + 1;
-                            if (c == limit) {
-                                consumed = 0;
-                                upstream.request(c);
-                            } else {
-                                consumed = c;
-                            }
-                        }
-
-                        if (p instanceof Supplier) {
-                            @SuppressWarnings("unchecked")
-                            Supplier<R> supplier = (Supplier<R>) p;
-
-                            R vr;
-
-                            try {
-                                vr = supplier.get();
-                            } catch (Throwable e) {
-                                Exceptions.throwIfFatal(e);
-                                upstream.cancel();
-                                errors.tryAddThrowableOrReport(e);
-                                errors.tryTerminateConsumer(downstream);
-                                worker.dispose();
-                                return;
-                            }
-
-                            if (vr == null || cancelled) {
-                                continue;
-                            }
-
-                            if (inner.isUnbounded()) {
-                                if (tryEnter()) {
-                                    downstream.onNext(vr);
-                                    if (!compareAndSet(1, 0)) {
-                                        errors.tryTerminateConsumer(downstream);
-                                        worker.dispose();
-                                        return;
-                                    }
-                                }
-                                continue;
-                            } else {
-                                active = true;
-                                inner.setSubscription(new SimpleScalarSubscription<>(vr, inner));
-                            }
-
-                        } else {
-                            active = true;
-                            p.subscribe(inner);
-                        }
-                    }
-                }
-                if (wip.decrementAndGet() == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class ConcatMapDelayed<T, R>
-    extends BaseConcatMapSubscriber<T, R> {
+    static final class ConcatMapDelayed<T, R> extends BaseConcatMapSubscriber<T, R> {
 
         private static final long serialVersionUID = -2945777694260521066L;
 
@@ -372,9 +179,7 @@ public final class FlowableConcatMapScheduler<T, R> extends AbstractFlowableWith
 
         final boolean veryEnd;
 
-        ConcatMapDelayed(Subscriber<? super R> actual,
-                Function<? super T, ? extends Publisher<? extends R>> mapper,
-                int prefetch, boolean veryEnd, Scheduler.Worker worker) {
+        ConcatMapDelayed(Subscriber<? super R> actual, Function<? super T, ? extends Publisher<? extends R>> mapper, int prefetch, boolean veryEnd, Scheduler.Worker worker) {
             super(mapper, prefetch, worker);
             this.downstream = actual;
             this.veryEnd = veryEnd;
@@ -382,166 +187,42 @@ public final class FlowableConcatMapScheduler<T, R> extends AbstractFlowableWith
 
         @Override
         void subscribeActual() {
-            downstream.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (errors.tryAddThrowableOrReport(t)) {
-                done = true;
-                schedule();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void innerNext(R value) {
-            downstream.onNext(value);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void innerError(Throwable e) {
-            if (errors.tryAddThrowableOrReport(e)) {
-                if (!veryEnd) {
-                    upstream.cancel();
-                    done = true;
-                }
-                active = false;
-                schedule();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            inner.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            if (!cancelled) {
-                cancelled = true;
-
-                inner.cancel();
-                upstream.cancel();
-                worker.dispose();
-                errors.tryTerminateAndReport();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void schedule() {
-            if (getAndIncrement() == 0) {
-                worker.schedule(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-
-            for (;;) {
-                if (cancelled) {
-                    return;
-                }
-
-                if (!active) {
-
-                    boolean d = done;
-
-                    if (d && !veryEnd) {
-                        Throwable ex = errors.get();
-                        if (ex != null) {
-                            errors.tryTerminateConsumer(downstream);
-                            worker.dispose();
-                            return;
-                        }
-                    }
-
-                    T v;
-
-                    try {
-                        v = queue.poll();
-                    } catch (Throwable e) {
-                        Exceptions.throwIfFatal(e);
-                        upstream.cancel();
-                        errors.tryAddThrowableOrReport(e);
-                        errors.tryTerminateConsumer(downstream);
-                        worker.dispose();
-                        return;
-                    }
-
-                    boolean empty = v == null;
-
-                    if (d && empty) {
-                        errors.tryTerminateConsumer(downstream);
-                        worker.dispose();
-                        return;
-                    }
-
-                    if (!empty) {
-                        Publisher<? extends R> p;
-
-                        try {
-                            p = Objects.requireNonNull(mapper.apply(v), "The mapper returned a null Publisher");
-                        } catch (Throwable e) {
-                            Exceptions.throwIfFatal(e);
-
-                            upstream.cancel();
-                            errors.tryAddThrowableOrReport(e);
-                            errors.tryTerminateConsumer(downstream);
-                            worker.dispose();
-                            return;
-                        }
-
-                        if (sourceMode != QueueSubscription.SYNC) {
-                            int c = consumed + 1;
-                            if (c == limit) {
-                                consumed = 0;
-                                upstream.request(c);
-                            } else {
-                                consumed = c;
-                            }
-                        }
-
-                        if (p instanceof Supplier) {
-                            @SuppressWarnings("unchecked")
-                            Supplier<R> supplier = (Supplier<R>) p;
-
-                            R vr;
-
-                            try {
-                                vr = supplier.get();
-                            } catch (Throwable e) {
-                                Exceptions.throwIfFatal(e);
-                                errors.tryAddThrowableOrReport(e);
-                                if (!veryEnd) {
-                                    upstream.cancel();
-                                    errors.tryTerminateConsumer(downstream);
-                                    worker.dispose();
-                                    return;
-                                }
-                                vr = null;
-                            }
-
-                            if (vr == null || cancelled) {
-                                continue;
-                            }
-
-                            if (inner.isUnbounded()) {
-                                downstream.onNext(vr);
-                                continue;
-                            } else {
-                                active = true;
-                                inner.setSubscription(new SimpleScalarSubscription<>(vr, inner));
-                            }
-                        } else {
-                            active = true;
-                            p.subscribe(inner);
-                        }
-                    }
-                }
-                if (decrementAndGet() == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

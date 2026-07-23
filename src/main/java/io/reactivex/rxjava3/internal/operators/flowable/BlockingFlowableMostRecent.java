@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.*;
-
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.internal.util.*;
 import io.reactivex.rxjava3.subscribers.DefaultSubscriber;
@@ -40,14 +38,11 @@ public final class BlockingFlowableMostRecent<T> implements Iterable<T> {
 
     @Override
     public Iterator<T> iterator() {
-        MostRecentSubscriber<T> mostRecentSubscriber = new MostRecentSubscriber<>(initialValue);
-
-        source.subscribe(mostRecentSubscriber);
-
-        return mostRecentSubscriber.getIterable();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class MostRecentSubscriber<T> extends DefaultSubscriber<T> {
+
         volatile Object value;
 
         MostRecentSubscriber(T value) {
@@ -56,29 +51,25 @@ public final class BlockingFlowableMostRecent<T> implements Iterable<T> {
 
         @Override
         public void onComplete() {
-            value = NotificationLite.complete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            value = NotificationLite.error(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T args) {
-            value = NotificationLite.next(args);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * The {@link Iterator} return is not thread safe. In other words don't call {@link Iterator#hasNext()} in one
-         * thread expect {@link Iterator#next()} called from a different thread to work.
-         * @return the Iterator
-         */
         public Iterator getIterable() {
-            return new Iterator();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final class Iterator implements java.util.Iterator<T> {
+
             /**
              * buffer to make sure that the state of the iterator doesn't change between calling hasNext() and next().
              */
@@ -86,33 +77,17 @@ public final class BlockingFlowableMostRecent<T> implements Iterable<T> {
 
             @Override
             public boolean hasNext() {
-                buf = value;
-                return !NotificationLite.isComplete(buf);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public T next() {
-                try {
-                    // if hasNext wasn't called before calling next.
-                    if (buf == null) {
-                        buf = value;
-                    }
-                    if (NotificationLite.isComplete(buf)) {
-                        throw new NoSuchElementException();
-                    }
-                    if (NotificationLite.isError(buf)) {
-                        throw ExceptionHelper.wrapOrThrow(NotificationLite.getError(buf));
-                    }
-                    return NotificationLite.getValue(buf);
-                }
-                finally {
-                    buf = null;
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void remove() {
-                throw new UnsupportedOperationException("Read only iterator");
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

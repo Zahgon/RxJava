@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.maybe;
 
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -39,20 +37,10 @@ public final class MaybeCreate<T> extends Maybe<T> {
 
     @Override
     protected void subscribeActual(MaybeObserver<? super T> observer) {
-        Emitter<T> parent = new Emitter<>(observer);
-        observer.onSubscribe(parent);
-
-        try {
-            source.subscribe(parent);
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-            parent.onError(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class Emitter<T>
-    extends AtomicReference<Disposable>
-    implements MaybeEmitter<T>, Disposable {
+    static final class Emitter<T> extends AtomicReference<Disposable> implements MaybeEmitter<T>, Disposable {
 
         final MaybeObserver<? super T> downstream;
 
@@ -64,91 +52,47 @@ public final class MaybeCreate<T> extends Maybe<T> {
 
         @Override
         public void onSuccess(T value) {
-            if (get() != DisposableHelper.DISPOSED) {
-                Disposable d = getAndSet(DisposableHelper.DISPOSED);
-                if (d != DisposableHelper.DISPOSED) {
-                    try {
-                        if (value == null) {
-                            downstream.onError(ExceptionHelper.createNullPointerException("onSuccess called with a null value."));
-                        } else {
-                            downstream.onSuccess(value);
-                        }
-                    } finally {
-                        if (d != null) {
-                            d.dispose();
-                        }
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (!tryOnError(t)) {
-                RxJavaPlugins.onError(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnError(Throwable t) {
-            if (t == null) {
-                t = ExceptionHelper.createNullPointerException("onError called with a null Throwable.");
-            }
-            if (get() != DisposableHelper.DISPOSED) {
-                Disposable d = getAndSet(DisposableHelper.DISPOSED);
-                if (d != DisposableHelper.DISPOSED) {
-                    try {
-                        downstream.onError(t);
-                    } finally {
-                        if (d != null) {
-                            d.dispose();
-                        }
-                    }
-                    return true;
-                }
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (get() != DisposableHelper.DISPOSED) {
-                Disposable d = getAndSet(DisposableHelper.DISPOSED);
-                if (d != DisposableHelper.DISPOSED) {
-                    try {
-                        downstream.onComplete();
-                    } finally {
-                        if (d != null) {
-                            d.dispose();
-                        }
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void setDisposable(Disposable d) {
-            DisposableHelper.set(this, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void setCancellable(Cancellable c) {
-            setDisposable(new CancellableDisposable(c));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return DisposableHelper.isDisposed(get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            return String.format("%s{%s}", getClass().getSimpleName(), super.toString());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

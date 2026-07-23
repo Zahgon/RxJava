@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.subjects;
 
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.annotations.*;
 import io.reactivex.rxjava3.core.Observer;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -75,47 +73,52 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * <p>
  * Example usage:
  * <pre> {@code
-
-  PublishSubject<Object> subject = PublishSubject.create();
-  // observer1 will receive all onNext and onComplete events
-  subject.subscribe(observer1);
-  subject.onNext("one");
-  subject.onNext("two");
-  // observer2 will only receive "three" and onComplete
-  subject.subscribe(observer2);
-  subject.onNext("three");
-  subject.onComplete();
-
-  // late Observers only receive the terminal event
-  subject.test().assertEmpty();
-  } </pre>
+ *
+ *  PublishSubject<Object> subject = PublishSubject.create();
+ *  // observer1 will receive all onNext and onComplete events
+ *  subject.subscribe(observer1);
+ *  subject.onNext("one");
+ *  subject.onNext("two");
+ *  // observer2 will only receive "three" and onComplete
+ *  subject.subscribe(observer2);
+ *  subject.onNext("three");
+ *  subject.onComplete();
+ *
+ *  // late Observers only receive the terminal event
+ *  subject.test().assertEmpty();
+ *  } </pre>
  *
  * @param <T>
  *          the type of items observed and emitted by the Subject
  */
 public final class PublishSubject<T> extends Subject<T> {
-    /** The terminated indicator for the subscribers array. */
+
+    /**
+     * The terminated indicator for the subscribers array.
+     */
     @SuppressWarnings("rawtypes")
     static final PublishDisposable[] TERMINATED = new PublishDisposable[0];
-    /** An empty subscribers array to avoid allocating it all the time. */
+
+    /**
+     * An empty subscribers array to avoid allocating it all the time.
+     */
     @SuppressWarnings("rawtypes")
     static final PublishDisposable[] EMPTY = new PublishDisposable[0];
 
-    /** The array of currently subscribed subscribers. */
+    /**
+     * The array of currently subscribed subscribers.
+     */
     final AtomicReference<PublishDisposable<T>[]> subscribers;
 
-    /** The error, write before terminating and read after checking subscribers. */
+    /**
+     * The error, write before terminating and read after checking subscribers.
+     */
     Throwable error;
 
-    /**
-     * Constructs a PublishSubject.
-     * @param <T> the value type
-     * @return the new PublishSubject
-     */
     @CheckReturnValue
     @NonNull
     public static <T> PublishSubject<T> create() {
-        return new PublishSubject<>();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -129,156 +132,63 @@ public final class PublishSubject<T> extends Subject<T> {
 
     @Override
     protected void subscribeActual(Observer<? super T> t) {
-        PublishDisposable<T> ps = new PublishDisposable<>(t, this);
-        t.onSubscribe(ps);
-        if (add(ps)) {
-            // if cancellation happened while a successful add, the remove() didn't work
-            // so we need to do it again
-            if (ps.isDisposed()) {
-                remove(ps);
-            }
-        } else {
-            Throwable ex = error;
-            if (ex != null) {
-                t.onError(ex);
-            } else {
-                t.onComplete();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Tries to add the given subscriber to the subscribers array atomically
-     * or returns false if the subject has terminated.
-     * @param ps the subscriber to add
-     * @return true if successful, false if the subject has terminated
-     */
     boolean add(PublishDisposable<T> ps) {
-        for (;;) {
-            PublishDisposable<T>[] a = subscribers.get();
-            if (a == TERMINATED) {
-                return false;
-            }
-
-            int n = a.length;
-            @SuppressWarnings("unchecked")
-            PublishDisposable<T>[] b = new PublishDisposable[n + 1];
-            System.arraycopy(a, 0, b, 0, n);
-            b[n] = ps;
-
-            if (subscribers.compareAndSet(a, b)) {
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Atomically removes the given subscriber if it is subscribed to the subject.
-     * @param ps the subject to remove
-     */
     @SuppressWarnings("unchecked")
     void remove(PublishDisposable<T> ps) {
-        for (;;) {
-            PublishDisposable<T>[] a = subscribers.get();
-            if (a == TERMINATED || a == EMPTY) {
-                return;
-            }
-
-            int n = a.length;
-            int j = -1;
-            for (int i = 0; i < n; i++) {
-                if (a[i] == ps) {
-                    j = i;
-                    break;
-                }
-            }
-
-            if (j < 0) {
-                return;
-            }
-
-            PublishDisposable<T>[] b;
-
-            if (n == 1) {
-                b = EMPTY;
-            } else {
-                b = new PublishDisposable[n - 1];
-                System.arraycopy(a, 0, b, 0, j);
-                System.arraycopy(a, j + 1, b, j, n - j - 1);
-            }
-            if (subscribers.compareAndSet(a, b)) {
-                return;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSubscribe(Disposable d) {
-        if (subscribers.get() == TERMINATED) {
-            d.dispose();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(T t) {
-        ExceptionHelper.nullCheck(t, "onNext called with a null value.");
-        for (PublishDisposable<T> pd : subscribers.get()) {
-            pd.onNext(t);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public void onError(Throwable t) {
-        ExceptionHelper.nullCheck(t, "onError called with a null Throwable.");
-        if (subscribers.get() == TERMINATED) {
-            RxJavaPlugins.onError(t);
-            return;
-        }
-        error = t;
-
-        for (PublishDisposable<T> pd : subscribers.getAndSet(TERMINATED)) {
-            pd.onError(t);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public void onComplete() {
-        if (subscribers.get() == TERMINATED) {
-            return;
-        }
-        for (PublishDisposable<T> pd : subscribers.getAndSet(TERMINATED)) {
-            pd.onComplete();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasObservers() {
-        return subscribers.get().length != 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @Nullable
     @CheckReturnValue
     public Throwable getThrowable() {
-        if (subscribers.get() == TERMINATED) {
-            return error;
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasThrowable() {
-        return subscribers.get() == TERMINATED && error != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasComplete() {
-        return subscribers.get() == TERMINATED && error == null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -290,9 +200,15 @@ public final class PublishSubject<T> extends Subject<T> {
     static final class PublishDisposable<T> extends AtomicBoolean implements Disposable {
 
         private static final long serialVersionUID = 3562861878281475070L;
-        /** The actual subscriber. */
+
+        /**
+         * The actual subscriber.
+         */
         final Observer<? super T> downstream;
-        /** The subject state. */
+
+        /**
+         * The subject state.
+         */
         final PublishSubject<T> parent;
 
         /**
@@ -306,35 +222,25 @@ public final class PublishSubject<T> extends Subject<T> {
         }
 
         public void onNext(T t) {
-            if (!get()) {
-                downstream.onNext(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void onError(Throwable t) {
-            if (get()) {
-                RxJavaPlugins.onError(t);
-            } else {
-                downstream.onError(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void onComplete() {
-            if (!get()) {
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            if (compareAndSet(false, true)) {
-                parent.remove(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return get();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

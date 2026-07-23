@@ -10,14 +10,12 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.single;
 
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.functions.Supplier;
 import io.reactivex.rxjava3.internal.disposables.EmptyDisposable;
-
 import java.util.Objects;
 
 public final class SingleDefer<T> extends Single<T> {
@@ -30,17 +28,6 @@ public final class SingleDefer<T> extends Single<T> {
 
     @Override
     protected void subscribeActual(SingleObserver<? super T> observer) {
-        SingleSource<? extends T> next;
-
-        try {
-            next = Objects.requireNonNull(singleSupplier.get(), "The singleSupplier returned a null SingleSource");
-        } catch (Throwable e) {
-            Exceptions.throwIfFatal(e);
-            EmptyDisposable.error(e, observer);
-            return;
-        }
-
-        next.subscribe(observer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

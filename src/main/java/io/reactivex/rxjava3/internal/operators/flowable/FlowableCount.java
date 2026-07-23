@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.internal.subscriptions.*;
 
@@ -26,11 +24,10 @@ public final class FlowableCount<T> extends AbstractFlowableWithUpstream<T, Long
 
     @Override
     protected void subscribeActual(Subscriber<? super Long> s) {
-        source.subscribe(new CountSubscriber(s));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class CountSubscriber extends DeferredScalarSubscription<Long>
-    implements FlowableSubscriber<Object> {
+    static final class CountSubscriber extends DeferredScalarSubscription<Long> implements FlowableSubscriber<Object> {
 
         private static final long serialVersionUID = 4973004223787171406L;
 
@@ -44,32 +41,27 @@ public final class FlowableCount<T> extends AbstractFlowableWithUpstream<T, Long
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-                downstream.onSubscribe(this);
-                s.request(Long.MAX_VALUE);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(Object t) {
-            count++;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            complete(count);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            super.cancel();
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

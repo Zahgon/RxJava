@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.core.*;
@@ -25,10 +24,11 @@ public final class ObservableTakeLastOne<T> extends AbstractObservableWithUpstre
 
     @Override
     public void subscribeActual(Observer<? super T> observer) {
-        source.subscribe(new TakeLastOneObserver<>(observer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class TakeLastOneObserver<T> implements Observer<T>, Disposable {
+
         final Observer<? super T> downstream;
 
         Disposable upstream;
@@ -41,46 +41,36 @@ public final class ObservableTakeLastOne<T> extends AbstractObservableWithUpstre
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            value = t;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            value = null;
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-                emit();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void emit() {
-            T v = value;
-            if (v != null) {
-                value = null;
-                downstream.onNext(v);
-            }
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            value = null;
-            upstream.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -32,31 +30,14 @@ public final class ObservablePublishSelector<T, R> extends AbstractObservableWit
 
     final Function<? super Observable<T>, ? extends ObservableSource<R>> selector;
 
-    public ObservablePublishSelector(final ObservableSource<T> source,
-                                              final Function<? super Observable<T>, ? extends ObservableSource<R>> selector) {
+    public ObservablePublishSelector(final ObservableSource<T> source, final Function<? super Observable<T>, ? extends ObservableSource<R>> selector) {
         super(source);
         this.selector = selector;
     }
 
     @Override
     protected void subscribeActual(Observer<? super R> observer) {
-        PublishSubject<T> subject = PublishSubject.create();
-
-        ObservableSource<? extends R> target;
-
-        try {
-            target = Objects.requireNonNull(selector.apply(subject), "The selector returned a null ObservableSource");
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-            EmptyDisposable.error(ex, observer);
-            return;
-        }
-
-        TargetObserver<R> o = new TargetObserver<>(observer);
-
-        target.subscribe(o);
-
-        source.subscribe(new SourceObserver<>(subject, o));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class SourceObserver<T> implements Observer<T> {
@@ -72,27 +53,27 @@ public final class ObservablePublishSelector<T, R> extends AbstractObservableWit
 
         @Override
         public void onSubscribe(Disposable d) {
-            DisposableHelper.setOnce(target, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T value) {
-            subject.onNext(value);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            subject.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            subject.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class TargetObserver<R>
-    extends AtomicReference<Disposable> implements Observer<R>, Disposable {
+    static final class TargetObserver<R> extends AtomicReference<Disposable> implements Observer<R>, Disposable {
+
         private static final long serialVersionUID = 854110278590336484L;
 
         final Observer<? super R> downstream;
@@ -105,39 +86,32 @@ public final class ObservablePublishSelector<T, R> extends AbstractObservableWit
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(R value) {
-            downstream.onNext(value);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            DisposableHelper.dispose(this);
-            downstream.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            DisposableHelper.dispose(this);
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            upstream.dispose();
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

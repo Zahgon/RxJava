@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.maybe;
 
 import org.reactivestreams.Publisher;
-
 import io.reactivex.rxjava3.core.MaybeSource;
 import io.reactivex.rxjava3.functions.Function;
 
@@ -22,15 +20,16 @@ import io.reactivex.rxjava3.functions.Function;
  * Helper function to merge/concat values of each MaybeSource provided by a Publisher.
  */
 public enum MaybeToPublisher implements Function<MaybeSource<Object>, Publisher<Object>> {
+
     INSTANCE;
 
     @SuppressWarnings({ "rawtypes", "unchecked" })
     public static <T> Function<MaybeSource<T>, Publisher<T>> instance() {
-        return (Function)INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Publisher<Object> apply(MaybeSource<Object> t) {
-        return new MaybeToFlowable<>(t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

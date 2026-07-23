@@ -10,16 +10,15 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.completable;
 
 import java.util.concurrent.atomic.AtomicInteger;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.SequentialDisposable;
 
 public final class CompletableConcatArray extends Completable {
+
     final CompletableSource[] sources;
 
     public CompletableConcatArray(CompletableSource[] sources) {
@@ -28,9 +27,7 @@ public final class CompletableConcatArray extends Completable {
 
     @Override
     public void subscribeActual(CompletableObserver observer) {
-        ConcatInnerObserver inner = new ConcatInnerObserver(observer, sources);
-        observer.onSubscribe(inner.sd);
-        inner.next();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class ConcatInnerObserver extends AtomicInteger implements CompletableObserver {
@@ -38,6 +35,7 @@ public final class CompletableConcatArray extends Completable {
         private static final long serialVersionUID = -7965400327305809232L;
 
         final CompletableObserver downstream;
+
         final CompletableSource[] sources;
 
         int index;
@@ -52,42 +50,21 @@ public final class CompletableConcatArray extends Completable {
 
         @Override
         public void onSubscribe(Disposable d) {
-            sd.replace(d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            downstream.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            next();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void next() {
-            if (sd.isDisposed()) {
-                return;
-            }
-
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            CompletableSource[] a = sources;
-            do {
-                if (sd.isDisposed()) {
-                    return;
-                }
-
-                int idx = index++;
-                if (idx == a.length) {
-                    downstream.onComplete();
-                    return;
-                }
-
-                a[idx].subscribe(this);
-            } while (decrementAndGet() != 0);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

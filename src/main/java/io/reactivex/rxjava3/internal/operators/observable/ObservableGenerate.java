@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.core.*;
@@ -22,12 +21,14 @@ import io.reactivex.rxjava3.internal.util.ExceptionHelper;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
 public final class ObservableGenerate<T, S> extends Observable<T> {
+
     final Supplier<S> stateSupplier;
+
     final BiFunction<S, Emitter<T>, S> generator;
+
     final Consumer<? super S> disposeState;
 
-    public ObservableGenerate(Supplier<S> stateSupplier, BiFunction<S, Emitter<T>, S> generator,
-            Consumer<? super S> disposeState) {
+    public ObservableGenerate(Supplier<S> stateSupplier, BiFunction<S, Emitter<T>, S> generator, Consumer<? super S> disposeState) {
         this.stateSupplier = stateSupplier;
         this.generator = generator;
         this.disposeState = disposeState;
@@ -35,26 +36,15 @@ public final class ObservableGenerate<T, S> extends Observable<T> {
 
     @Override
     public void subscribeActual(Observer<? super T> observer) {
-        S state;
-
-        try {
-            state = stateSupplier.get();
-        } catch (Throwable e) {
-            Exceptions.throwIfFatal(e);
-            EmptyDisposable.error(e, observer);
-            return;
-        }
-
-        GeneratorDisposable<T, S> gd = new GeneratorDisposable<>(observer, generator, disposeState, state);
-        observer.onSubscribe(gd);
-        gd.run();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class GeneratorDisposable<T, S>
-    implements Emitter<T>, Disposable {
+    static final class GeneratorDisposable<T, S> implements Emitter<T>, Disposable {
 
         final Observer<? super T> downstream;
+
         final BiFunction<S, ? super Emitter<T>, S> generator;
+
         final Consumer<? super S> disposeState;
 
         S state;
@@ -65,9 +55,7 @@ public final class ObservableGenerate<T, S> extends Observable<T> {
 
         boolean hasNext;
 
-        GeneratorDisposable(Observer<? super T> actual,
-                BiFunction<S, ? super Emitter<T>, S> generator,
-                Consumer<? super S> disposeState, S initialState) {
+        GeneratorDisposable(Observer<? super T> actual, BiFunction<S, ? super Emitter<T>, S> generator, Consumer<? super S> disposeState, S initialState) {
             this.downstream = actual;
             this.generator = generator;
             this.disposeState = disposeState;
@@ -75,45 +63,7 @@ public final class ObservableGenerate<T, S> extends Observable<T> {
         }
 
         public void run() {
-            S s = state;
-
-            if (cancelled) {
-                state = null;
-                dispose(s);
-                return;
-            }
-
-            final BiFunction<S, ? super Emitter<T>, S> f = generator;
-
-            for (;;) {
-
-                if (cancelled) {
-                    state = null;
-                    dispose(s);
-                    return;
-                }
-
-                hasNext = false;
-
-                try {
-                    s = f.apply(s, this);
-                } catch (Throwable ex) {
-                    Exceptions.throwIfFatal(ex);
-                    state = null;
-                    cancelled = true;
-                    onError(ex);
-                    dispose(s);
-                    return;
-                }
-
-                if (terminate) {
-                    cancelled = true;
-                    state = null;
-                    dispose(s);
-                    return;
-                }
-            }
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private void dispose(S s) {
@@ -127,49 +77,27 @@ public final class ObservableGenerate<T, S> extends Observable<T> {
 
         @Override
         public void dispose() {
-            cancelled = true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return cancelled;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (!terminate) {
-                if (hasNext) {
-                    onError(new IllegalStateException("onNext already called in this generate turn"));
-                } else {
-                    if (t == null) {
-                        onError(ExceptionHelper.createNullPointerException("onNext called with a null value."));
-                    } else {
-                        hasNext = true;
-                        downstream.onNext(t);
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (terminate) {
-                RxJavaPlugins.onError(t);
-            } else {
-                if (t == null) {
-                    t = ExceptionHelper.createNullPointerException("onError called with a null Throwable.");
-                }
-                terminate = true;
-                downstream.onError(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (!terminate) {
-                terminate = true;
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

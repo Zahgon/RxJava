@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.disposables;
 
 import io.reactivex.rxjava3.annotations.NonNull;
@@ -30,15 +29,11 @@ final class ActionDisposable extends ReferenceDisposable<Action> {
 
     @Override
     protected void onDisposed(@NonNull Action value) {
-        try {
-            value.run();
-        } catch (Throwable ex) {
-            throw ExceptionHelper.wrapOrThrow(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "ActionDisposable(disposed=" + isDisposed() + ", " + get() + ")";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

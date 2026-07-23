@@ -10,21 +10,20 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import org.reactivestreams.Subscriber;
-
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.subscribers.SerializedSubscriber;
 
 public final class FlowableSerialized<T> extends AbstractFlowableWithUpstream<T, T> {
+
     public FlowableSerialized(Flowable<T> source) {
         super(source);
     }
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        source.subscribe(new SerializedSubscriber<>(s));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

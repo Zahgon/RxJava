@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.Collection;
 import java.util.Objects;
-
 import org.reactivestreams.Subscriber;
-
 import io.reactivex.rxjava3.annotations.Nullable;
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -42,17 +39,7 @@ public final class FlowableDistinct<T, K> extends AbstractFlowableWithUpstream<T
 
     @Override
     protected void subscribeActual(Subscriber<? super T> subscriber) {
-        Collection<? super K> collection;
-
-        try {
-            collection = ExceptionHelper.nullCheck(collectionSupplier.get(), "The collectionSupplier returned a null Collection.");
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-            EmptySubscription.error(ex, subscriber);
-            return;
-        }
-
-        source.subscribe(new DistinctSubscriber<>(subscriber, keySelector, collection));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class DistinctSubscriber<T, K> extends BasicFuseableSubscriber<T, T> {
@@ -69,76 +56,33 @@ public final class FlowableDistinct<T, K> extends AbstractFlowableWithUpstream<T
 
         @Override
         public void onNext(T value) {
-            if (done) {
-                return;
-            }
-            if (sourceMode == NONE) {
-                K key;
-                boolean b;
-
-                try {
-                    key = Objects.requireNonNull(keySelector.apply(value), "The keySelector returned a null key");
-                    b = collection.add(key);
-                } catch (Throwable ex) {
-                    fail(ex);
-                    return;
-                }
-
-                if (b) {
-                    downstream.onNext(value);
-                } else {
-                    upstream.request(1);
-                }
-            } else {
-                downstream.onNext(null);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            if (done) {
-                RxJavaPlugins.onError(e);
-            } else {
-                done = true;
-                collection.clear();
-                downstream.onError(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (!done) {
-                done = true;
-                collection.clear();
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int mode) {
-            return transitiveBoundaryFusion(mode);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Nullable
         @Override
         public T poll() throws Throwable {
-            for (;;) {
-                T v = qs.poll();
-
-                if (v == null || collection.add(Objects.requireNonNull(keySelector.apply(v), "The keySelector returned a null key"))) {
-                    return v;
-                } else {
-                    if (sourceMode == QueueFuseable.ASYNC) {
-                        upstream.request(1);
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void clear() {
-            collection.clear();
-            super.clear();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

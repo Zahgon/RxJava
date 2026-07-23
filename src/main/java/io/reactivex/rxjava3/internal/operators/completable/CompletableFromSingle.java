@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.completable;
 
 import io.reactivex.rxjava3.core.*;
@@ -26,10 +25,11 @@ public final class CompletableFromSingle<T> extends Completable {
 
     @Override
     protected void subscribeActual(final CompletableObserver observer) {
-        single.subscribe(new CompletableFromSingleObserver<>(observer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class CompletableFromSingleObserver<T> implements SingleObserver<T> {
+
         final CompletableObserver co;
 
         CompletableFromSingleObserver(CompletableObserver co) {
@@ -38,17 +38,17 @@ public final class CompletableFromSingle<T> extends Completable {
 
         @Override
         public void onError(Throwable e) {
-            co.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            co.onSubscribe(d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            co.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

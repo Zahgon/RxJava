@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.parallel;
 
 import java.util.*;
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
@@ -46,15 +43,10 @@ public final class ParallelSortedJoin<T> extends Flowable<T> {
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        SortedJoinSubscription<T> parent = new SortedJoinSubscription<>(s, source.parallelism(), comparator);
-        s.onSubscribe(parent);
-
-        source.subscribe(parent.subscribers);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class SortedJoinSubscription<T>
-    extends AtomicInteger
-    implements Subscription {
+    static final class SortedJoinSubscription<T> extends AtomicInteger implements Subscription {
 
         private static final long serialVersionUID = 3481980673745556697L;
 
@@ -80,9 +72,7 @@ public final class ParallelSortedJoin<T> extends Flowable<T> {
         SortedJoinSubscription(Subscriber<? super T> actual, int n, Comparator<? super T> comparator) {
             this.downstream = actual;
             this.comparator = comparator;
-
             SortedJoinInnerSubscriber<T>[] s = new SortedJoinInnerSubscriber[n];
-
             for (int i = 0; i < n; i++) {
                 s[i] = new SortedJoinInnerSubscriber<>(this, i);
             }
@@ -94,170 +84,32 @@ public final class ParallelSortedJoin<T> extends Flowable<T> {
 
         @Override
         public void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                BackpressureHelper.add(requested, n);
-                if (remaining.get() == 0) {
-                    drain();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            if (!cancelled) {
-                cancelled = true;
-                cancelAll();
-                if (getAndIncrement() == 0) {
-                    Arrays.fill(lists, null);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cancelAll() {
-            for (SortedJoinInnerSubscriber<T> s : subscribers) {
-                s.cancel();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerNext(List<T> value, int index) {
-            lists[index] = value;
-            if (remaining.decrementAndGet() == 0) {
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerError(Throwable e) {
-            if (error.compareAndSet(null, e)) {
-                drain();
-            } else {
-                if (e != error.get()) {
-                    RxJavaPlugins.onError(e);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-            Subscriber<? super T> a = downstream;
-            List<T>[] lists = this.lists;
-            int[] indexes = this.indexes;
-            int n = indexes.length;
-
-            for (;;) {
-
-                long r = requested.get();
-                long e = 0L;
-
-                while (e != r) {
-                    if (cancelled) {
-                        Arrays.fill(lists, null);
-                        return;
-                    }
-
-                    Throwable ex = error.get();
-                    if (ex != null) {
-                        cancelAll();
-                        Arrays.fill(lists, null);
-                        a.onError(ex);
-                        return;
-                    }
-
-                    T min = null;
-                    int minIndex = -1;
-
-                    for (int i = 0; i < n; i++) {
-                        List<T> list = lists[i];
-                        int index = indexes[i];
-
-                        if (list.size() != index) {
-                            if (min == null) {
-                                min = list.get(index);
-                                minIndex = i;
-                            } else {
-                                T b = list.get(index);
-
-                                boolean smaller;
-
-                                try {
-                                    smaller = comparator.compare(min, b) > 0;
-                                } catch (Throwable exc) {
-                                    Exceptions.throwIfFatal(exc);
-                                    cancelAll();
-                                    Arrays.fill(lists, null);
-                                    if (!error.compareAndSet(null, exc)) {
-                                        RxJavaPlugins.onError(exc);
-                                    }
-                                    a.onError(error.get());
-                                    return;
-                                }
-                                if (smaller) {
-                                    min = b;
-                                    minIndex = i;
-                                }
-                            }
-                        }
-                    }
-
-                    if (min == null) {
-                        Arrays.fill(lists, null);
-                        a.onComplete();
-                        return;
-                    }
-
-                    a.onNext(min);
-
-                    indexes[minIndex]++;
-
-                    e++;
-                }
-
-                if (cancelled) {
-                    Arrays.fill(lists, null);
-                    return;
-                }
-
-                Throwable ex = error.get();
-                if (ex != null) {
-                    cancelAll();
-                    Arrays.fill(lists, null);
-                    a.onError(ex);
-                    return;
-                }
-
-                boolean empty = true;
-
-                for (int i = 0; i < n; i++) {
-                    if (indexes[i] != lists[i].size()) {
-                        empty = false;
-                        break;
-                    }
-                }
-
-                if (empty) {
-                    Arrays.fill(lists, null);
-                    a.onComplete();
-                    return;
-                }
-
-                if (e != 0) {
-                    BackpressureHelper.produced(requested, e);
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class SortedJoinInnerSubscriber<T>
-    extends AtomicReference<Subscription>
-    implements FlowableSubscriber<List<T>> {
+    static final class SortedJoinInnerSubscriber<T> extends AtomicReference<Subscription> implements FlowableSubscriber<List<T>> {
 
         private static final long serialVersionUID = 6751017204873808094L;
 
@@ -272,26 +124,26 @@ public final class ParallelSortedJoin<T> extends Flowable<T> {
 
         @Override
         public void onSubscribe(Subscription s) {
-            SubscriptionHelper.setOnce(this, s, Long.MAX_VALUE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(List<T> t) {
-            parent.innerNext(t, index);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            parent.innerError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            // ignored
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cancel() {
-            SubscriptionHelper.cancel(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

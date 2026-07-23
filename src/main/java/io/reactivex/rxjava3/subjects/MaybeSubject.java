@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.subjects;
 
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.annotations.*;
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -120,18 +118,15 @@ public final class MaybeSubject<T> extends Maybe<T> implements MaybeObserver<T> 
     static final MaybeDisposable[] TERMINATED = new MaybeDisposable[0];
 
     final AtomicBoolean once;
+
     T value;
+
     Throwable error;
 
-    /**
-     * Creates a fresh MaybeSubject.
-     * @param <T> the value type received and emitted
-     * @return the new MaybeSubject instance
-     */
     @CheckReturnValue
     @NonNull
     public static <T> MaybeSubject<T> create() {
-        return new MaybeSubject<>();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
@@ -142,190 +137,78 @@ public final class MaybeSubject<T> extends Maybe<T> implements MaybeObserver<T> 
 
     @Override
     public void onSubscribe(Disposable d) {
-        if (observers.get() == TERMINATED) {
-            d.dispose();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public void onSuccess(T value) {
-        ExceptionHelper.nullCheck(value, "onSuccess called with a null value.");
-        if (once.compareAndSet(false, true)) {
-            this.value = value;
-            for (MaybeDisposable<T> md : observers.getAndSet(TERMINATED)) {
-                md.downstream.onSuccess(value);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public void onError(Throwable e) {
-        ExceptionHelper.nullCheck(e, "onError called with a null Throwable.");
-        if (once.compareAndSet(false, true)) {
-            this.error = e;
-            for (MaybeDisposable<T> md : observers.getAndSet(TERMINATED)) {
-                md.downstream.onError(e);
-            }
-        } else {
-            RxJavaPlugins.onError(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public void onComplete() {
-        if (once.compareAndSet(false, true)) {
-            for (MaybeDisposable<T> md : observers.getAndSet(TERMINATED)) {
-                md.downstream.onComplete();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void subscribeActual(MaybeObserver<? super T> observer) {
-        MaybeDisposable<T> md = new MaybeDisposable<>(observer, this);
-        observer.onSubscribe(md);
-        if (add(md)) {
-            if (md.isDisposed()) {
-                remove(md);
-            }
-        } else {
-            Throwable ex = error;
-            if (ex != null) {
-                observer.onError(ex);
-            } else {
-                T v = value;
-                if (v == null) {
-                    observer.onComplete();
-                } else {
-                    observer.onSuccess(v);
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean add(MaybeDisposable<T> inner) {
-        for (;;) {
-            MaybeDisposable<T>[] a = observers.get();
-            if (a == TERMINATED) {
-                return false;
-            }
-
-            int n = a.length;
-            @SuppressWarnings("unchecked")
-            MaybeDisposable<T>[] b = new MaybeDisposable[n + 1];
-            System.arraycopy(a, 0, b, 0, n);
-            b[n] = inner;
-            if (observers.compareAndSet(a, b)) {
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     void remove(MaybeDisposable<T> inner) {
-        for (;;) {
-            MaybeDisposable<T>[] a = observers.get();
-            int n = a.length;
-            if (n == 0) {
-                return;
-            }
-
-            int j = -1;
-
-            for (int i = 0; i < n; i++) {
-                if (a[i] == inner) {
-                    j = i;
-                    break;
-                }
-            }
-
-            if (j < 0) {
-                return;
-            }
-            MaybeDisposable<T>[] b;
-            if (n == 1) {
-                b = EMPTY;
-            } else {
-                b = new MaybeDisposable[n - 1];
-                System.arraycopy(a, 0, b, 0, j);
-                System.arraycopy(a, j + 1, b, j, n - j - 1);
-            }
-
-            if (observers.compareAndSet(a, b)) {
-                return;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the success value if this MaybeSubject was terminated with a success value.
-     * @return the success value or null
-     */
     @Nullable
     public T getValue() {
-        if (observers.get() == TERMINATED) {
-            return value;
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this MaybeSubject was terminated with a success value.
-     * @return true if this MaybeSubject was terminated with a success value
-     */
     public boolean hasValue() {
-        return observers.get() == TERMINATED && value != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the terminal error if this MaybeSubject has been terminated with an error, null otherwise.
-     * @return the terminal error or null if not terminated or not with an error
-     */
     @Nullable
     public Throwable getThrowable() {
-        if (observers.get() == TERMINATED) {
-            return error;
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this MaybeSubject has been terminated with an error.
-     * @return true if this MaybeSubject has been terminated with an error
-     */
     public boolean hasThrowable() {
-        return observers.get() == TERMINATED && error != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this MaybeSubject has been completed.
-     * @return true if this MaybeSubject has been completed
-     */
     public boolean hasComplete() {
-        return observers.get() == TERMINATED && value == null && error == null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this MaybeSubject has observers.
-     * @return true if this MaybeSubject has observers
-     */
     public boolean hasObservers() {
-        return observers.get().length != 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Returns the number of current observers.
      * @return the number of current observers
      */
-    /* test */ int observerCount() {
-        return observers.get().length;
+    /* test */
+    int observerCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class MaybeDisposable<T>
-    extends AtomicReference<MaybeSubject<T>> implements Disposable {
+    static final class MaybeDisposable<T> extends AtomicReference<MaybeSubject<T>> implements Disposable {
+
         private static final long serialVersionUID = -7650903191002190468L;
 
         final MaybeObserver<? super T> downstream;
@@ -337,15 +220,12 @@ public final class MaybeSubject<T> extends Maybe<T> implements MaybeObserver<T> 
 
         @Override
         public void dispose() {
-            MaybeSubject<T> parent = getAndSet(null);
-            if (parent != null) {
-                parent.remove(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return get() == null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

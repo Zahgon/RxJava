@@ -10,14 +10,12 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.subjects;
 
 import java.lang.reflect.Array;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.annotations.*;
 import io.reactivex.rxjava3.core.Observer;
 import io.reactivex.rxjava3.core.Scheduler;
@@ -116,22 +114,23 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * <p>
  * Example usage:
  * <pre> {@code
-
-  ReplaySubject<Object> subject = ReplaySubject.create();
-  subject.onNext("one");
-  subject.onNext("two");
-  subject.onNext("three");
-  subject.onComplete();
-
-  // both of the following will get the onNext/onComplete calls from above
-  subject.subscribe(observer1);
-  subject.subscribe(observer2);
-
-  } </pre>
+ *
+ *  ReplaySubject<Object> subject = ReplaySubject.create();
+ *  subject.onNext("one");
+ *  subject.onNext("two");
+ *  subject.onNext("three");
+ *  subject.onComplete();
+ *
+ *  // both of the following will get the onNext/onComplete calls from above
+ *  subject.subscribe(observer1);
+ *  subject.subscribe(observer2);
+ *
+ *  } </pre>
  *
  * @param <T> the value type
  */
 public final class ReplaySubject<T> extends Subject<T> {
+
     final ReplayBuffer<T> buffer;
 
     final AtomicReference<ReplayDisposable<T>[]> observers;
@@ -144,74 +143,22 @@ public final class ReplaySubject<T> extends Subject<T> {
 
     boolean done;
 
-    /**
-     * Creates an unbounded replay subject.
-     * <p>
-     * The internal buffer is backed by an {@link ArrayList} and starts with an initial capacity of 16. Once the
-     * number of items reaches this capacity, it will grow as necessary (usually by 50%). However, as the
-     * number of items grows, this causes frequent array reallocation and copying, and may hurt performance
-     * and latency. This can be avoided with the {@link #create(int)} overload which takes an initial capacity
-     * parameter and can be tuned to reduce the array reallocation frequency as needed.
-     *
-     * @param <T>
-     *          the type of items observed and emitted by the Subject
-     * @return the created subject
-     */
     @CheckReturnValue
     @NonNull
     public static <T> ReplaySubject<T> create() {
-        return new ReplaySubject<>(new UnboundedReplayBuffer<>(16));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates an unbounded replay subject with the specified initial buffer capacity.
-     * <p>
-     * Use this method to avoid excessive array reallocation while the internal buffer grows to accommodate new
-     * items. For example, if you know that the buffer will hold 32k items, you can ask the
-     * {@code ReplaySubject} to preallocate its internal array with a capacity to hold that many items. Once
-     * the items start to arrive, the internal array won't need to grow, creating less garbage and no overhead
-     * due to frequent array-copying.
-     *
-     * @param <T>
-     *          the type of items observed and emitted by the Subject
-     * @param capacityHint
-     *          the initial buffer capacity
-     * @return the created subject
-     * @throws IllegalArgumentException if {@code capacityHint} is non-positive
-     */
     @CheckReturnValue
     @NonNull
     public static <T> ReplaySubject<T> create(int capacityHint) {
-        ObjectHelper.verifyPositive(capacityHint, "capacityHint");
-        return new ReplaySubject<>(new UnboundedReplayBuffer<>(capacityHint));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a size-bounded replay subject.
-     * <p>
-     * In this setting, the {@code ReplaySubject} holds at most {@code size} items in its internal buffer and
-     * discards the oldest item.
-     * <p>
-     * When observers subscribe to a terminated {@code ReplaySubject}, they are guaranteed to see at most
-     * {@code size} {@code onNext} events followed by a termination event.
-     * <p>
-     * If an observer subscribes while the {@code ReplaySubject} is active, it will observe all items in the
-     * buffer at that point in time and each item observed afterwards, even if the buffer evicts items due to
-     * the size constraint in the mean time. In other words, once an Observer subscribes, it will receive items
-     * without gaps in the sequence.
-     *
-     * @param <T>
-     *          the type of items observed and emitted by the Subject
-     * @param maxSize
-     *          the maximum number of buffered items
-     * @return the created subject
-     * @throws IllegalArgumentException if {@code maxSize} is non-positive
-     */
     @CheckReturnValue
     @NonNull
     public static <T> ReplaySubject<T> createWithSize(int maxSize) {
-        ObjectHelper.verifyPositive(maxSize, "maxSize");
-        return new ReplaySubject<>(new SizeBoundReplayBuffer<>(maxSize));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -227,97 +174,21 @@ public final class ReplaySubject<T> extends Subject<T> {
      *          the type of items observed and emitted by the Subject
      * @return the created subject
      */
-    /* test */ static <T> ReplaySubject<T> createUnbounded() {
-        return new ReplaySubject<>(new SizeBoundReplayBuffer<>(Integer.MAX_VALUE));
+    /* test */
+    static <T> ReplaySubject<T> createUnbounded() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a time-bounded replay subject.
-     * <p>
-     * In this setting, the {@code ReplaySubject} internally tags each observed item with a timestamp value
-     * supplied by the {@link Scheduler} and keeps only those whose age is less than the supplied time value
-     * converted to milliseconds. For example, an item arrives at T=0 and the max age is set to 5; at T&gt;=5
-     * this first item is then evicted by any subsequent item or termination event, leaving the buffer empty.
-     * <p>
-     * Once the subject is terminated, observers subscribing to it will receive items that remained in the
-     * buffer after the terminal event, regardless of their age.
-     * <p>
-     * If an observer subscribes while the {@code ReplaySubject} is active, it will observe only those items
-     * from within the buffer that have an age less than the specified time, and each item observed thereafter,
-     * even if the buffer evicts items due to the time constraint in the mean time. In other words, once an
-     * observer subscribes, it observes items without gaps in the sequence except for any outdated items at the
-     * beginning of the sequence.
-     * <p>
-     * Note that terminal notifications ({@code onError} and {@code onComplete}) trigger eviction as well. For
-     * example, with a max age of 5, the first item is observed at T=0, then an {@code onComplete} notification
-     * arrives at T=10. If an observer subscribes at T=11, it will find an empty {@code ReplaySubject} with just
-     * an {@code onComplete} notification.
-     *
-     * @param <T>
-     *          the type of items observed and emitted by the Subject
-     * @param maxAge
-     *          the maximum age of the contained items
-     * @param unit
-     *          the time unit of {@code time}
-     * @param scheduler
-     *          the {@link Scheduler} that provides the current time
-     * @return the created subject
-     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
-     * @throws IllegalArgumentException if {@code maxAge} is non-positive
-     */
     @CheckReturnValue
     @NonNull
     public static <T> ReplaySubject<T> createWithTime(long maxAge, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
-        ObjectHelper.verifyPositive(maxAge, "maxAge");
-        Objects.requireNonNull(unit, "unit is null");
-        Objects.requireNonNull(scheduler, "scheduler is null");
-        return new ReplaySubject<>(new SizeAndTimeBoundReplayBuffer<>(Integer.MAX_VALUE, maxAge, unit, scheduler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a time- and size-bounded replay subject.
-     * <p>
-     * In this setting, the {@code ReplaySubject} internally tags each received item with a timestamp value
-     * supplied by the {@link Scheduler} and holds at most {@code size} items in its internal buffer. It evicts
-     * items from the start of the buffer if their age becomes less-than or equal to the supplied age in
-     * milliseconds or the buffer reaches its {@code size} limit.
-     * <p>
-     * When observers subscribe to a terminated {@code ReplaySubject}, they observe the items that remained in
-     * the buffer after the terminal notification, regardless of their age, but at most {@code size} items.
-     * <p>
-     * If an observer subscribes while the {@code ReplaySubject} is active, it will observe only those items
-     * from within the buffer that have age less than the specified time and each subsequent item, even if the
-     * buffer evicts items due to the time constraint in the mean time. In other words, once an observer
-     * subscribes, it observes items without gaps in the sequence except for the outdated items at the beginning
-     * of the sequence.
-     * <p>
-     * Note that terminal notifications ({@code onError} and {@code onComplete}) trigger eviction as well. For
-     * example, with a max age of 5, the first item is observed at T=0, then an {@code onComplete} notification
-     * arrives at T=10. If an observer subscribes at T=11, it will find an empty {@code ReplaySubject} with just
-     * an {@code onComplete} notification.
-     *
-     * @param <T>
-     *          the type of items observed and emitted by the Subject
-     * @param maxAge
-     *          the maximum age of the contained items
-     * @param unit
-     *          the time unit of {@code time}
-     * @param maxSize
-     *          the maximum number of buffered items
-     * @param scheduler
-     *          the {@link Scheduler} that provides the current time
-     * @return the created subject
-     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
-     * @throws IllegalArgumentException if {@code maxAge} or {@code maxSize} is non-positive
-     */
     @CheckReturnValue
     @NonNull
     public static <T> ReplaySubject<T> createWithTimeAndSize(long maxAge, @NonNull TimeUnit unit, @NonNull Scheduler scheduler, int maxSize) {
-        ObjectHelper.verifyPositive(maxSize, "maxSize");
-        ObjectHelper.verifyPositive(maxAge, "maxAge");
-        Objects.requireNonNull(unit, "unit is null");
-        Objects.requireNonNull(scheduler, "scheduler is null");
-        return new ReplaySubject<>(new SizeAndTimeBoundReplayBuffer<>(maxSize, maxAge, unit, scheduler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -332,245 +203,108 @@ public final class ReplaySubject<T> extends Subject<T> {
 
     @Override
     protected void subscribeActual(Observer<? super T> observer) {
-        ReplayDisposable<T> rs = new ReplayDisposable<>(observer, this);
-        observer.onSubscribe(rs);
-
-        if (add(rs)) {
-            if (rs.cancelled) {
-                remove(rs);
-                return;
-            }
-        }
-        buffer.replay(rs);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSubscribe(Disposable d) {
-        if (done) {
-            d.dispose();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(T t) {
-        ExceptionHelper.nullCheck(t, "onNext called with a null value.");
-        if (done) {
-            return;
-        }
-
-        ReplayBuffer<T> b = buffer;
-        b.add(t);
-
-        for (ReplayDisposable<T> rs : observers.get()) {
-            b.replay(rs);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable t) {
-        ExceptionHelper.nullCheck(t, "onError called with a null Throwable.");
-        if (done) {
-            RxJavaPlugins.onError(t);
-            return;
-        }
-        done = true;
-
-        Object o = NotificationLite.error(t);
-
-        ReplayBuffer<T> b = buffer;
-
-        b.addFinal(o);
-
-        for (ReplayDisposable<T> rs : terminate(o)) {
-            b.replay(rs);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        if (done) {
-            return;
-        }
-        done = true;
-
-        Object o = NotificationLite.complete();
-
-        ReplayBuffer<T> b = buffer;
-
-        b.addFinal(o);
-
-        for (ReplayDisposable<T> rs : terminate(o)) {
-            b.replay(rs);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasObservers() {
-        return observers.get().length != 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @CheckReturnValue
-    /* test */ int observerCount() {
-        return observers.get().length;
+    /* test */
+    int observerCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @Nullable
     @CheckReturnValue
     public Throwable getThrowable() {
-        Object o = buffer.get();
-        if (NotificationLite.isError(o)) {
-            return NotificationLite.getError(o);
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a single value the Subject currently has or null if no such value exists.
-     * <p>The method is thread-safe.
-     * @return a single value the Subject currently has or null if no such value exists
-     */
     @Nullable
     @CheckReturnValue
     public T getValue() {
-        return buffer.getValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void cleanupBuffer() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Makes sure the item cached by the head node in a bounded
-     * ReplaySubject is released (as it is never part of a replay).
-     * <p>
-     * By default, live bounded buffers will remember one item before
-     * the currently receivable one to ensure subscribers can always
-     * receive a continuous sequence of items. A terminated ReplaySubject
-     * automatically releases this inaccessible item.
-     * <p>
-     * The method must be called sequentially, similar to the standard
-     * {@code onXXX} methods.
-     * <p>History: 2.1.11 - experimental
-     * @since 2.2
+     * An empty array to avoid allocation in getValues().
      */
-    public void cleanupBuffer() {
-        buffer.trimHead();
-    }
-
-    /** An empty array to avoid allocation in getValues(). */
     private static final Object[] EMPTY_ARRAY = new Object[0];
 
-    /**
-     * Returns an Object array containing snapshot all values of the Subject.
-     * <p>The method is thread-safe.
-     * @return the array containing the snapshot of all values of the Subject
-     */
     @CheckReturnValue
     public Object[] getValues() {
-        @SuppressWarnings("unchecked")
-        T[] a = (T[])EMPTY_ARRAY;
-        T[] b = getValues(a);
-        if (b == EMPTY_ARRAY) {
-            return new Object[0];
-        }
-        return b;
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a typed array containing a snapshot of all values of the Subject.
-     * <p>The method follows the conventions of Collection.toArray by setting the array element
-     * after the last value to null (if the capacity permits).
-     * <p>The method is thread-safe.
-     * @param array the target array to copy values into if it fits
-     * @return the given array if the values fit into it or a new array containing all values
-     */
     @CheckReturnValue
     public T[] getValues(T[] array) {
-        return buffer.getValues(array);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasComplete() {
-        Object o = buffer.get();
-        return NotificationLite.isComplete(o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasThrowable() {
-        Object o = buffer.get();
-        return NotificationLite.isError(o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if the subject has any value.
-     * <p>The method is thread-safe.
-     * @return true if the subject has any value
-     */
     @CheckReturnValue
     public boolean hasValue() {
-        return buffer.size() != 0; // NOPMD
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @CheckReturnValue
-    /* test*/ int size() {
-        return buffer.size();
+    /* test*/
+    int size() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean add(ReplayDisposable<T> rs) {
-        for (;;) {
-            ReplayDisposable<T>[] a = observers.get();
-            if (a == TERMINATED) {
-                return false;
-            }
-            int len = a.length;
-            @SuppressWarnings("unchecked")
-            ReplayDisposable<T>[] b = new ReplayDisposable[len + 1];
-            System.arraycopy(a, 0, b, 0, len);
-            b[len] = rs;
-            if (observers.compareAndSet(a, b)) {
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     void remove(ReplayDisposable<T> rs) {
-        for (;;) {
-            ReplayDisposable<T>[] a = observers.get();
-            if (a == TERMINATED || a == EMPTY) {
-                return;
-            }
-            int len = a.length;
-            int j = -1;
-            for (int i = 0; i < len; i++) {
-                if (a[i] == rs) {
-                    j = i;
-                    break;
-                }
-            }
-
-            if (j < 0) {
-                return;
-            }
-            ReplayDisposable<T>[] b;
-            if (len == 1) {
-                b = EMPTY;
-            } else {
-                b = new ReplayDisposable[len - 1];
-                System.arraycopy(a, 0, b, 0, j);
-                System.arraycopy(a, j + 1, b, j, len - j - 1);
-            }
-            if (observers.compareAndSet(a, b)) {
-                return;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     ReplayDisposable<T>[] terminate(Object terminalValue) {
-        buffer.compareAndSet(null, terminalValue);
-        return observers.getAndSet(TERMINATED);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -593,6 +327,7 @@ public final class ReplaySubject<T> extends Subject<T> {
         T getValue();
 
         T[] getValues(T[] array);
+
         /**
          * Returns the terminal NotificationLite object or null if not yet terminated.
          * @return the terminal NotificationLite object or null if not yet terminated
@@ -618,7 +353,9 @@ public final class ReplaySubject<T> extends Subject<T> {
     static final class ReplayDisposable<T> extends AtomicInteger implements Disposable {
 
         private static final long serialVersionUID = 466549804534799122L;
+
         final Observer<? super T> downstream;
+
         final ReplaySubject<T> state;
 
         Object index;
@@ -632,21 +369,16 @@ public final class ReplaySubject<T> extends Subject<T> {
 
         @Override
         public void dispose() {
-            if (!cancelled) {
-                cancelled = true;
-                state.remove(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return cancelled;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class UnboundedReplayBuffer<T>
-    extends AtomicReference<Object>
-    implements ReplayBuffer<T> {
+    static final class UnboundedReplayBuffer<T> extends AtomicReference<Object> implements ReplayBuffer<T> {
 
         private static final long serialVersionUID = -733876083048047795L;
 
@@ -660,156 +392,41 @@ public final class ReplaySubject<T> extends Subject<T> {
 
         @Override
         public void add(T value) {
-            buffer.add(value);
-            size++;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void addFinal(Object notificationLite) {
-            buffer.add(notificationLite);
-            trimHead();
-            size++;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void trimHead() {
-            // no-op in this type of buffer
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         @Nullable
         @SuppressWarnings("unchecked")
         public T getValue() {
-            int s = size;
-            if (s != 0) {
-                List<Object> b = buffer;
-                Object o = b.get(s - 1);
-                if (NotificationLite.isComplete(o) || NotificationLite.isError(o)) {
-                    if (s == 1) {
-                        return null;
-                    }
-                    return (T)b.get(s - 2);
-                }
-                return (T)o;
-            }
-            return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         @SuppressWarnings("unchecked")
         public T[] getValues(T[] array) {
-            int s = size;
-            if (s == 0) {
-                if (array.length != 0) {
-                    array[0] = null;
-                }
-                return array;
-            }
-            List<Object> b = buffer;
-            Object o = b.get(s - 1);
-
-            if (NotificationLite.isComplete(o) || NotificationLite.isError(o)) {
-                s--;
-                if (s == 0) {
-                    if (array.length != 0) {
-                        array[0] = null;
-                    }
-                    return array;
-                }
-            }
-
-            if (array.length < s) {
-                array = (T[])Array.newInstance(array.getClass().getComponentType(), s);
-            }
-            for (int i = 0; i < s; i++) {
-                array[i] = (T)b.get(i);
-            }
-            if (array.length > s) {
-                array[s] = null;
-            }
-
-            return array;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         @SuppressWarnings("unchecked")
         public void replay(ReplayDisposable<T> rs) {
-            if (rs.getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-            final List<Object> b = buffer;
-            final Observer<? super T> a = rs.downstream;
-
-            Integer indexObject = (Integer)rs.index;
-            int index;
-            if (indexObject != null) {
-                index = indexObject;
-            } else {
-                index = 0;
-                rs.index = 0;
-            }
-
-            for (;;) {
-
-                if (rs.cancelled) {
-                    rs.index = null;
-                    return;
-                }
-
-                int s = size;
-
-                while (s != index) {
-
-                    if (rs.cancelled) {
-                        rs.index = null;
-                        return;
-                    }
-
-                    Object o = b.get(index);
-
-                    if (NotificationLite.isComplete(o)) {
-                        a.onComplete();
-                        rs.index = null;
-                        rs.cancelled = true;
-                        return;
-                    } else
-                    if (NotificationLite.isError(o)) {
-                        a.onError(NotificationLite.getError(o));
-                        rs.index = null;
-                        rs.cancelled = true;
-                        return;
-                    }
-
-                    a.onNext((T)o);
-                    index++;
-                }
-
-                if (index != size) {
-                    continue;
-                }
-
-                rs.index = index;
-
-                missed = rs.addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int size() {
-            int s = size;
-            if (s != 0) {
-                Object o = buffer.get(s - 1);
-                if (NotificationLite.isComplete(o) || NotificationLite.isError(o)) {
-                    return s - 1;
-                }
-                return s;
-            }
-            return 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -829,6 +446,7 @@ public final class ReplaySubject<T> extends Subject<T> {
         private static final long serialVersionUID = 6404226426336033100L;
 
         final T value;
+
         final long time;
 
         TimedNode(T value, long time) {
@@ -837,13 +455,12 @@ public final class ReplaySubject<T> extends Subject<T> {
         }
     }
 
-    static final class SizeBoundReplayBuffer<T>
-    extends AtomicReference<Object>
-    implements ReplayBuffer<T> {
+    static final class SizeBoundReplayBuffer<T> extends AtomicReference<Object> implements ReplayBuffer<T> {
 
         private static final long serialVersionUID = 1107649250281456395L;
 
         final int maxSize;
+
         int size;
 
         volatile Node<Object> head;
@@ -858,201 +475,61 @@ public final class ReplaySubject<T> extends Subject<T> {
         }
 
         void trim() {
-            if (size > maxSize) {
-                size--;
-                Node<Object> h = head;
-                head = h.get();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void add(T value) {
-            Node<Object> n = new Node<>(value);
-            Node<Object> t = tail;
-
-            tail = n;
-            size++;
-            t.set(n); // releases both the tail and size
-
-            trim();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void addFinal(Object notificationLite) {
-            Node<Object> n = new Node<>(notificationLite);
-            Node<Object> t = tail;
-
-            tail = n;
-            size++;
-            t.lazySet(n); // releases both the tail and size
-
-            trimHead();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Replace a non-empty head node with an empty one to
-         * allow the GC of the inaccessible old value.
-         */
         @Override
         public void trimHead() {
-            Node<Object> h = head;
-            if (h.value != null) {
-                Node<Object> n = new Node<>(null);
-                n.lazySet(h.get());
-                head = n;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         @Nullable
         @SuppressWarnings("unchecked")
         public T getValue() {
-            Node<Object> prev = null;
-            Node<Object> h = head;
-
-            for (;;) {
-                Node<Object> next = h.get();
-                if (next == null) {
-                    break;
-                }
-                prev = h;
-                h = next;
-            }
-
-            Object v = h.value;
-            if (v == null) {
-                return null;
-            }
-            if (NotificationLite.isComplete(v) || NotificationLite.isError(v)) {
-                return (T)prev.value;
-            }
-
-            return (T)v;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         @SuppressWarnings("unchecked")
         public T[] getValues(T[] array) {
-            Node<Object> h = head;
-            int s = size();
-
-            if (s == 0) {
-                if (array.length != 0) {
-                    array[0] = null;
-                }
-            } else {
-                if (array.length < s) {
-                    array = (T[])Array.newInstance(array.getClass().getComponentType(), s);
-                }
-
-                int i = 0;
-                while (i != s) {
-                    Node<Object> next = h.get();
-                    array[i] = (T)next.value;
-                    i++;
-                    h = next;
-                }
-                if (array.length > s) {
-                    array[s] = null;
-                }
-            }
-
-            return array;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         @SuppressWarnings("unchecked")
         public void replay(ReplayDisposable<T> rs) {
-            if (rs.getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-            final Observer<? super T> a = rs.downstream;
-
-            Node<Object> index = (Node<Object>)rs.index;
-            if (index == null) {
-                index = head;
-            }
-
-            for (;;) {
-
-                for (;;) {
-                    if (rs.cancelled) {
-                        rs.index = null;
-                        return;
-                    }
-
-                    Node<Object> n = index.get();
-
-                    if (n == null) {
-                        break;
-                    }
-
-                    Object o = n.value;
-
-                    if (NotificationLite.isComplete(o)) {
-                        a.onComplete();
-                        rs.index = null;
-                        rs.cancelled = true;
-                        return;
-                    } else
-                    if (NotificationLite.isError(o)) {
-                        a.onError(NotificationLite.getError(o));
-                        rs.index = null;
-                        rs.cancelled = true;
-                        return;
-                    }
-
-                    a.onNext((T)o);
-
-                    index = n;
-                }
-
-                if (index.get() != null) {
-                    continue;
-                }
-
-                rs.index = index;
-
-                missed = rs.addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int size() {
-            int s = 0;
-            Node<Object> h = head;
-            while (s != Integer.MAX_VALUE) {
-                Node<Object> next = h.get();
-                if (next == null) {
-                    Object o = h.value;
-                    if (NotificationLite.isComplete(o) || NotificationLite.isError(o)) {
-                        s--;
-                    }
-                    break;
-                }
-                s++;
-                h = next;
-            }
-
-            return s;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class SizeAndTimeBoundReplayBuffer<T>
-    extends AtomicReference<Object>
-    implements ReplayBuffer<T> {
+    static final class SizeAndTimeBoundReplayBuffer<T> extends AtomicReference<Object> implements ReplayBuffer<T> {
 
         private static final long serialVersionUID = -8056260896137901749L;
 
         final int maxSize;
+
         final long maxAge;
+
         final TimeUnit unit;
+
         final Scheduler scheduler;
+
         int size;
 
         volatile TimedNode<Object> head;
@@ -1070,260 +547,58 @@ public final class ReplaySubject<T> extends Subject<T> {
         }
 
         void trim() {
-            if (size > maxSize) {
-                size--;
-                TimedNode<Object> h = head;
-                head = h.get();
-            }
-            long limit = scheduler.now(unit) - maxAge;
-
-            TimedNode<Object> h = head;
-
-            for (;;) {
-                if (size <= 1) {
-                    head = h;
-                    break;
-                }
-                TimedNode<Object> next = h.get();
-
-                if (next.time > limit) {
-                    head = h;
-                    break;
-                }
-
-                h = next;
-                size--;
-            }
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void trimFinal() {
-            long limit = scheduler.now(unit) - maxAge;
-
-            TimedNode<Object> h = head;
-
-            for (;;) {
-                TimedNode<Object> next = h.get();
-                if (next.get() == null) {
-                    if (h.value != null) {
-                        TimedNode<Object> lasth = new TimedNode<>(null, 0L);
-                        lasth.lazySet(h.get());
-                        head = lasth;
-                    } else {
-                        head = h;
-                    }
-                    break;
-                }
-
-                if (next.time > limit) {
-                    if (h.value != null) {
-                        TimedNode<Object> lasth = new TimedNode<>(null, 0L);
-                        lasth.lazySet(h.get());
-                        head = lasth;
-                    } else {
-                        head = h;
-                    }
-                    break;
-                }
-
-                h = next;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void add(T value) {
-            TimedNode<Object> n = new TimedNode<>(value, scheduler.now(unit));
-            TimedNode<Object> t = tail;
-
-            tail = n;
-            size++;
-            t.set(n); // releases both the tail and size
-
-            trim();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void addFinal(Object notificationLite) {
-            TimedNode<Object> n = new TimedNode<>(notificationLite, Long.MAX_VALUE);
-            TimedNode<Object> t = tail;
-
-            tail = n;
-            size++;
-            t.lazySet(n); // releases both the tail and size
-            trimFinal();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Replace a non-empty head node with an empty one to
-         * allow the GC of the inaccessible old value.
-         */
         @Override
         public void trimHead() {
-            TimedNode<Object> h = head;
-            if (h.value != null) {
-                TimedNode<Object> n = new TimedNode<>(null, 0);
-                n.lazySet(h.get());
-                head = n;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         @Nullable
         @SuppressWarnings("unchecked")
         public T getValue() {
-            TimedNode<Object> prev = null;
-            TimedNode<Object> h = head;
-
-            for (;;) {
-                TimedNode<Object> next = h.get();
-                if (next == null) {
-                    break;
-                }
-                prev = h;
-                h = next;
-            }
-
-            long limit = scheduler.now(unit) - maxAge;
-            if (h.time < limit) {
-                return null;
-            }
-
-            Object v = h.value;
-            if (v == null) {
-                return null;
-            }
-            if (NotificationLite.isComplete(v) || NotificationLite.isError(v)) {
-                return (T)prev.value;
-            }
-
-            return (T)v;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         TimedNode<Object> getHead() {
-            TimedNode<Object> index = head;
-            // skip old entries
-            long limit = scheduler.now(unit) - maxAge;
-            TimedNode<Object> next = index.get();
-            while (next != null) {
-                long ts = next.time;
-                if (ts > limit) {
-                    break;
-                }
-                index = next;
-                next = index.get();
-            }
-            return index;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         @SuppressWarnings("unchecked")
         public T[] getValues(T[] array) {
-            TimedNode<Object> h = getHead();
-            int s = size(h);
-
-            if (s == 0) {
-                if (array.length != 0) {
-                    array[0] = null;
-                }
-            } else {
-                if (array.length < s) {
-                    array = (T[])Array.newInstance(array.getClass().getComponentType(), s);
-                }
-
-                int i = 0;
-                while (i != s) {
-                    TimedNode<Object> next = h.get();
-                    array[i] = (T)next.value;
-                    i++;
-                    h = next;
-                }
-                if (array.length > s) {
-                    array[s] = null;
-                }
-            }
-
-            return array;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         @SuppressWarnings("unchecked")
         public void replay(ReplayDisposable<T> rs) {
-            if (rs.getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-            final Observer<? super T> a = rs.downstream;
-
-            TimedNode<Object> index = (TimedNode<Object>)rs.index;
-            if (index == null) {
-                index = getHead();
-            }
-
-            for (;;) {
-
-                for (;;) {
-                    if (rs.cancelled) {
-                        rs.index = null;
-                        return;
-                    }
-
-                    TimedNode<Object> n = index.get();
-
-                    if (n == null) {
-                        break;
-                    }
-
-                    Object o = n.value;
-
-                    if (NotificationLite.isComplete(o)) {
-                        a.onComplete();
-                        rs.index = null;
-                        rs.cancelled = true;
-                        return;
-                    } else
-                    if (NotificationLite.isError(o)) {
-                        a.onError(NotificationLite.getError(o));
-                        rs.index = null;
-                        rs.cancelled = true;
-                        return;
-                    }
-
-                    a.onNext((T)o);
-
-                    index = n;
-                }
-
-                rs.index = index;
-
-                missed = rs.addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int size() {
-            return size(getHead());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         int size(TimedNode<Object> h) {
-            int s = 0;
-            while (s != Integer.MAX_VALUE) {
-                TimedNode<Object> next = h.get();
-                if (next == null) {
-                    Object o = h.value;
-                    if (NotificationLite.isComplete(o) || NotificationLite.isError(o)) {
-                        s--;
-                    }
-                    break;
-                }
-                s++;
-                h = next;
-            }
-
-            return s;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

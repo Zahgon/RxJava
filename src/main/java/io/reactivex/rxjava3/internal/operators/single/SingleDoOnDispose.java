@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.single;
 
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -23,6 +21,7 @@ import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
 public final class SingleDoOnDispose<T> extends Single<T> {
+
     final SingleSource<T> source;
 
     final Action onDispose;
@@ -34,13 +33,11 @@ public final class SingleDoOnDispose<T> extends Single<T> {
 
     @Override
     protected void subscribeActual(final SingleObserver<? super T> observer) {
-
-        source.subscribe(new DoOnDisposeObserver<>(observer, onDispose));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class DoOnDisposeObserver<T>
-    extends AtomicReference<Action>
-    implements SingleObserver<T>, Disposable {
+    static final class DoOnDisposeObserver<T> extends AtomicReference<Action> implements SingleObserver<T>, Disposable {
+
         private static final long serialVersionUID = -8583764624474935784L;
 
         final SingleObserver<? super T> downstream;
@@ -54,40 +51,27 @@ public final class SingleDoOnDispose<T> extends Single<T> {
 
         @Override
         public void dispose() {
-            Action a = getAndSet(null);
-            if (a != null) {
-                try {
-                    a.run();
-                } catch (Throwable ex) {
-                    Exceptions.throwIfFatal(ex);
-                    RxJavaPlugins.onError(ex);
-                }
-                upstream.dispose();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            downstream.onSuccess(value);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            downstream.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 }

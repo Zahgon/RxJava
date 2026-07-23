@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 /*
  * Copyright 2016-2019 David Karnok
  *
@@ -26,7 +25,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.observers;
 
 import io.reactivex.rxjava3.core.Observer;
@@ -42,35 +40,19 @@ import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
  * @param <T> the element type consumed
  * @since 3.1.0
  */
-public final class DisposableAutoReleaseObserver<T>
-extends AbstractDisposableAutoRelease
-implements Observer<T> {
+public final class DisposableAutoReleaseObserver<T> extends AbstractDisposableAutoRelease implements Observer<T> {
 
     private static final long serialVersionUID = 8924480688481408726L;
 
     final Consumer<? super T> onNext;
 
-    public DisposableAutoReleaseObserver(
-            DisposableContainer composite,
-            Consumer<? super T> onNext,
-            Consumer<? super Throwable> onError,
-            Action onComplete
-    ) {
+    public DisposableAutoReleaseObserver(DisposableContainer composite, Consumer<? super T> onNext, Consumer<? super Throwable> onError, Action onComplete) {
         super(composite, onError, onComplete);
         this.onNext = onNext;
     }
 
     @Override
     public void onNext(T t) {
-        if (get() != DisposableHelper.DISPOSED) {
-            try {
-                onNext.accept(t);
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                get().dispose();
-                onError(e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import org.reactivestreams.Publisher;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.internal.operators.flowable.FlowableElementAtMaybe.ElementAtSubscriber;
 
@@ -37,6 +35,6 @@ public final class FlowableElementAtMaybePublisher<T> extends Maybe<T> {
 
     @Override
     protected void subscribeActual(MaybeObserver<? super T> observer) {
-        source.subscribe(new ElementAtSubscriber<>(observer, index));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

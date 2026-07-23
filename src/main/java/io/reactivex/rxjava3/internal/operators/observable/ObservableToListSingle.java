@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.Collection;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -25,8 +23,7 @@ import io.reactivex.rxjava3.internal.fuseable.FuseToObservable;
 import io.reactivex.rxjava3.internal.util.ExceptionHelper;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
-public final class ObservableToListSingle<T, U extends Collection<? super T>>
-extends Single<U> implements FuseToObservable<U> {
+public final class ObservableToListSingle<T, U extends Collection<? super T>> extends Single<U> implements FuseToObservable<U> {
 
     final ObservableSource<T> source;
 
@@ -35,7 +32,7 @@ extends Single<U> implements FuseToObservable<U> {
     @SuppressWarnings({ "unchecked", "rawtypes" })
     public ObservableToListSingle(ObservableSource<T> source, final int defaultCapacityHint) {
         this.source = source;
-        this.collectionSupplier = (Supplier)Functions.createArrayList(defaultCapacityHint);
+        this.collectionSupplier = (Supplier) Functions.createArrayList(defaultCapacityHint);
     }
 
     public ObservableToListSingle(ObservableSource<T> source, Supplier<U> collectionSupplier) {
@@ -45,23 +42,16 @@ extends Single<U> implements FuseToObservable<U> {
 
     @Override
     public void subscribeActual(SingleObserver<? super U> t) {
-        U coll;
-        try {
-            coll = ExceptionHelper.nullCheck(collectionSupplier.get(), "The collectionSupplier returned a null Collection.");
-        } catch (Throwable e) {
-            Exceptions.throwIfFatal(e);
-            EmptyDisposable.error(e, t);
-            return;
-        }
-        source.subscribe(new ToListObserver<>(t, coll));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Observable<U> fuseToObservable() {
-        return RxJavaPlugins.onAssembly(new ObservableToList<>(source, collectionSupplier));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class ToListObserver<T, U extends Collection<? super T>> implements Observer<T>, Disposable {
+
         final SingleObserver<? super U> downstream;
 
         U collection;
@@ -75,38 +65,32 @@ extends Single<U> implements FuseToObservable<U> {
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            upstream.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            collection.add(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            collection = null;
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            U c = collection;
-            collection = null;
-            downstream.onSuccess(c);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

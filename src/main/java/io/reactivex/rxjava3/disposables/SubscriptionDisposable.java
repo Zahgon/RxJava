@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.disposables;
 
 import org.reactivestreams.Subscription;
-
 import io.reactivex.rxjava3.annotations.NonNull;
 
 /**
@@ -30,6 +28,6 @@ final class SubscriptionDisposable extends ReferenceDisposable<Subscription> {
 
     @Override
     protected void onDisposed(@NonNull Subscription value) {
-        value.cancel();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

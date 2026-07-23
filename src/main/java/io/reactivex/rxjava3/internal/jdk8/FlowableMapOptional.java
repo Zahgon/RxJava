@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.jdk8;
 
 import java.util.*;
-
 import org.reactivestreams.Subscriber;
-
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.functions.Function;
 import io.reactivex.rxjava3.internal.subscribers.*;
@@ -41,15 +38,10 @@ public final class FlowableMapOptional<T, R> extends Flowable<R> {
 
     @Override
     protected void subscribeActual(Subscriber<? super R> s) {
-        if (s instanceof ConditionalSubscriber) {
-            source.subscribe(new MapOptionalConditionalSubscriber<>((ConditionalSubscriber<? super R>)s, mapper));
-        } else {
-            source.subscribe(new MapOptionalSubscriber<>(s, mapper));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class MapOptionalSubscriber<T, R> extends BasicFuseableSubscriber<T, R>
-    implements ConditionalSubscriber<T> {
+    static final class MapOptionalSubscriber<T, R> extends BasicFuseableSubscriber<T, R> implements ConditionalSubscriber<T> {
 
         final Function<? super T, Optional<? extends R>> mapper;
 
@@ -60,57 +52,22 @@ public final class FlowableMapOptional<T, R> extends Flowable<R> {
 
         @Override
         public void onNext(T t) {
-            if (!tryOnNext(t)) {
-                upstream.request(1);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T t) {
-            if (done) {
-                return true;
-            }
-
-            if (sourceMode != NONE) {
-                downstream.onNext(null);
-                return true;
-            }
-
-            Optional<? extends R> result;
-            try {
-                result = Objects.requireNonNull(mapper.apply(t), "The mapper returned a null Optional");
-            } catch (Throwable ex) {
-                fail(ex);
-                return true;
-            }
-
-            if (result.isPresent()) {
-                downstream.onNext(result.get());
-                return true;
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int mode) {
-            return transitiveBoundaryFusion(mode);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public R poll() throws Throwable {
-            for (;;) {
-                T item = qs.poll();
-                if (item == null) {
-                    return null;
-                }
-                Optional<? extends R> result = Objects.requireNonNull(mapper.apply(item), "The mapper returned a null Optional");
-                if (result.isPresent()) {
-                    return result.get();
-                }
-                if (sourceMode == ASYNC) {
-                    qs.request(1);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -125,56 +82,22 @@ public final class FlowableMapOptional<T, R> extends Flowable<R> {
 
         @Override
         public void onNext(T t) {
-            if (!tryOnNext(t)) {
-                upstream.request(1);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T t) {
-            if (done) {
-                return true;
-            }
-
-            if (sourceMode != NONE) {
-                downstream.onNext(null);
-                return true;
-            }
-
-            Optional<? extends R> result;
-            try {
-                result = Objects.requireNonNull(mapper.apply(t), "The mapper returned a null Optional");
-            } catch (Throwable ex) {
-                fail(ex);
-                return true;
-            }
-
-            if (result.isPresent()) {
-                return downstream.tryOnNext(result.get());
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int mode) {
-            return transitiveBoundaryFusion(mode);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public R poll() throws Throwable {
-            for (;;) {
-                T item = qs.poll();
-                if (item == null) {
-                    return null;
-                }
-                Optional<? extends R> result = Objects.requireNonNull(mapper.apply(item), "The mapper returned a null Optional");
-                if (result.isPresent()) {
-                    return result.get();
-                }
-                if (sourceMode == ASYNC) {
-                    qs.request(1);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

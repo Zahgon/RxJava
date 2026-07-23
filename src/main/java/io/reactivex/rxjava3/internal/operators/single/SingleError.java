@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.single;
 
 import io.reactivex.rxjava3.core.*;
@@ -29,16 +28,6 @@ public final class SingleError<T> extends Single<T> {
 
     @Override
     protected void subscribeActual(SingleObserver<? super T> observer) {
-        Throwable error;
-
-        try {
-            error = ExceptionHelper.nullCheck(errorSupplier.get(), "Supplier returned a null Throwable.");
-        } catch (Throwable e) {
-            Exceptions.throwIfFatal(e);
-            error = e;
-        }
-
-        EmptyDisposable.error(error, observer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

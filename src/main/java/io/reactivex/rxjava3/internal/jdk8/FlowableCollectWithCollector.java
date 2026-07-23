@@ -10,15 +10,12 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.jdk8;
 
 import java.util.Objects;
 import java.util.function.*;
 import java.util.stream.Collector;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -46,26 +43,10 @@ public final class FlowableCollectWithCollector<T, A, R> extends Flowable<R> {
 
     @Override
     protected void subscribeActual(@NonNull Subscriber<? super R> s) {
-        A container;
-        BiConsumer<A, ? super T> accumulator;
-        Function<A, R> finisher;
-
-        try {
-            container = collector.supplier().get();
-            accumulator = collector.accumulator();
-            finisher = collector.finisher();
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-            EmptySubscription.error(ex, s);
-            return;
-        }
-
-        source.subscribe(new CollectorSubscriber<>(s, container, accumulator, finisher));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class CollectorSubscriber<T, A, R>
-    extends DeferredScalarSubscription<R>
-    implements FlowableSubscriber<T> {
+    static final class CollectorSubscriber<T, A, R> extends DeferredScalarSubscription<R> implements FlowableSubscriber<T> {
 
         private static final long serialVersionUID = -229544830565448758L;
 
@@ -88,67 +69,27 @@ public final class FlowableCollectWithCollector<T, A, R> extends Flowable<R> {
 
         @Override
         public void onSubscribe(@NonNull Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-
-                downstream.onSubscribe(this);
-
-                s.request(Long.MAX_VALUE);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (done) {
-                return;
-            }
-            try {
-                accumulator.accept(container, t);
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                upstream.cancel();
-                onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                RxJavaPlugins.onError(t);
-            } else {
-                done = true;
-                upstream = SubscriptionHelper.CANCELLED;
-                this.container = null;
-                downstream.onError(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-
-            done = true;
-            upstream = SubscriptionHelper.CANCELLED;
-            A container = this.container;
-            this.container = null;
-            R result;
-            try {
-                result = Objects.requireNonNull(finisher.apply(container), "The finisher returned a null value");
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                downstream.onError(ex);
-                return;
-            }
-
-            complete(result);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            super.cancel();
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

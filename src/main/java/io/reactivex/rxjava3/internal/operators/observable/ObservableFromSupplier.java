@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.core.*;
@@ -35,28 +34,11 @@ public final class ObservableFromSupplier<T> extends Observable<T> implements Su
 
     @Override
     public void subscribeActual(Observer<? super T> observer) {
-        DeferredScalarDisposable<T> d = new DeferredScalarDisposable<>(observer);
-        observer.onSubscribe(d);
-        if (d.isDisposed()) {
-            return;
-        }
-        T value;
-        try {
-            value = ExceptionHelper.nullCheck(supplier.get(), "Supplier returned a null value.");
-        } catch (Throwable e) {
-            Exceptions.throwIfFatal(e);
-            if (!d.isDisposed()) {
-                observer.onError(e);
-            } else {
-                RxJavaPlugins.onError(e);
-            }
-            return;
-        }
-        d.complete(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T get() throws Throwable {
-        return ExceptionHelper.nullCheck(supplier.get(), "The supplier returned a null value.");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

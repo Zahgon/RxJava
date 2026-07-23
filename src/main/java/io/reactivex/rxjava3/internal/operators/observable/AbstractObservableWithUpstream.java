@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.core.*;
@@ -24,7 +23,9 @@ import io.reactivex.rxjava3.internal.fuseable.HasUpstreamObservableSource;
  */
 abstract class AbstractObservableWithUpstream<T, U> extends Observable<U> implements HasUpstreamObservableSource<T> {
 
-    /** The source consumable Observable. */
+    /**
+     * The source consumable Observable.
+     */
     protected final ObservableSource<T> source;
 
     /**
@@ -37,7 +38,6 @@ abstract class AbstractObservableWithUpstream<T, U> extends Observable<U> implem
 
     @Override
     public final ObservableSource<T> source() {
-        return source;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

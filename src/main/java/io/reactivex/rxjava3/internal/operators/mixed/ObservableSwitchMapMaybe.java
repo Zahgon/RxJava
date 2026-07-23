@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.mixed;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -41,9 +39,7 @@ public final class ObservableSwitchMapMaybe<T, R> extends Observable<R> {
 
     final boolean delayErrors;
 
-    public ObservableSwitchMapMaybe(Observable<T> source,
-            Function<? super T, ? extends MaybeSource<? extends R>> mapper,
-            boolean delayErrors) {
+    public ObservableSwitchMapMaybe(Observable<T> source, Function<? super T, ? extends MaybeSource<? extends R>> mapper, boolean delayErrors) {
         this.source = source;
         this.mapper = mapper;
         this.delayErrors = delayErrors;
@@ -51,13 +47,10 @@ public final class ObservableSwitchMapMaybe<T, R> extends Observable<R> {
 
     @Override
     protected void subscribeActual(Observer<? super R> observer) {
-        if (!ScalarXMapZHelper.tryAsMaybe(source, mapper, observer)) {
-            source.subscribe(new SwitchMapMaybeMainObserver<>(observer, mapper, delayErrors));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class SwitchMapMaybeMainObserver<T, R> extends AtomicInteger
-    implements Observer<T>, Disposable {
+    static final class SwitchMapMaybeMainObserver<T, R> extends AtomicInteger implements Observer<T>, Disposable {
 
         private static final long serialVersionUID = -5402190102429853762L;
 
@@ -71,8 +64,7 @@ public final class ObservableSwitchMapMaybe<T, R> extends Observable<R> {
 
         final AtomicReference<SwitchMapMaybeObserver<R>> inner;
 
-        static final SwitchMapMaybeObserver<Object> INNER_DISPOSED =
-                new SwitchMapMaybeObserver<>(null);
+        static final SwitchMapMaybeObserver<Object> INNER_DISPOSED = new SwitchMapMaybeObserver<>(null);
 
         Disposable upstream;
 
@@ -80,9 +72,7 @@ public final class ObservableSwitchMapMaybe<T, R> extends Observable<R> {
 
         volatile boolean cancelled;
 
-        SwitchMapMaybeMainObserver(Observer<? super R> downstream,
-                Function<? super T, ? extends MaybeSource<? extends R>> mapper,
-                boolean delayErrors) {
+        SwitchMapMaybeMainObserver(Observer<? super R> downstream, Function<? super T, ? extends MaybeSource<? extends R>> mapper, boolean delayErrors) {
             this.downstream = downstream;
             this.mapper = mapper;
             this.delayErrors = delayErrors;
@@ -92,155 +82,53 @@ public final class ObservableSwitchMapMaybe<T, R> extends Observable<R> {
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(upstream, d)) {
-                upstream = d;
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         @SuppressWarnings({ "unchecked", "rawtypes" })
         public void onNext(T t) {
-            SwitchMapMaybeObserver<R> current = inner.get();
-            if (current != null) {
-                current.dispose();
-            }
-
-            MaybeSource<? extends R> ms;
-
-            try {
-                ms = Objects.requireNonNull(mapper.apply(t), "The mapper returned a null MaybeSource");
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                upstream.dispose();
-                inner.getAndSet((SwitchMapMaybeObserver)INNER_DISPOSED);
-                onError(ex);
-                return;
-            }
-
-            SwitchMapMaybeObserver<R> observer = new SwitchMapMaybeObserver<>(this);
-
-            for (;;) {
-                current = inner.get();
-                if (current == INNER_DISPOSED) {
-                    break;
-                }
-                if (inner.compareAndSet(current, observer)) {
-                    ms.subscribe(observer);
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (errors.tryAddThrowableOrReport(t)) {
-                if (!delayErrors) {
-                    disposeInner();
-                }
-                done = true;
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            done = true;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @SuppressWarnings({ "unchecked", "rawtypes" })
         void disposeInner() {
-            SwitchMapMaybeObserver<R> current = inner.getAndSet((SwitchMapMaybeObserver)INNER_DISPOSED);
-            if (current != null && current != INNER_DISPOSED) {
-                current.dispose();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            cancelled = true;
-            upstream.dispose();
-            disposeInner();
-            errors.tryTerminateAndReport();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return cancelled;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerError(SwitchMapMaybeObserver<R> sender, Throwable ex) {
-            if (inner.compareAndSet(sender, null)) {
-                if (errors.tryAddThrowableOrReport(ex)) {
-                    if (!delayErrors) {
-                        upstream.dispose();
-                        disposeInner();
-                    }
-                    drain();
-                }
-            } else {
-                RxJavaPlugins.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerComplete(SwitchMapMaybeObserver<R> sender) {
-            if (inner.compareAndSet(sender, null)) {
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-            Observer<? super R> downstream = this.downstream;
-            AtomicThrowable errors = this.errors;
-            AtomicReference<SwitchMapMaybeObserver<R>> inner = this.inner;
-
-            for (;;) {
-
-                for (;;) {
-                    if (cancelled) {
-                        return;
-                    }
-
-                    if (errors.get() != null) {
-                        if (!delayErrors) {
-                            errors.tryTerminateConsumer(downstream);
-                            return;
-                        }
-                    }
-
-                    boolean d = done;
-                    SwitchMapMaybeObserver<R> current = inner.get();
-                    boolean empty = current == null;
-
-                    if (d && empty) {
-                        errors.tryTerminateConsumer(downstream);
-                        return;
-                    }
-
-                    if (empty || current.item == null) {
-                        break;
-                    }
-
-                    inner.compareAndSet(current, null);
-
-                    downstream.onNext(current.item);
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        static final class SwitchMapMaybeObserver<R>
-        extends AtomicReference<Disposable> implements MaybeObserver<R> {
+        static final class SwitchMapMaybeObserver<R> extends AtomicReference<Disposable> implements MaybeObserver<R> {
 
             private static final long serialVersionUID = 8042919737683345351L;
 
@@ -254,27 +142,26 @@ public final class ObservableSwitchMapMaybe<T, R> extends Observable<R> {
 
             @Override
             public void onSubscribe(Disposable d) {
-                DisposableHelper.setOnce(this, d);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onSuccess(R t) {
-                item = t;
-                parent.drain();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable e) {
-                parent.innerError(this, e);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                parent.innerComplete(this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             void dispose() {
-                DisposableHelper.dispose(this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

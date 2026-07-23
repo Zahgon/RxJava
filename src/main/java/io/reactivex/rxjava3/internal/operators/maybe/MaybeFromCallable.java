@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.maybe;
 
 import java.util.concurrent.Callable;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.*;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -36,37 +34,11 @@ public final class MaybeFromCallable<T> extends Maybe<T> implements Supplier<T> 
 
     @Override
     protected void subscribeActual(MaybeObserver<? super T> observer) {
-        Disposable d = Disposable.empty();
-        observer.onSubscribe(d);
-
-        if (!d.isDisposed()) {
-
-            T v;
-
-            try {
-                v = callable.call();
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                if (!d.isDisposed()) {
-                    observer.onError(ex);
-                } else {
-                    RxJavaPlugins.onError(ex);
-                }
-                return;
-            }
-
-            if (!d.isDisposed()) {
-                if (v == null) {
-                    observer.onComplete();
-                } else {
-                    observer.onSuccess(v);
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T get() throws Exception {
-        return callable.call();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

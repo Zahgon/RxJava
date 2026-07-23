@@ -10,18 +10,18 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.concurrent.atomic.AtomicBoolean;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
 public final class ObservableUnsubscribeOn<T> extends AbstractObservableWithUpstream<T, T> {
+
     final Scheduler scheduler;
+
     public ObservableUnsubscribeOn(ObservableSource<T> source, Scheduler scheduler) {
         super(source);
         this.scheduler = scheduler;
@@ -29,7 +29,7 @@ public final class ObservableUnsubscribeOn<T> extends AbstractObservableWithUpst
 
     @Override
     public void subscribeActual(Observer<? super T> t) {
-        source.subscribe(new UnsubscribeObserver<>(t, scheduler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class UnsubscribeObserver<T> extends AtomicBoolean implements Observer<T>, Disposable {
@@ -37,6 +37,7 @@ public final class ObservableUnsubscribeOn<T> extends AbstractObservableWithUpst
         private static final long serialVersionUID = 1015244841293359600L;
 
         final Observer<? super T> downstream;
+
         final Scheduler scheduler;
 
         Disposable upstream;
@@ -48,51 +49,39 @@ public final class ObservableUnsubscribeOn<T> extends AbstractObservableWithUpst
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (!get()) {
-                downstream.onNext(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (get()) {
-                RxJavaPlugins.onError(t);
-                return;
-            }
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (!get()) {
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            if (compareAndSet(false, true)) {
-                scheduler.scheduleDirect(new DisposeTask());
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return get();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final class DisposeTask implements Runnable {
+
             @Override
             public void run() {
-                upstream.dispose();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

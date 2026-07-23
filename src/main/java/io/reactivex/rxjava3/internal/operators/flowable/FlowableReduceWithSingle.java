@@ -10,17 +10,14 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import org.reactivestreams.Publisher;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.functions.*;
 import io.reactivex.rxjava3.internal.disposables.EmptyDisposable;
 import io.reactivex.rxjava3.internal.operators.flowable.FlowableReduceSeedSingle.ReduceSeedObserver;
-
 import java.util.Objects;
 
 /**
@@ -46,15 +43,6 @@ public final class FlowableReduceWithSingle<T, R> extends Single<R> {
 
     @Override
     protected void subscribeActual(SingleObserver<? super R> observer) {
-        R seed;
-
-        try {
-            seed = Objects.requireNonNull(seedSupplier.get(), "The seedSupplier returned a null value");
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-            EmptyDisposable.error(ex, observer);
-            return;
-        }
-        source.subscribe(new ReduceSeedObserver<>(observer, reducer, seed));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

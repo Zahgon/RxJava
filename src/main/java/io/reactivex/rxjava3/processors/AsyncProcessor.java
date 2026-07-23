@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.processors;
 
 import java.util.concurrent.atomic.AtomicReference;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.annotations.*;
 import io.reactivex.rxjava3.internal.subscriptions.DeferredScalarSubscription;
 import io.reactivex.rxjava3.internal.util.ExceptionHelper;
@@ -91,7 +88,7 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * Example usage:
  * <pre><code>
  * AsyncProcessor&lt;Object&gt; processor = AsyncProcessor.create();
- * 
+ *
  * TestSubscriber&lt;Object&gt; ts1 = processor.test();
  *
  * ts1.assertEmpty();
@@ -124,21 +121,20 @@ public final class AsyncProcessor<@NonNull T> extends FlowableProcessor<T> {
 
     final AtomicReference<AsyncSubscription<T>[]> subscribers;
 
-    /** Write before updating subscribers, read after reading subscribers as TERMINATED. */
+    /**
+     * Write before updating subscribers, read after reading subscribers as TERMINATED.
+     */
     Throwable error;
 
-    /** Write before updating subscribers, read after reading subscribers as TERMINATED. */
+    /**
+     * Write before updating subscribers, read after reading subscribers as TERMINATED.
+     */
     T value;
 
-    /**
-     * Creates a new AsyncProcessor.
-     * @param <T> the value type to be received and emitted
-     * @return the new AsyncProcessor instance
-     */
     @CheckReturnValue
     @NonNull
     public static <T> AsyncProcessor<T> create() {
-        return new AsyncProcessor<>();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -152,192 +148,78 @@ public final class AsyncProcessor<@NonNull T> extends FlowableProcessor<T> {
 
     @Override
     public void onSubscribe(@NonNull Subscription s) {
-        if (subscribers.get() == TERMINATED) {
-            s.cancel();
-            return;
-        }
-        // AsyncProcessor doesn't bother with request coordination.
-        s.request(Long.MAX_VALUE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(@NonNull T t) {
-        ExceptionHelper.nullCheck(t, "onNext called with a null value.");
-        if (subscribers.get() == TERMINATED) {
-            return;
-        }
-        value = t;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public void onError(@NonNull Throwable t) {
-        ExceptionHelper.nullCheck(t, "onError called with a null Throwable.");
-        if (subscribers.get() == TERMINATED) {
-            RxJavaPlugins.onError(t);
-            return;
-        }
-        value = null;
-        error = t;
-        for (AsyncSubscription<T> as : subscribers.getAndSet(TERMINATED)) {
-            as.onError(t);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public void onComplete() {
-        if (subscribers.get() == TERMINATED) {
-            return;
-        }
-        T v = value;
-        AsyncSubscription<T>[] array = subscribers.getAndSet(TERMINATED);
-        if (v == null) {
-            for (AsyncSubscription<T> as : array) {
-                as.onComplete();
-            }
-        } else {
-            for (AsyncSubscription<T> as : array) {
-                as.complete(v);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasSubscribers() {
-        return subscribers.get().length != 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasThrowable() {
-        return subscribers.get() == TERMINATED && error != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasComplete() {
-        return subscribers.get() == TERMINATED && error == null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @Nullable
     @CheckReturnValue
     public Throwable getThrowable() {
-        return subscribers.get() == TERMINATED ? error : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void subscribeActual(@NonNull Subscriber<? super T> s) {
-        AsyncSubscription<T> as = new AsyncSubscription<>(s, this);
-        s.onSubscribe(as);
-        if (add(as)) {
-            if (as.isCancelled()) {
-                remove(as);
-            }
-        } else {
-            Throwable ex = error;
-            if (ex != null) {
-                s.onError(ex);
-            } else {
-                T v = value;
-                if (v != null) {
-                    as.complete(v);
-                } else {
-                    as.onComplete();
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Tries to add the given subscriber to the subscribers array atomically
-     * or returns false if the processor has terminated.
-     * @param ps the subscriber to add
-     * @return true if successful, false if the processor has terminated
-     */
     boolean add(AsyncSubscription<T> ps) {
-        for (;;) {
-            AsyncSubscription<T>[] a = subscribers.get();
-            if (a == TERMINATED) {
-                return false;
-            }
-
-            int n = a.length;
-            @SuppressWarnings("unchecked")
-            AsyncSubscription<T>[] b = new AsyncSubscription[n + 1];
-            System.arraycopy(a, 0, b, 0, n);
-            b[n] = ps;
-
-            if (subscribers.compareAndSet(a, b)) {
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Atomically removes the given subscriber if it is subscribed to this processor.
-     * @param ps the subscriber's subscription wrapper to remove
-     */
     @SuppressWarnings("unchecked")
     void remove(AsyncSubscription<T> ps) {
-        for (;;) {
-            AsyncSubscription<T>[] a = subscribers.get();
-            int n = a.length;
-            if (n == 0) {
-                return;
-            }
-
-            int j = -1;
-            for (int i = 0; i < n; i++) {
-                if (a[i] == ps) {
-                    j = i;
-                    break;
-                }
-            }
-
-            if (j < 0) {
-                return;
-            }
-
-            AsyncSubscription<T>[] b;
-
-            if (n == 1) {
-                b = EMPTY;
-            } else {
-                b = new AsyncSubscription[n - 1];
-                System.arraycopy(a, 0, b, 0, j);
-                System.arraycopy(a, j + 1, b, j, n - j - 1);
-            }
-            if (subscribers.compareAndSet(a, b)) {
-                return;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this processor has any value.
-     * <p>The method is thread-safe.
-     * @return true if this processor has any value
-     */
     @CheckReturnValue
     public boolean hasValue() {
-        return subscribers.get() == TERMINATED && value != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a single value this processor currently has or null if no such value exists.
-     * <p>The method is thread-safe.
-     * @return a single value this processor currently has or null if no such value exists
-     */
     @Nullable
     @CheckReturnValue
     public T getValue() {
-        return subscribers.get() == TERMINATED ? value : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class AsyncSubscription<@NonNull T> extends DeferredScalarSubscription<T> {
+
         private static final long serialVersionUID = 5629876084736248016L;
 
         final AsyncProcessor<T> parent;
@@ -349,23 +231,15 @@ public final class AsyncProcessor<@NonNull T> extends FlowableProcessor<T> {
 
         @Override
         public void cancel() {
-            if (super.tryCancel()) {
-                parent.remove(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void onComplete() {
-            if (!isCancelled()) {
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void onError(Throwable t) {
-            if (isCancelled()) {
-                RxJavaPlugins.onError(t);
-            } else {
-                downstream.onError(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

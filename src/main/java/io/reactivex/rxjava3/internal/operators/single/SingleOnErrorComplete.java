@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.single;
 
 import io.reactivex.rxjava3.core.*;
@@ -20,7 +19,7 @@ import io.reactivex.rxjava3.internal.operators.maybe.MaybeOnErrorComplete;
 /**
  * Emits an onComplete if the source emits an onError and the predicate returns true for
  * that Throwable.
- * 
+ *
  * @param <T> the value type
  * @since 3.0.0
  */
@@ -30,14 +29,13 @@ public final class SingleOnErrorComplete<T> extends Maybe<T> {
 
     final Predicate<? super Throwable> predicate;
 
-    public SingleOnErrorComplete(Single<T> source,
-            Predicate<? super Throwable> predicate) {
+    public SingleOnErrorComplete(Single<T> source, Predicate<? super Throwable> predicate) {
         this.source = source;
         this.predicate = predicate;
     }
 
     @Override
     protected void subscribeActual(MaybeObserver<? super T> observer) {
-        source.subscribe(new MaybeOnErrorComplete.OnErrorCompleteMultiObserver<T>(observer, predicate));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

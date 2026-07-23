@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.core.*;
@@ -19,11 +18,12 @@ import io.reactivex.rxjava3.functions.*;
 import io.reactivex.rxjava3.internal.observers.DisposableLambdaObserver;
 
 public final class ObservableDoOnLifecycle<T> extends AbstractObservableWithUpstream<T, T> {
+
     private final Consumer<? super Disposable> onSubscribe;
+
     private final Action onDispose;
 
-    public ObservableDoOnLifecycle(Observable<T> upstream, Consumer<? super Disposable> onSubscribe,
-            Action onDispose) {
+    public ObservableDoOnLifecycle(Observable<T> upstream, Consumer<? super Disposable> onSubscribe, Action onDispose) {
         super(upstream);
         this.onSubscribe = onSubscribe;
         this.onDispose = onDispose;
@@ -31,6 +31,6 @@ public final class ObservableDoOnLifecycle<T> extends AbstractObservableWithUpst
 
     @Override
     protected void subscribeActual(Observer<? super T> observer) {
-        source.subscribe(new DisposableLambdaObserver<>(observer, onSubscribe, onDispose));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

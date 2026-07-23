@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.NoSuchElementException;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
@@ -22,7 +20,7 @@ import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
 /**
  * Consumes the source ObservableSource and emits its last item, the defaultItem
  * if empty or a NoSuchElementException if even the defaultItem is null.
- * 
+ *
  * @param <T> the value type
  */
 public final class ObservableLastSingle<T> extends Single<T> {
@@ -37,10 +35,9 @@ public final class ObservableLastSingle<T> extends Single<T> {
     }
 
     // TODO fuse back to Observable
-
     @Override
     protected void subscribeActual(SingleObserver<? super T> observer) {
-        source.subscribe(new LastObserver<>(observer, defaultItem));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class LastObserver<T> implements Observer<T>, Disposable {
@@ -60,51 +57,32 @@ public final class ObservableLastSingle<T> extends Single<T> {
 
         @Override
         public void dispose() {
-            upstream.dispose();
-            upstream = DisposableHelper.DISPOSED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream == DisposableHelper.DISPOSED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            item = t;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            upstream = DisposableHelper.DISPOSED;
-            item = null;
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            upstream = DisposableHelper.DISPOSED;
-            T v = item;
-            if (v != null) {
-                item = null;
-                downstream.onSuccess(v);
-            } else {
-                v = defaultItem;
-                if (v != null) {
-                    downstream.onSuccess(v);
-                } else {
-                    downstream.onError(new NoSuchElementException());
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

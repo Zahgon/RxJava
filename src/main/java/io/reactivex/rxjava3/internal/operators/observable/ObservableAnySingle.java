@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.core.*;
@@ -22,6 +21,7 @@ import io.reactivex.rxjava3.internal.fuseable.FuseToObservable;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
 public final class ObservableAnySingle<T> extends Single<Boolean> implements FuseToObservable<Boolean> {
+
     final ObservableSource<T> source;
 
     final Predicate<? super T> predicate;
@@ -33,17 +33,18 @@ public final class ObservableAnySingle<T> extends Single<Boolean> implements Fus
 
     @Override
     protected void subscribeActual(SingleObserver<? super Boolean> t) {
-        source.subscribe(new AnyObserver<>(t, predicate));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Observable<Boolean> fuseToObservable() {
-        return RxJavaPlugins.onAssembly(new ObservableAny<>(source, predicate));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class AnyObserver<T> implements Observer<T>, Disposable {
 
         final SingleObserver<? super Boolean> downstream;
+
         final Predicate<? super T> predicate;
 
         Disposable upstream;
@@ -57,60 +58,32 @@ public final class ObservableAnySingle<T> extends Single<Boolean> implements Fus
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (done) {
-                return;
-            }
-            boolean b;
-            try {
-                b = predicate.test(t);
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                upstream.dispose();
-                onError(e);
-                return;
-            }
-            if (b) {
-                done = true;
-                upstream.dispose();
-                downstream.onSuccess(true);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                RxJavaPlugins.onError(t);
-                return;
-            }
-
-            done = true;
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (!done) {
-                done = true;
-                downstream.onSuccess(false);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            upstream.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

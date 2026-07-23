@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.mixed;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -40,8 +38,7 @@ public final class ObservableSwitchMapCompletable<T> extends Completable {
 
     final boolean delayErrors;
 
-    public ObservableSwitchMapCompletable(Observable<T> source,
-            Function<? super T, ? extends CompletableSource> mapper, boolean delayErrors) {
+    public ObservableSwitchMapCompletable(Observable<T> source, Function<? super T, ? extends CompletableSource> mapper, boolean delayErrors) {
         this.source = source;
         this.mapper = mapper;
         this.delayErrors = delayErrors;
@@ -49,9 +46,7 @@ public final class ObservableSwitchMapCompletable<T> extends Completable {
 
     @Override
     protected void subscribeActual(CompletableObserver observer) {
-        if (!ScalarXMapZHelper.tryAsCompletable(source, mapper, observer)) {
-            source.subscribe(new SwitchMapCompletableObserver<>(observer, mapper, delayErrors));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class SwitchMapCompletableObserver<T> implements Observer<T>, Disposable {
@@ -72,8 +67,7 @@ public final class ObservableSwitchMapCompletable<T> extends Completable {
 
         Disposable upstream;
 
-        SwitchMapCompletableObserver(CompletableObserver downstream,
-                Function<? super T, ? extends CompletableSource> mapper, boolean delayErrors) {
+        SwitchMapCompletableObserver(CompletableObserver downstream, Function<? super T, ? extends CompletableSource> mapper, boolean delayErrors) {
             this.downstream = downstream;
             this.mapper = mapper;
             this.delayErrors = delayErrors;
@@ -83,109 +77,47 @@ public final class ObservableSwitchMapCompletable<T> extends Completable {
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(upstream, d)) {
-                this.upstream = d;
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            CompletableSource c;
-
-            try {
-                c = Objects.requireNonNull(mapper.apply(t), "The mapper returned a null CompletableSource");
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                upstream.dispose();
-                onError(ex);
-                return;
-            }
-
-            SwitchMapInnerObserver o = new SwitchMapInnerObserver(this);
-
-            for (;;) {
-                SwitchMapInnerObserver current = inner.get();
-                if (current == INNER_DISPOSED) {
-                    break;
-                }
-                if (inner.compareAndSet(current, o)) {
-                    if (current != null) {
-                        current.dispose();
-                    }
-                    c.subscribe(o);
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (errors.tryAddThrowableOrReport(t)) {
-                if (delayErrors) {
-                    onComplete();
-                } else {
-                    disposeInner();
-                    errors.tryTerminateConsumer(downstream);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            done = true;
-            if (inner.get() == null) {
-                errors.tryTerminateConsumer(downstream);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void disposeInner() {
-            SwitchMapInnerObserver o = inner.getAndSet(INNER_DISPOSED);
-            if (o != null && o != INNER_DISPOSED) {
-                o.dispose();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            upstream.dispose();
-            disposeInner();
-            errors.tryTerminateAndReport();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return inner.get() == INNER_DISPOSED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerError(SwitchMapInnerObserver sender, Throwable error) {
-            if (inner.compareAndSet(sender, null)) {
-                if (errors.tryAddThrowableOrReport(error)) {
-                    if (delayErrors) {
-                        if (done) {
-                            errors.tryTerminateConsumer(downstream);
-                        }
-                    } else {
-                        upstream.dispose();
-                        disposeInner();
-                        errors.tryTerminateConsumer(downstream);
-                    }
-                }
-            } else {
-                RxJavaPlugins.onError(error);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerComplete(SwitchMapInnerObserver sender) {
-            if (inner.compareAndSet(sender, null)) {
-                if (done) {
-                    errors.tryTerminateConsumer(downstream);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        static final class SwitchMapInnerObserver extends AtomicReference<Disposable>
-        implements CompletableObserver {
+        static final class SwitchMapInnerObserver extends AtomicReference<Disposable> implements CompletableObserver {
 
             private static final long serialVersionUID = -8003404460084760287L;
 
@@ -197,21 +129,21 @@ public final class ObservableSwitchMapCompletable<T> extends Completable {
 
             @Override
             public void onSubscribe(Disposable d) {
-                DisposableHelper.setOnce(this, d);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable e) {
-                parent.innerError(this, e);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                parent.innerComplete(this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             void dispose() {
-                DisposableHelper.dispose(this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

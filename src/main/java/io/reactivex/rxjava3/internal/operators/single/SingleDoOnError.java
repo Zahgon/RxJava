@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.single;
 
 import io.reactivex.rxjava3.core.*;
@@ -31,11 +30,11 @@ public final class SingleDoOnError<T> extends Single<T> {
 
     @Override
     protected void subscribeActual(final SingleObserver<? super T> observer) {
-
-        source.subscribe(new DoOnError(observer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final class DoOnError implements SingleObserver<T> {
+
         private final SingleObserver<? super T> downstream;
 
         DoOnError(SingleObserver<? super T> observer) {
@@ -44,24 +43,17 @@ public final class SingleDoOnError<T> extends Single<T> {
 
         @Override
         public void onSubscribe(Disposable d) {
-            downstream.onSubscribe(d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            downstream.onSuccess(value);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            try {
-                onError.accept(e);
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                e = new CompositeException(e, ex);
-            }
-            downstream.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 }

@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.*;
@@ -41,38 +38,7 @@ public final class FlowableCreate<T> extends Flowable<T> {
 
     @Override
     public void subscribeActual(Subscriber<? super T> t) {
-        BaseEmitter<T> emitter;
-
-        switch (backpressure) {
-        case MISSING: {
-            emitter = new MissingEmitter<>(t);
-            break;
-        }
-        case ERROR: {
-            emitter = new ErrorAsyncEmitter<>(t);
-            break;
-        }
-        case DROP: {
-            emitter = new DropAsyncEmitter<>(t);
-            break;
-        }
-        case LATEST: {
-            emitter = new LatestAsyncEmitter<>(t);
-            break;
-        }
-        default: {
-            emitter = new BufferAsyncEmitter<>(t, bufferSize());
-            break;
-        }
-        }
-
-        t.onSubscribe(emitter);
-        try {
-            source.subscribe(emitter);
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-            emitter.onError(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -80,9 +46,7 @@ public final class FlowableCreate<T> extends Flowable<T> {
      *
      * @param <T> the value type
      */
-    static final class SerializedEmitter<T>
-    extends AtomicInteger
-    implements FlowableEmitter<T> {
+    static final class SerializedEmitter<T> extends AtomicInteger implements FlowableEmitter<T> {
 
         private static final long serialVersionUID = 4883307006032401862L;
 
@@ -102,146 +66,65 @@ public final class FlowableCreate<T> extends Flowable<T> {
 
         @Override
         public void onNext(T t) {
-            if (emitter.isCancelled() || done) {
-                return;
-            }
-            if (t == null) {
-                onError(ExceptionHelper.createNullPointerException("onNext called with a null value."));
-                return;
-            }
-            if (get() == 0 && compareAndSet(0, 1)) {
-                emitter.onNext(t);
-                if (decrementAndGet() == 0) {
-                    return;
-                }
-            } else {
-                SimplePlainQueue<T> q = queue;
-                synchronized (q) {
-                    q.offer(t);
-                }
-                if (getAndIncrement() != 0) {
-                    return;
-                }
-            }
-            drainLoop();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (!tryOnError(t)) {
-                RxJavaPlugins.onError(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnError(Throwable t) {
-           if (emitter.isCancelled() || done) {
-               return false;
-           }
-           if (t == null) {
-               t = ExceptionHelper.createNullPointerException("onError called with a null Throwable.");
-           }
-           if (errors.tryAddThrowable(t)) {
-               done = true;
-               drain();
-               return true;
-           }
-           return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (emitter.isCancelled() || done) {
-                return;
-            }
-            done = true;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if (getAndIncrement() == 0) {
-                drainLoop();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drainLoop() {
-            BaseEmitter<T> e = emitter;
-            SimplePlainQueue<T> q = queue;
-            AtomicThrowable errors = this.errors;
-            int missed = 1;
-            for (;;) {
-
-                for (;;) {
-                    if (e.isCancelled()) {
-                        q.clear();
-                        return;
-                    }
-
-                    if (errors.get() != null) {
-                        q.clear();
-                        errors.tryTerminateConsumer(e);
-                        return;
-                    }
-
-                    boolean d = done;
-
-                    T v = q.poll();
-
-                    boolean empty = v == null;
-
-                    if (d && empty) {
-                        e.onComplete();
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    e.onNext(v);
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void setDisposable(Disposable d) {
-            emitter.setDisposable(d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void setCancellable(Cancellable c) {
-            emitter.setCancellable(c);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public long requested() {
-            return emitter.requested();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isCancelled() {
-            return emitter.isCancelled();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public FlowableEmitter<T> serialize() {
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            return emitter.toString();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    abstract static class BaseEmitter<T>
-    extends AtomicLong
-    implements FlowableEmitter<T>, Subscription {
+    abstract static class BaseEmitter<T> extends AtomicLong implements FlowableEmitter<T>, Subscription {
+
         private static final long serialVersionUID = 7326289992464377023L;
 
         final Subscriber<? super T> downstream;
@@ -255,104 +138,77 @@ public final class FlowableCreate<T> extends Flowable<T> {
 
         @Override
         public void onComplete() {
-            completeDownstream();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         protected void completeDownstream() {
-            if (isCancelled()) {
-                return;
-            }
-            try {
-                downstream.onComplete();
-            } finally {
-                serial.dispose();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onError(Throwable e) {
-            if (e == null) {
-                e = ExceptionHelper.createNullPointerException("onError called with a null Throwable.");
-            }
-            if (!signalError(e)) {
-                RxJavaPlugins.onError(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final boolean tryOnError(Throwable e) {
-            if (e == null) {
-                e = ExceptionHelper.createNullPointerException("tryOnError called with a null Throwable.");
-            }
-            return signalError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public boolean signalError(Throwable e) {
-            return errorDownstream(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         protected boolean errorDownstream(Throwable e) {
-            if (isCancelled()) {
-                return false;
-            }
-            try {
-                downstream.onError(e);
-            } finally {
-                serial.dispose();
-            }
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void cancel() {
-            serial.dispose();
-            onUnsubscribed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void onUnsubscribed() {
-            // default is no-op
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final boolean isCancelled() {
-            return serial.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                BackpressureHelper.add(this, n);
-                onRequested();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void onRequested() {
-            // default is no-op
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void setDisposable(Disposable d) {
-            serial.update(d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void setCancellable(Cancellable c) {
-            setDisposable(new CancellableDisposable(c));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final long requested() {
-            return get();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final FlowableEmitter<T> serialize() {
-            return new SerializedEmitter<>(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            return String.format("%s{%s}", getClass().getSimpleName(), super.toString());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -366,25 +222,8 @@ public final class FlowableCreate<T> extends Flowable<T> {
 
         @Override
         public void onNext(T t) {
-            if (isCancelled()) {
-                return;
-            }
-
-            if (t != null) {
-                downstream.onNext(t);
-            } else {
-                onError(ExceptionHelper.createNullPointerException("onNext called with a null value."));
-                return;
-            }
-
-            for (;;) {
-                long r = get();
-                if (r == 0L || compareAndSet(r, r - 1)) {
-                    return;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     abstract static class NoOverflowBaseAsyncEmitter<T> extends BaseEmitter<T> {
@@ -397,21 +236,7 @@ public final class FlowableCreate<T> extends Flowable<T> {
 
         @Override
         public final void onNext(T t) {
-            if (isCancelled()) {
-                return;
-            }
-
-            if (t == null) {
-                onError(ExceptionHelper.createNullPointerException("onNext called with a null value."));
-                return;
-            }
-
-            if (get() != 0) {
-                downstream.onNext(t);
-                BackpressureHelper.produced(this, 1);
-            } else {
-                onOverflow();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void onOverflow();
@@ -427,9 +252,8 @@ public final class FlowableCreate<T> extends Flowable<T> {
 
         @Override
         void onOverflow() {
-            // nothing to do
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     static final class ErrorAsyncEmitter<T> extends NoOverflowBaseAsyncEmitter<T> {
@@ -442,9 +266,8 @@ public final class FlowableCreate<T> extends Flowable<T> {
 
         @Override
         void onOverflow() {
-            onError(new MissingBackpressureException("create: " + MissingBackpressureException.DEFAULT_MESSAGE));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     static final class BufferAsyncEmitter<T> extends BaseEmitter<T> {
@@ -454,6 +277,7 @@ public final class FlowableCreate<T> extends Flowable<T> {
         final SpscLinkedArrayQueue<T> queue;
 
         Throwable error;
+
         volatile boolean done;
 
         final AtomicInteger wip;
@@ -466,122 +290,31 @@ public final class FlowableCreate<T> extends Flowable<T> {
 
         @Override
         public void onNext(T t) {
-            if (done || isCancelled()) {
-                return;
-            }
-
-            if (t == null) {
-                onError(ExceptionHelper.createNullPointerException("onNext called with a null value."));
-                return;
-            }
-            queue.offer(t);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean signalError(Throwable e) {
-            if (done || isCancelled()) {
-                return false;
-            }
-
-            error = e;
-            done = true;
-            drain();
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            done = true;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void onRequested() {
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void onUnsubscribed() {
-            if (wip.getAndIncrement() == 0) {
-                queue.clear();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if (wip.getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-            final Subscriber<? super T> a = downstream;
-            final SpscLinkedArrayQueue<T> q = queue;
-
-            for (;;) {
-                long r = get();
-                long e = 0L;
-
-                while (e != r) {
-                    if (isCancelled()) {
-                        q.clear();
-                        return;
-                    }
-
-                    boolean d = done;
-
-                    T o = q.poll();
-
-                    boolean empty = o == null;
-
-                    if (d && empty) {
-                        Throwable ex = error;
-                        if (ex != null) {
-                            errorDownstream(ex);
-                        } else {
-                            completeDownstream();
-                        }
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    a.onNext(o);
-
-                    e++;
-                }
-
-                if (e == r) {
-                    if (isCancelled()) {
-                        q.clear();
-                        return;
-                    }
-
-                    boolean d = done;
-
-                    boolean empty = q.isEmpty();
-
-                    if (d && empty) {
-                        Throwable ex = error;
-                        if (ex != null) {
-                            errorDownstream(ex);
-                        } else {
-                            completeDownstream();
-                        }
-                        return;
-                    }
-                }
-
-                if (e != 0) {
-                    BackpressureHelper.produced(this, e);
-                }
-
-                missed = wip.addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -592,6 +325,7 @@ public final class FlowableCreate<T> extends Flowable<T> {
         final AtomicReference<T> queue;
 
         Throwable error;
+
         volatile boolean done;
 
         final AtomicInteger wip;
@@ -604,122 +338,31 @@ public final class FlowableCreate<T> extends Flowable<T> {
 
         @Override
         public void onNext(T t) {
-            if (done || isCancelled()) {
-                return;
-            }
-
-            if (t == null) {
-                onError(ExceptionHelper.createNullPointerException("onNext called with a null value."));
-                return;
-            }
-            queue.set(t);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean signalError(Throwable e) {
-            if (done || isCancelled()) {
-                return false;
-            }
-            error = e;
-            done = true;
-            drain();
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            done = true;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void onRequested() {
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void onUnsubscribed() {
-            if (wip.getAndIncrement() == 0) {
-                queue.lazySet(null);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if (wip.getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-            final Subscriber<? super T> a = downstream;
-            final AtomicReference<T> q = queue;
-
-            for (;;) {
-                long r = get();
-                long e = 0L;
-
-                while (e != r) {
-                    if (isCancelled()) {
-                        q.lazySet(null);
-                        return;
-                    }
-
-                    boolean d = done;
-
-                    T o = q.getAndSet(null);
-
-                    boolean empty = o == null;
-
-                    if (d && empty) {
-                        Throwable ex = error;
-                        if (ex != null) {
-                            errorDownstream(ex);
-                        } else {
-                            completeDownstream();
-                        }
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    a.onNext(o);
-
-                    e++;
-                }
-
-                if (e == r) {
-                    if (isCancelled()) {
-                        q.lazySet(null);
-                        return;
-                    }
-
-                    boolean d = done;
-
-                    boolean empty = q.get() == null;
-
-                    if (d && empty) {
-                        Throwable ex = error;
-                        if (ex != null) {
-                            errorDownstream(ex);
-                        } else {
-                            completeDownstream();
-                        }
-                        return;
-                    }
-                }
-
-                if (e != 0) {
-                    BackpressureHelper.produced(this, e);
-                }
-
-                missed = wip.addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 }

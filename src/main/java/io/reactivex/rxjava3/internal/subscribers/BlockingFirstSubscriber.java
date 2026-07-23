@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.subscribers;
 
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
@@ -24,20 +23,11 @@ public final class BlockingFirstSubscriber<T> extends BlockingBaseSubscriber<T> 
 
     @Override
     public void onNext(T t) {
-        if (value == null) {
-            value = t;
-            upstream.cancel();
-            countDown();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable t) {
-        if (value == null) {
-            error = t;
-        } else {
-            RxJavaPlugins.onError(t);
-        }
-        countDown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

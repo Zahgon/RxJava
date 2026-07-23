@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.functions;
 
 import io.reactivex.rxjava3.functions.BiPredicate;
@@ -22,57 +21,33 @@ import java.util.Objects;
  */
 public final class ObjectHelper {
 
-    /** Utility class. */
+    /**
+     * Utility class.
+     */
     private ObjectHelper() {
         throw new IllegalStateException("No instances!");
     }
 
     static final BiPredicate<Object, Object> EQUALS = new BiObjectPredicate();
 
-    /**
-     * Returns a BiPredicate that compares its parameters via Objects.equals().
-     * @param <T> the value type
-     * @return the bi-predicate instance
-     */
     @SuppressWarnings("unchecked")
     public static <T> BiPredicate<T, T> equalsPredicate() {
-        return (BiPredicate<T, T>)EQUALS;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Validate that the given value is positive or report an IllegalArgumentException with
-     * the parameter name.
-     * @param value the value to validate
-     * @param paramName the parameter name of the value
-     * @return value
-     * @throws IllegalArgumentException if bufferSize &lt;= 0
-     */
     public static int verifyPositive(int value, String paramName) {
-        if (value <= 0) {
-            throw new IllegalArgumentException(paramName + " > 0 required but it was " + value);
-        }
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Validate that the given value is positive or report an IllegalArgumentException with
-     * the parameter name.
-     * @param value the value to validate
-     * @param paramName the parameter name of the value
-     * @return value
-     * @throws IllegalArgumentException if bufferSize &lt;= 0
-     */
     public static long verifyPositive(long value, String paramName) {
-        if (value <= 0L) {
-            throw new IllegalArgumentException(paramName + " > 0 required but it was " + value);
-        }
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class BiObjectPredicate implements BiPredicate<Object, Object> {
+
         @Override
         public boolean test(Object o1, Object o2) {
-            return Objects.equals(o1, o2);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

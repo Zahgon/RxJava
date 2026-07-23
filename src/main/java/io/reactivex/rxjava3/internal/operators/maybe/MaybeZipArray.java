@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.maybe;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -36,31 +34,7 @@ public final class MaybeZipArray<T, R> extends Maybe<R> {
 
     @Override
     protected void subscribeActual(MaybeObserver<? super R> observer) {
-        MaybeSource<? extends T>[] sources = this.sources;
-        int n = sources.length;
-
-        if (n == 1) {
-            sources[0].subscribe(new MaybeMap.MapMaybeObserver<>(observer, new SingletonArrayFunc()));
-            return;
-        }
-
-        ZipCoordinator<T, R> parent = new ZipCoordinator<>(observer, n, zipper);
-
-        observer.onSubscribe(parent);
-
-        for (int i = 0; i < n; i++) {
-            if (parent.isDisposed()) {
-                return;
-            }
-
-            MaybeSource<? extends T> source = sources[i];
-
-            if (source == null) {
-                parent.innerError(new NullPointerException("One of the sources is null"), i);
-                return;
-            }
-            source.subscribe(parent.observers[i]);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class ZipCoordinator<T, R> extends AtomicInteger implements Disposable {
@@ -90,75 +64,32 @@ public final class MaybeZipArray<T, R> extends Maybe<R> {
 
         @Override
         public boolean isDisposed() {
-            return get() <= 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            if (getAndSet(0) > 0) {
-                for (ZipMaybeObserver<?> d : observers) {
-                    d.dispose();
-                }
-
-                values = null;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerSuccess(T value, int index) {
-            Object[] values = this.values;
-            if (values != null) {
-                values[index] = value;
-            }
-            if (decrementAndGet() == 0) {
-                R v;
-
-                try {
-                    v = Objects.requireNonNull(zipper.apply(values), "The zipper returned a null value");
-                } catch (Throwable ex) {
-                    Exceptions.throwIfFatal(ex);
-                    this.values = null;
-                    downstream.onError(ex);
-                    return;
-                }
-
-                this.values = null;
-                downstream.onSuccess(v);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void disposeExcept(int index) {
-            ZipMaybeObserver<T>[] observers = this.observers;
-            int n = observers.length;
-            for (int i = 0; i < index; i++) {
-                observers[i].dispose();
-            }
-            for (int i = index + 1; i < n; i++) {
-                observers[i].dispose();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerError(Throwable ex, int index) {
-            if (getAndSet(0) > 0) {
-                disposeExcept(index);
-                values = null;
-                downstream.onError(ex);
-            } else {
-                RxJavaPlugins.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerComplete(int index) {
-            if (getAndSet(0) > 0) {
-                disposeExcept(index);
-                values = null;
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class ZipMaybeObserver<T>
-    extends AtomicReference<Disposable>
-    implements MaybeObserver<T> {
+    static final class ZipMaybeObserver<T> extends AtomicReference<Disposable> implements MaybeObserver<T> {
 
         private static final long serialVersionUID = 3323743579927613702L;
 
@@ -172,34 +103,35 @@ public final class MaybeZipArray<T, R> extends Maybe<R> {
         }
 
         public void dispose() {
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            DisposableHelper.setOnce(this, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            parent.innerSuccess(value, index);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            parent.innerError(e, index);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            parent.innerComplete(index);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     final class SingletonArrayFunc implements Function<T, R> {
+
         @Override
         public R apply(T t) throws Throwable {
-            return Objects.requireNonNull(zipper.apply(new Object[] { t }), "The zipper returned a null value");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

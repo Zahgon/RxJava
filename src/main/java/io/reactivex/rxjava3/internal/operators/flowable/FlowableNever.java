@@ -10,15 +10,14 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import org.reactivestreams.Subscriber;
-
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.internal.subscriptions.EmptySubscription;
 
 public final class FlowableNever extends Flowable<Object> {
+
     public static final Flowable<Object> INSTANCE = new FlowableNever();
 
     private FlowableNever() {
@@ -26,6 +25,6 @@ public final class FlowableNever extends Flowable<Object> {
 
     @Override
     public void subscribeActual(Subscriber<? super Object> s) {
-        s.onSubscribe(EmptySubscription.INSTANCE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

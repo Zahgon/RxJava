@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.completable;
 
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 
@@ -45,107 +43,33 @@ public final class CompletableCache extends Completable implements CompletableOb
 
     @Override
     protected void subscribeActual(CompletableObserver observer) {
-        InnerCompletableCache inner = new InnerCompletableCache(observer);
-        observer.onSubscribe(inner);
-
-        if (add(inner)) {
-            if (inner.isDisposed()) {
-                remove(inner);
-            }
-
-            if (once.compareAndSet(false, true)) {
-                source.subscribe(this);
-            }
-        } else {
-            Throwable ex = error;
-            if (ex != null) {
-                observer.onError(ex);
-            } else {
-                observer.onComplete();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSubscribe(Disposable d) {
-        // not used
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable e) {
-        error = e;
-        for (InnerCompletableCache inner : observers.getAndSet(TERMINATED)) {
-            if (!inner.get()) {
-                inner.downstream.onError(e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        for (InnerCompletableCache inner : observers.getAndSet(TERMINATED)) {
-            if (!inner.get()) {
-                inner.downstream.onComplete();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean add(InnerCompletableCache inner) {
-        for (;;) {
-            InnerCompletableCache[] a = observers.get();
-            if (a == TERMINATED) {
-                return false;
-            }
-            int n = a.length;
-            InnerCompletableCache[] b = new InnerCompletableCache[n + 1];
-            System.arraycopy(a, 0, b, 0, n);
-            b[n] = inner;
-            if (observers.compareAndSet(a, b)) {
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void remove(InnerCompletableCache inner) {
-        for (;;) {
-            InnerCompletableCache[] a = observers.get();
-            int n = a.length;
-            if (n == 0) {
-                return;
-            }
-
-            int j = -1;
-
-            for (int i = 0; i < n; i++) {
-                if (a[i] == inner) {
-                    j = i;
-                    break;
-                }
-            }
-
-            if (j < 0) {
-                return;
-            }
-
-            InnerCompletableCache[] b;
-
-            if (n == 1) {
-                b = EMPTY;
-            } else {
-                b = new InnerCompletableCache[n - 1];
-                System.arraycopy(a, 0, b, 0, j);
-                System.arraycopy(a, j + 1, b, j, n - j - 1);
-            }
-
-            if (observers.compareAndSet(a, b)) {
-                break;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    final class InnerCompletableCache
-    extends AtomicBoolean
-    implements Disposable {
+    final class InnerCompletableCache extends AtomicBoolean implements Disposable {
 
         private static final long serialVersionUID = 8943152917179642732L;
 
@@ -157,14 +81,12 @@ public final class CompletableCache extends Completable implements CompletableOb
 
         @Override
         public boolean isDisposed() {
-            return get();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            if (compareAndSet(false, true)) {
-                remove(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

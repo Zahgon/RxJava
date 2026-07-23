@@ -10,16 +10,13 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
-
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.functions.Consumer;
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.core.Scheduler.Worker;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -31,16 +28,16 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 import io.reactivex.rxjava3.subscribers.SerializedSubscriber;
 
 public final class FlowableThrottleFirstTimed<T> extends AbstractFlowableWithUpstream<T, T> {
+
     final long timeout;
+
     final TimeUnit unit;
+
     final Scheduler scheduler;
+
     final Consumer<? super T> onDropped;
 
-    public FlowableThrottleFirstTimed(Flowable<T> source,
-                                      long timeout,
-                                      TimeUnit unit,
-                                      Scheduler scheduler,
-                                      Consumer<? super T> onDropped) {
+    public FlowableThrottleFirstTimed(Flowable<T> source, long timeout, TimeUnit unit, Scheduler scheduler, Consumer<? super T> onDropped) {
         super(source);
         this.timeout = timeout;
         this.unit = unit;
@@ -50,32 +47,32 @@ public final class FlowableThrottleFirstTimed<T> extends AbstractFlowableWithUps
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        source.subscribe(new DebounceTimedSubscriber<>(
-                new SerializedSubscriber<>(s),
-                timeout, unit, scheduler.createWorker(),
-                onDropped));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class DebounceTimedSubscriber<T>
-    extends AtomicLong
-    implements FlowableSubscriber<T>, Subscription, Runnable {
+    static final class DebounceTimedSubscriber<T> extends AtomicLong implements FlowableSubscriber<T>, Subscription, Runnable {
+
         private static final long serialVersionUID = -9102637559663639004L;
 
         final Subscriber<? super T> downstream;
+
         final long timeout;
+
         final TimeUnit unit;
+
         final Scheduler.Worker worker;
+
         final Consumer<? super T> onDropped;
+
         Subscription upstream;
+
         final SequentialDisposable timer = new SequentialDisposable();
+
         volatile boolean gate;
+
         boolean done;
 
-        DebounceTimedSubscriber(Subscriber<? super T> actual,
-                                long timeout,
-                                TimeUnit unit,
-                                Worker worker,
-                                Consumer<? super T> onDropped) {
+        DebounceTimedSubscriber(Subscriber<? super T> actual, long timeout, TimeUnit unit, Worker worker, Consumer<? super T> onDropped) {
             this.downstream = actual;
             this.timeout = timeout;
             this.unit = unit;
@@ -85,89 +82,37 @@ public final class FlowableThrottleFirstTimed<T> extends AbstractFlowableWithUps
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-                downstream.onSubscribe(this);
-                s.request(Long.MAX_VALUE);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (done) {
-                return;
-            }
-
-            if (!gate) {
-                gate = true;
-                long r = get();
-                if (r != 0L) {
-                    downstream.onNext(t);
-                    BackpressureHelper.produced(this, 1);
-                } else {
-                    upstream.cancel();
-                    done = true;
-                    downstream.onError(MissingBackpressureException.createDefault());
-                    worker.dispose();
-                    return;
-                }
-
-                Disposable d = timer.get();
-                if (d != null) {
-                    d.dispose();
-                }
-
-                timer.replace(worker.schedule(this, timeout, unit));
-            } else if (onDropped != null) {
-                try {
-                    onDropped.accept(t);
-                } catch (Throwable ex) {
-                    Exceptions.throwIfFatal(ex);
-                    upstream.cancel();
-                    done = true;
-                    downstream.onError(ex);
-                    worker.dispose();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            gate = false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                RxJavaPlugins.onError(t);
-                return;
-            }
-            done = true;
-            downstream.onError(t);
-            worker.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-            downstream.onComplete();
-            worker.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                BackpressureHelper.add(this, n);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            upstream.cancel();
-            worker.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

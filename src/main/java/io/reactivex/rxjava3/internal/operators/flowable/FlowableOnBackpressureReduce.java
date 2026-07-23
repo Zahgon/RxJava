@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import io.reactivex.rxjava3.annotations.NonNull;
@@ -18,21 +17,20 @@ import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.functions.BiFunction;
 import org.reactivestreams.Subscriber;
-
 import java.util.Objects;
 
 public final class FlowableOnBackpressureReduce<T> extends AbstractFlowableWithUpstream<T, T> {
 
     final BiFunction<T, T, T> reducer;
 
-    public FlowableOnBackpressureReduce(@NonNull Flowable<T> source, @NonNull  BiFunction<T, T, T> reducer) {
+    public FlowableOnBackpressureReduce(@NonNull Flowable<T> source, @NonNull BiFunction<T, T, T> reducer) {
         super(source);
         this.reducer = reducer;
     }
 
     @Override
     protected void subscribeActual(@NonNull Subscriber<? super T> s) {
-        source.subscribe(new BackpressureReduceSubscriber<>(s, reducer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class BackpressureReduceSubscriber<T> extends AbstractBackpressureThrottlingSubscriber<T, T> {
@@ -48,23 +46,7 @@ public final class FlowableOnBackpressureReduce<T> extends AbstractFlowableWithU
 
         @Override
         public void onNext(T t) {
-            T v = current.get();
-            if (v != null) {
-                v = current.getAndSet(null);
-            }
-            if (v == null) {
-                current.lazySet(t);
-            } else {
-                try {
-                    current.lazySet(Objects.requireNonNull(reducer.apply(v, t), "The reducer returned a null value"));
-                } catch (Throwable ex) {
-                    Exceptions.throwIfFatal(ex);
-                    upstream.cancel();
-                    onError(ex);
-                    return;
-                }
-            }
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

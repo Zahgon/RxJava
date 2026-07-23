@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.parallel;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.functions.BiFunction;
@@ -45,10 +42,7 @@ public final class ParallelReduceFull<T> extends Flowable<T> {
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        ParallelReduceFullMainSubscriber<T> parent = new ParallelReduceFullMainSubscriber<>(s, source.parallelism(), reducer);
-        s.onSubscribe(parent);
-
-        source.subscribe(parent.subscribers);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class ParallelReduceFullMainSubscriber<T> extends DeferredScalarSubscription<T> {
@@ -78,90 +72,24 @@ public final class ParallelReduceFull<T> extends Flowable<T> {
         }
 
         SlotPair<T> addValue(T value) {
-            for (;;) {
-                SlotPair<T> curr = current.get();
-
-                if (curr == null) {
-                    curr = new SlotPair<>();
-                    if (!current.compareAndSet(null, curr)) {
-                        continue;
-                    }
-                }
-
-                int c = curr.tryAcquireSlot();
-                if (c < 0) {
-                    current.compareAndSet(curr, null);
-                    continue;
-                }
-                if (c == 0) {
-                    curr.first = value;
-                } else {
-                    curr.second = value;
-                }
-
-                if (curr.releaseSlot()) {
-                    current.compareAndSet(curr, null);
-                    return curr;
-                }
-                return null;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            for (ParallelReduceFullInnerSubscriber<T> inner : subscribers) {
-                inner.cancel();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerError(Throwable ex) {
-            if (error.compareAndSet(null, ex)) {
-                cancel();
-                downstream.onError(ex);
-            } else {
-                if (ex != error.get()) {
-                    RxJavaPlugins.onError(ex);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerComplete(T value) {
-            if (value != null) {
-                for (;;) {
-                    SlotPair<T> sp = addValue(value);
-
-                    if (sp != null) {
-
-                        try {
-                            value = Objects.requireNonNull(reducer.apply(sp.first, sp.second), "The reducer returned a null value");
-                        } catch (Throwable ex) {
-                            Exceptions.throwIfFatal(ex);
-                            innerError(ex);
-                            return;
-                        }
-
-                    } else {
-                        break;
-                    }
-                }
-            }
-
-            if (remaining.decrementAndGet() == 0) {
-                SlotPair<T> sp = current.get();
-                current.lazySet(null);
-
-                if (sp != null) {
-                    complete(sp.first);
-                } else {
-                    downstream.onComplete();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class ParallelReduceFullInnerSubscriber<T>
-    extends AtomicReference<Subscription>
-    implements FlowableSubscriber<T> {
+    static final class ParallelReduceFullInnerSubscriber<T> extends AtomicReference<Subscription> implements FlowableSubscriber<T> {
 
         private static final long serialVersionUID = -7954444275102466525L;
 
@@ -180,52 +108,26 @@ public final class ParallelReduceFull<T> extends Flowable<T> {
 
         @Override
         public void onSubscribe(Subscription s) {
-            SubscriptionHelper.setOnce(this, s, Long.MAX_VALUE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (!done) {
-                T v = value;
-
-                if (v == null) {
-                    value = t;
-                } else {
-
-                    try {
-                        v = Objects.requireNonNull(reducer.apply(v, t), "The reducer returned a null value");
-                    } catch (Throwable ex) {
-                        Exceptions.throwIfFatal(ex);
-                        get().cancel();
-                        onError(ex);
-                        return;
-                    }
-
-                    value = v;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                RxJavaPlugins.onError(t);
-                return;
-            }
-            done = true;
-            parent.innerError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (!done) {
-                done = true;
-                parent.innerComplete(value);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cancel() {
-            SubscriptionHelper.cancel(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -240,20 +142,11 @@ public final class ParallelReduceFull<T> extends Flowable<T> {
         final AtomicInteger releaseIndex = new AtomicInteger();
 
         int tryAcquireSlot() {
-            for (;;) {
-                int acquired = get();
-                if (acquired >= 2) {
-                    return -1;
-                }
-
-                if (compareAndSet(acquired, acquired + 1)) {
-                    return acquired;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         boolean releaseSlot() {
-            return releaseIndex.incrementAndGet() == 2;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

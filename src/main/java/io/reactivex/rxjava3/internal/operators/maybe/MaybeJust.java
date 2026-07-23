@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.maybe;
 
 import io.reactivex.rxjava3.core.*;
@@ -32,12 +31,11 @@ public final class MaybeJust<T> extends Maybe<T> implements ScalarSupplier<T> {
 
     @Override
     protected void subscribeActual(MaybeObserver<? super T> observer) {
-        observer.onSubscribe(Disposable.disposed());
-        observer.onSuccess(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T get() {
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

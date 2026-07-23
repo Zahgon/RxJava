@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.observers;
 
 /**
@@ -22,18 +21,11 @@ public final class BlockingFirstObserver<T> extends BlockingBaseObserver<T> {
 
     @Override
     public void onNext(T t) {
-        if (value == null) {
-            value = t;
-            upstream.dispose();
-            countDown();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable t) {
-        if (value == null) {
-            error = t;
-        }
-        countDown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

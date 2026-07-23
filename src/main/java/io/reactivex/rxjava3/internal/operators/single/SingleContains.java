@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.single;
 
 import io.reactivex.rxjava3.core.*;
@@ -34,8 +33,7 @@ public final class SingleContains<T> extends Single<Boolean> {
 
     @Override
     protected void subscribeActual(final SingleObserver<? super Boolean> observer) {
-
-        source.subscribe(new ContainsSingleObserver(observer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final class ContainsSingleObserver implements SingleObserver<T> {
@@ -48,27 +46,17 @@ public final class SingleContains<T> extends Single<Boolean> {
 
         @Override
         public void onSubscribe(Disposable d) {
-            downstream.onSubscribe(d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T v) {
-            boolean b;
-
-            try {
-                b = comparer.test(v, value);
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                downstream.onError(ex);
-                return;
-            }
-            downstream.onSuccess(b);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            downstream.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 }

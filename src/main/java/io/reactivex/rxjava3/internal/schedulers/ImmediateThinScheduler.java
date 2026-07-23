@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.schedulers;
 
 import java.util.concurrent.TimeUnit;
-
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.Scheduler;
 import io.reactivex.rxjava3.disposables.*;
@@ -49,57 +47,55 @@ public final class ImmediateThinScheduler extends Scheduler {
     @NonNull
     @Override
     public Disposable scheduleDirect(@NonNull Runnable run) {
-        run.run();
-        return DISPOSED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Disposable scheduleDirect(@NonNull Runnable run, long delay, TimeUnit unit) {
-        throw new UnsupportedOperationException("This scheduler doesn't support delayed execution");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Disposable schedulePeriodicallyDirect(@NonNull Runnable run, long initialDelay, long period, TimeUnit unit) {
-        throw new UnsupportedOperationException("This scheduler doesn't support periodic execution");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Worker createWorker() {
-        return WORKER;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class ImmediateThinWorker extends Worker {
 
         @Override
         public void dispose() {
-            // This worker is always stateless and won't track tasks
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return false; // dispose() has no effect
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @NonNull
         @Override
         public Disposable schedule(@NonNull Runnable run) {
-            run.run();
-            return DISPOSED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @NonNull
         @Override
         public Disposable schedule(@NonNull Runnable run, long delay, @NonNull TimeUnit unit) {
-            throw new UnsupportedOperationException("This scheduler doesn't support delayed execution");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @NonNull
         @Override
         public Disposable schedulePeriodically(@NonNull Runnable run, long initialDelay, long period, TimeUnit unit) {
-            throw new UnsupportedOperationException("This scheduler doesn't support periodic execution");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

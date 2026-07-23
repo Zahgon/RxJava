@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.core.*;
@@ -20,20 +19,15 @@ import io.reactivex.rxjava3.internal.disposables.EmptyDisposable;
 import io.reactivex.rxjava3.internal.util.ExceptionHelper;
 
 public final class ObservableError<T> extends Observable<T> {
+
     final Supplier<? extends Throwable> errorSupplier;
+
     public ObservableError(Supplier<? extends Throwable> errorSupplier) {
         this.errorSupplier = errorSupplier;
     }
 
     @Override
     public void subscribeActual(Observer<? super T> observer) {
-        Throwable error;
-        try {
-            error = ExceptionHelper.nullCheck(errorSupplier.get(), "Supplier returned a null Throwable.");
-        } catch (Throwable t) {
-            Exceptions.throwIfFatal(t);
-            error = t;
-        }
-        EmptyDisposable.error(error, observer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

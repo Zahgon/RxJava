@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.functions.Function;
@@ -26,47 +23,20 @@ import io.reactivex.rxjava3.processors.*;
 import io.reactivex.rxjava3.subscribers.SerializedSubscriber;
 
 public final class FlowableRepeatWhen<T> extends AbstractFlowableWithUpstream<T, T> {
+
     final Function<? super Flowable<Object>, ? extends Publisher<?>> handler;
 
-    public FlowableRepeatWhen(Flowable<T> source,
-            Function<? super Flowable<Object>, ? extends Publisher<?>> handler) {
+    public FlowableRepeatWhen(Flowable<T> source, Function<? super Flowable<Object>, ? extends Publisher<?>> handler) {
         super(source);
         this.handler = handler;
     }
 
     @Override
     public void subscribeActual(Subscriber<? super T> s) {
-
-        SerializedSubscriber<T> z = new SerializedSubscriber<>(s);
-
-        FlowableProcessor<Object> processor = UnicastProcessor.create(8).toSerialized();
-
-        Publisher<?> when;
-
-        try {
-            when = Objects.requireNonNull(handler.apply(processor), "handler returned a null Publisher");
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-            EmptySubscription.error(ex, s);
-            return;
-        }
-
-        WhenReceiver<T, Object> receiver = new WhenReceiver<>(source);
-
-        RepeatWhenSubscriber<T> subscriber = new RepeatWhenSubscriber<>(z, processor, receiver);
-
-        receiver.subscriber = subscriber;
-
-        s.onSubscribe(subscriber);
-
-        when.subscribe(receiver);
-
-        receiver.onNext(0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class WhenReceiver<T, U>
-    extends AtomicInteger
-    implements FlowableSubscriber<Object>, Subscription {
+    static final class WhenReceiver<T, U> extends AtomicInteger implements FlowableSubscriber<Object>, Subscription {
 
         private static final long serialVersionUID = 2827772011130406689L;
 
@@ -86,46 +56,32 @@ public final class FlowableRepeatWhen<T> extends AbstractFlowableWithUpstream<T,
 
         @Override
         public void onSubscribe(Subscription s) {
-            SubscriptionHelper.deferredSetOnce(upstream, requested, s);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(Object t) {
-            if (getAndIncrement() == 0) {
-                for (;;) {
-                    if (upstream.get() == SubscriptionHelper.CANCELLED) {
-                        return;
-                    }
-
-                    source.subscribe(subscriber);
-
-                    if (decrementAndGet() == 0) {
-                        break;
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            subscriber.cancel();
-            subscriber.downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            subscriber.cancel();
-            subscriber.downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            SubscriptionHelper.deferredRequest(upstream, requested, n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            SubscriptionHelper.cancel(upstream);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -141,8 +97,7 @@ public final class FlowableRepeatWhen<T> extends AbstractFlowableWithUpstream<T,
 
         private long produced;
 
-        WhenSourceSubscriber(Subscriber<? super T> actual, FlowableProcessor<U> processor,
-                Subscription receiver) {
+        WhenSourceSubscriber(Subscriber<? super T> actual, FlowableProcessor<U> processor, Subscription receiver) {
             super(false);
             this.downstream = actual;
             this.processor = processor;
@@ -151,30 +106,21 @@ public final class FlowableRepeatWhen<T> extends AbstractFlowableWithUpstream<T,
 
         @Override
         public final void onSubscribe(Subscription s) {
-            setSubscription(s);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onNext(T t) {
-            produced++;
-            downstream.onNext(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         protected final void again(U signal) {
-            setSubscription(EmptySubscription.INSTANCE);
-            long p = produced;
-            if (p != 0L) {
-                produced = 0L;
-                produced(p);
-            }
-            receiver.request(1);
-            processor.onNext(signal);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void cancel() {
-            super.cancel();
-            receiver.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -182,20 +128,18 @@ public final class FlowableRepeatWhen<T> extends AbstractFlowableWithUpstream<T,
 
         private static final long serialVersionUID = -2680129890138081029L;
 
-        RepeatWhenSubscriber(Subscriber<? super T> actual, FlowableProcessor<Object> processor,
-                Subscription receiver) {
+        RepeatWhenSubscriber(Subscriber<? super T> actual, FlowableProcessor<Object> processor, Subscription receiver) {
             super(actual, processor, receiver);
         }
 
         @Override
         public void onError(Throwable t) {
-            receiver.cancel();
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            again(0);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

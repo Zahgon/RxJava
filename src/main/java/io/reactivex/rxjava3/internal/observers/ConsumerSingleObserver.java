@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.observers;
 
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.core.SingleObserver;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.*;
@@ -24,9 +22,7 @@ import io.reactivex.rxjava3.internal.functions.Functions;
 import io.reactivex.rxjava3.observers.LambdaConsumerIntrospection;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
-public final class ConsumerSingleObserver<T>
-extends AtomicReference<Disposable>
-implements SingleObserver<T>, Disposable, LambdaConsumerIntrospection {
+public final class ConsumerSingleObserver<T> extends AtomicReference<Disposable> implements SingleObserver<T>, Disposable, LambdaConsumerIntrospection {
 
     private static final long serialVersionUID = -7012088219455310787L;
 
@@ -41,43 +37,31 @@ implements SingleObserver<T>, Disposable, LambdaConsumerIntrospection {
 
     @Override
     public void onError(Throwable e) {
-        lazySet(DisposableHelper.DISPOSED);
-        try {
-            onError.accept(e);
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-            RxJavaPlugins.onError(new CompositeException(e, ex));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSubscribe(Disposable d) {
-        DisposableHelper.setOnce(this, d);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSuccess(T value) {
-        lazySet(DisposableHelper.DISPOSED);
-        try {
-            onSuccess.accept(value);
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-            RxJavaPlugins.onError(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void dispose() {
-        DisposableHelper.dispose(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isDisposed() {
-        return get() == DisposableHelper.DISPOSED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasCustomOnError() {
-        return onError != Functions.ON_ERROR_MISSING;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

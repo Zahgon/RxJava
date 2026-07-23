@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.observers;
 
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.core.Observer;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
@@ -29,9 +27,7 @@ import io.reactivex.rxjava3.operators.SimpleQueue;
  *
  * @param <T> the value type
  */
-public final class InnerQueuedObserver<T>
-extends AtomicReference<Disposable>
-implements Observer<T>, Disposable {
+public final class InnerQueuedObserver<T> extends AtomicReference<Disposable> implements Observer<T>, Disposable {
 
     private static final long serialVersionUID = -5417183359794346637L;
 
@@ -52,68 +48,43 @@ implements Observer<T>, Disposable {
 
     @Override
     public void onSubscribe(Disposable d) {
-        if (DisposableHelper.setOnce(this, d)) {
-            if (d instanceof QueueDisposable) {
-                @SuppressWarnings("unchecked")
-                QueueDisposable<T> qd = (QueueDisposable<T>) d;
-
-                int m = qd.requestFusion(QueueDisposable.ANY);
-                if (m == QueueSubscription.SYNC) {
-                    fusionMode = m;
-                    queue = qd;
-                    done = true;
-                    parent.innerComplete(this);
-                    return;
-                }
-                if (m == QueueDisposable.ASYNC) {
-                    fusionMode = m;
-                    queue = qd;
-                    return;
-                }
-            }
-
-            queue = QueueDrainHelper.createQueue(-prefetch);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(T t) {
-        if (fusionMode == QueueDisposable.NONE) {
-            parent.innerNext(this, t);
-        } else {
-            parent.drain();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable t) {
-        parent.innerError(this, t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        parent.innerComplete(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void dispose() {
-        DisposableHelper.dispose(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isDisposed() {
-        return DisposableHelper.isDisposed(get());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isDone() {
-        return done;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setDone() {
-        this.done = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SimpleQueue<T> queue() {
-        return queue;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

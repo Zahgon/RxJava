@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.schedulers;
 
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.functions.Functions;
 import io.reactivex.rxjava3.schedulers.SchedulerRunnableIntrospection;
@@ -24,9 +22,7 @@ import io.reactivex.rxjava3.schedulers.SchedulerRunnableIntrospection;
  * Base functionality for direct tasks that manage a runnable and cancellation/completion.
  * @since 2.0.8
  */
-abstract class AbstractDirectTask
-extends AtomicReference<Future<?>>
-implements Disposable, SchedulerRunnableIntrospection {
+abstract class AbstractDirectTask extends AtomicReference<Future<?>> implements Disposable, SchedulerRunnableIntrospection {
 
     private static final long serialVersionUID = 1811839108042568751L;
 
@@ -47,36 +43,16 @@ implements Disposable, SchedulerRunnableIntrospection {
 
     @Override
     public final void dispose() {
-        Future<?> f = get();
-        if (f != FINISHED && f != DISPOSED) {
-            if (compareAndSet(f, DISPOSED)) {
-                if (f != null) {
-                    cancelFuture(f);
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final boolean isDisposed() {
-        Future<?> f = get();
-        return f == FINISHED || f == DISPOSED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final void setFuture(Future<?> future) {
-        for (;;) {
-            Future<?> f = get();
-            if (f == FINISHED) {
-                break;
-            }
-            if (f == DISPOSED) {
-                cancelFuture(future);
-                break;
-            }
-            if (compareAndSet(f, future)) {
-                break;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void cancelFuture(Future<?> future) {
@@ -89,26 +65,11 @@ implements Disposable, SchedulerRunnableIntrospection {
 
     @Override
     public Runnable getWrappedRunnable() {
-        return runnable;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        String status;
-        Future<?> f = get();
-        if (f == FINISHED) {
-            status = "Finished";
-        } else if (f == DISPOSED) {
-            status = "Disposed";
-        } else {
-            Thread r = runner;
-            if (r != null) {
-                status = "Running on " + runner;
-            } else {
-                status = "Waiting";
-            }
-        }
-
-        return getClass().getSimpleName() + "[" + status + "]";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

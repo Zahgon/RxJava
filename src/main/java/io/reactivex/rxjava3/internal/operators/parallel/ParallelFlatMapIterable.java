@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.parallel;
 
 import org.reactivestreams.Subscriber;
-
 import io.reactivex.rxjava3.functions.Function;
 import io.reactivex.rxjava3.internal.operators.flowable.FlowableFlattenIterable;
 import io.reactivex.rxjava3.parallel.ParallelFlowable;
@@ -35,10 +33,7 @@ public final class ParallelFlatMapIterable<T, R> extends ParallelFlowable<R> {
 
     final int prefetch;
 
-    public ParallelFlatMapIterable(
-            ParallelFlowable<T> source,
-            Function<? super T, ? extends Iterable<? extends R>> mapper,
-            int prefetch) {
+    public ParallelFlatMapIterable(ParallelFlowable<T> source, Function<? super T, ? extends Iterable<? extends R>> mapper, int prefetch) {
         this.source = source;
         this.mapper = mapper;
         this.prefetch = prefetch;
@@ -46,26 +41,11 @@ public final class ParallelFlatMapIterable<T, R> extends ParallelFlowable<R> {
 
     @Override
     public int parallelism() {
-        return source.parallelism();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void subscribe(Subscriber<? super R>[] subscribers) {
-        subscribers = RxJavaPlugins.onSubscribe(this, subscribers);
-
-        if (!validate(subscribers)) {
-            return;
-        }
-
-        int n = subscribers.length;
-
-        @SuppressWarnings("unchecked")
-        final Subscriber<T>[] parents = new Subscriber[n];
-
-        for (int i = 0; i < n; i++) {
-            parents[i] = FlowableFlattenIterable.subscribe(subscribers[i], mapper, prefetch);
-        }
-
-        source.subscribe(parents);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

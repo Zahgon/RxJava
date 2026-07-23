@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.disposables;
 
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.annotations.Nullable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
 
@@ -24,6 +22,7 @@ import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
  * handling the disposition when the container itself is disposed.
  */
 public final class SerialDisposable implements Disposable {
+
     final AtomicReference<Disposable> resource;
 
     /**
@@ -41,48 +40,26 @@ public final class SerialDisposable implements Disposable {
         this.resource = new AtomicReference<>(initialDisposable);
     }
 
-    /**
-     * Atomically: set the next disposable on this container and dispose the previous
-     * one (if any) or dispose next if the container has been disposed.
-     * @param next the Disposable to set, may be null
-     * @return true if the operation succeeded, false if the container has been disposed
-     * @see #replace(Disposable)
-     */
     public boolean set(@Nullable Disposable next) {
-        return DisposableHelper.set(resource, next);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Atomically: set the next disposable on this container but don't dispose the previous
-     * one (if any) or dispose next if the container has been disposed.
-     * @param next the Disposable to set, may be null
-     * @return true if the operation succeeded, false if the container has been disposed
-     * @see #set(Disposable)
-     */
     public boolean replace(@Nullable Disposable next) {
-        return DisposableHelper.replace(resource, next);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the currently contained Disposable or null if this container is empty.
-     * @return the current Disposable, may be null
-     */
     @Nullable
     public Disposable get() {
-        Disposable d = resource.get();
-        if (d == DisposableHelper.DISPOSED) {
-            return Disposable.disposed();
-        }
-        return d;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void dispose() {
-        DisposableHelper.dispose(resource);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isDisposed() {
-        return DisposableHelper.isDisposed(resource.get());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

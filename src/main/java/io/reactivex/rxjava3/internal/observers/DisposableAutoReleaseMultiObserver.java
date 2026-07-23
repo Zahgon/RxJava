@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 /*
  * Copyright 2016-2019 David Karnok
  *
@@ -26,7 +25,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.observers;
 
 import io.reactivex.rxjava3.core.*;
@@ -43,36 +41,19 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * @param <T> the element type consumed
  * @since 3.1.0
  */
-public final class DisposableAutoReleaseMultiObserver<T>
-extends AbstractDisposableAutoRelease
-implements SingleObserver<T>, MaybeObserver<T>, CompletableObserver {
+public final class DisposableAutoReleaseMultiObserver<T> extends AbstractDisposableAutoRelease implements SingleObserver<T>, MaybeObserver<T>, CompletableObserver {
 
     private static final long serialVersionUID = 8924480688481408726L;
 
     final Consumer<? super T> onSuccess;
 
-    public DisposableAutoReleaseMultiObserver(
-            DisposableContainer composite,
-            Consumer<? super T> onSuccess,
-            Consumer<? super Throwable> onError,
-            Action onComplete
-    ) {
+    public DisposableAutoReleaseMultiObserver(DisposableContainer composite, Consumer<? super T> onSuccess, Consumer<? super Throwable> onError, Action onComplete) {
         super(composite, onError, onComplete);
         this.onSuccess = onSuccess;
     }
 
     @Override
     public void onSuccess(T t) {
-        if (get() != DisposableHelper.DISPOSED) {
-            lazySet(DisposableHelper.DISPOSED);
-            try {
-                onSuccess.accept(t);
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                RxJavaPlugins.onError(e);
-            }
-        }
-        removeSelf();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

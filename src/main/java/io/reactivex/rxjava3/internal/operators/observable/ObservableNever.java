@@ -10,13 +10,13 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.internal.disposables.EmptyDisposable;
 
 public final class ObservableNever extends Observable<Object> {
+
     public static final Observable<Object> INSTANCE = new ObservableNever();
 
     private ObservableNever() {
@@ -24,6 +24,6 @@ public final class ObservableNever extends Observable<Object> {
 
     @Override
     protected void subscribeActual(Observer<? super Object> o) {
-        o.onSubscribe(EmptyDisposable.NEVER);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

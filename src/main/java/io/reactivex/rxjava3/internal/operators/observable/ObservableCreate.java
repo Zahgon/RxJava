@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -26,6 +24,7 @@ import io.reactivex.rxjava3.operators.SpscLinkedArrayQueue;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
 public final class ObservableCreate<T> extends Observable<T> {
+
     final ObservableOnSubscribe<T> source;
 
     public ObservableCreate(ObservableOnSubscribe<T> source) {
@@ -34,20 +33,10 @@ public final class ObservableCreate<T> extends Observable<T> {
 
     @Override
     protected void subscribeActual(Observer<? super T> observer) {
-        CreateEmitter<T> parent = new CreateEmitter<>(observer);
-        observer.onSubscribe(parent);
-
-        try {
-            source.subscribe(parent);
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-            parent.onError(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class CreateEmitter<T>
-    extends AtomicReference<Disposable>
-    implements ObservableEmitter<T>, Disposable {
+    static final class CreateEmitter<T> extends AtomicReference<Disposable> implements ObservableEmitter<T>, Disposable {
 
         private static final long serialVersionUID = -3434801548987643227L;
 
@@ -59,77 +48,52 @@ public final class ObservableCreate<T> extends Observable<T> {
 
         @Override
         public void onNext(T t) {
-            if (t == null) {
-                onError(ExceptionHelper.createNullPointerException("onNext called with a null value."));
-                return;
-            }
-            if (!isDisposed()) {
-                observer.onNext(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (!tryOnError(t)) {
-                RxJavaPlugins.onError(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnError(Throwable t) {
-            if (t == null) {
-                t = ExceptionHelper.createNullPointerException("onError called with a null Throwable.");
-            }
-            if (!isDisposed()) {
-                try {
-                    observer.onError(t);
-                } finally {
-                    dispose();
-                }
-                return true;
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (!isDisposed()) {
-                try {
-                    observer.onComplete();
-                } finally {
-                    dispose();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void setDisposable(Disposable d) {
-            DisposableHelper.set(this, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void setCancellable(Cancellable c) {
-            setDisposable(new CancellableDisposable(c));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ObservableEmitter<T> serialize() {
-            return new SerializedEmitter<>(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return DisposableHelper.isDisposed(get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            return String.format("%s{%s}", getClass().getSimpleName(), super.toString());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -138,9 +102,7 @@ public final class ObservableCreate<T> extends Observable<T> {
      *
      * @param <T> the value type
      */
-    static final class SerializedEmitter<T>
-    extends AtomicInteger
-    implements ObservableEmitter<T> {
+    static final class SerializedEmitter<T> extends AtomicInteger implements ObservableEmitter<T> {
 
         private static final long serialVersionUID = 4883307006032401862L;
 
@@ -160,135 +122,55 @@ public final class ObservableCreate<T> extends Observable<T> {
 
         @Override
         public void onNext(T t) {
-            if (done || emitter.isDisposed()) {
-                return;
-            }
-            if (t == null) {
-                onError(ExceptionHelper.createNullPointerException("onNext called with a null value."));
-                return;
-            }
-            if (get() == 0 && compareAndSet(0, 1)) {
-                emitter.onNext(t);
-                if (decrementAndGet() == 0) {
-                    return;
-                }
-            } else {
-                SimpleQueue<T> q = queue;
-                synchronized (q) {
-                    q.offer(t);
-                }
-                if (getAndIncrement() != 0) {
-                    return;
-                }
-            }
-            drainLoop();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (!tryOnError(t)) {
-                RxJavaPlugins.onError(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnError(Throwable t) {
-            if (done || emitter.isDisposed()) {
-                return false;
-            }
-            if (t == null) {
-                t = ExceptionHelper.createNullPointerException("onError called with a null Throwable.");
-            }
-            if (errors.tryAddThrowable(t)) {
-                done = true;
-                drain();
-                return true;
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done || emitter.isDisposed()) {
-                return;
-            }
-            done = true;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if (getAndIncrement() == 0) {
-                drainLoop();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drainLoop() {
-            ObservableEmitter<T> e = emitter;
-            SpscLinkedArrayQueue<T> q = queue;
-            AtomicThrowable errors = this.errors;
-            int missed = 1;
-            for (;;) {
-
-                for (;;) {
-                    if (e.isDisposed()) {
-                        q.clear();
-                        return;
-                    }
-
-                    if (errors.get() != null) {
-                        q.clear();
-                        errors.tryTerminateConsumer(e);
-                        return;
-                    }
-
-                    boolean d = done;
-                    T v = q.poll();
-
-                    boolean empty = v == null;
-
-                    if (d && empty) {
-                        e.onComplete();
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    e.onNext(v);
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void setDisposable(Disposable d) {
-            emitter.setDisposable(d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void setCancellable(Cancellable c) {
-            emitter.setCancellable(c);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return emitter.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ObservableEmitter<T> serialize() {
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            return emitter.toString();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 }

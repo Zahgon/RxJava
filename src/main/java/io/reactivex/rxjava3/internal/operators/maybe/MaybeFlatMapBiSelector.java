@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.maybe;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -36,9 +34,7 @@ public final class MaybeFlatMapBiSelector<T, U, R> extends AbstractMaybeWithUpst
 
     final BiFunction<? super T, ? super U, ? extends R> resultSelector;
 
-    public MaybeFlatMapBiSelector(MaybeSource<T> source,
-            Function<? super T, ? extends MaybeSource<? extends U>> mapper,
-            BiFunction<? super T, ? super U, ? extends R> resultSelector) {
+    public MaybeFlatMapBiSelector(MaybeSource<T> source, Function<? super T, ? extends MaybeSource<? extends U>> mapper, BiFunction<? super T, ? super U, ? extends R> resultSelector) {
         super(source);
         this.mapper = mapper;
         this.resultSelector = resultSelector;
@@ -46,71 +42,51 @@ public final class MaybeFlatMapBiSelector<T, U, R> extends AbstractMaybeWithUpst
 
     @Override
     protected void subscribeActual(MaybeObserver<? super R> observer) {
-        source.subscribe(new FlatMapBiMainObserver<T, U, R>(observer, mapper, resultSelector));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class FlatMapBiMainObserver<T, U, R>
-    implements MaybeObserver<T>, Disposable {
+    static final class FlatMapBiMainObserver<T, U, R> implements MaybeObserver<T>, Disposable {
 
         final Function<? super T, ? extends MaybeSource<? extends U>> mapper;
 
         final InnerObserver<T, U, R> inner;
 
-        FlatMapBiMainObserver(MaybeObserver<? super R> actual,
-                Function<? super T, ? extends MaybeSource<? extends U>> mapper,
-                BiFunction<? super T, ? super U, ? extends R> resultSelector) {
+        FlatMapBiMainObserver(MaybeObserver<? super R> actual, Function<? super T, ? extends MaybeSource<? extends U>> mapper, BiFunction<? super T, ? super U, ? extends R> resultSelector) {
             this.inner = new InnerObserver<>(actual, resultSelector);
             this.mapper = mapper;
         }
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(inner);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return DisposableHelper.isDisposed(inner.get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.setOnce(inner, d)) {
-                inner.downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            MaybeSource<? extends U> next;
-
-            try {
-                next = Objects.requireNonNull(mapper.apply(value), "The mapper returned a null MaybeSource");
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                inner.downstream.onError(ex);
-                return;
-            }
-
-            if (DisposableHelper.replace(inner, null)) {
-                inner.value = value;
-                next.subscribe(inner);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            inner.downstream.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            inner.downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        static final class InnerObserver<T, U, R>
-        extends AtomicReference<Disposable>
-        implements MaybeObserver<U> {
+        static final class InnerObserver<T, U, R> extends AtomicReference<Disposable> implements MaybeObserver<U> {
 
             private static final long serialVersionUID = -2897979525538174559L;
 
@@ -120,43 +96,29 @@ public final class MaybeFlatMapBiSelector<T, U, R> extends AbstractMaybeWithUpst
 
             T value;
 
-            InnerObserver(MaybeObserver<? super R> actual,
-                    BiFunction<? super T, ? super U, ? extends R> resultSelector) {
+            InnerObserver(MaybeObserver<? super R> actual, BiFunction<? super T, ? super U, ? extends R> resultSelector) {
                 this.downstream = actual;
                 this.resultSelector = resultSelector;
             }
 
             @Override
             public void onSubscribe(Disposable d) {
-                DisposableHelper.setOnce(this, d);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onSuccess(U value) {
-                T t = this.value;
-                this.value = null;
-
-                R r;
-
-                try {
-                    r = Objects.requireNonNull(resultSelector.apply(t, value), "The resultSelector returned a null value");
-                } catch (Throwable ex) {
-                    Exceptions.throwIfFatal(ex);
-                    downstream.onError(ex);
-                    return;
-                }
-
-                downstream.onSuccess(r);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable e) {
-                downstream.onError(e);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                downstream.onComplete();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

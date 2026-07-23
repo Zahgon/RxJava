@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.parallel;
 
 import io.reactivex.rxjava3.functions.BiFunction;
@@ -21,6 +20,7 @@ import io.reactivex.rxjava3.functions.BiFunction;
  * @since 2.2
  */
 public enum ParallelFailureHandling implements BiFunction<Long, Throwable, ParallelFailureHandling> {
+
     /**
      * The current rail is stopped and the error is dropped.
      */
@@ -40,6 +40,6 @@ public enum ParallelFailureHandling implements BiFunction<Long, Throwable, Paral
 
     @Override
     public ParallelFailureHandling apply(Long t1, Throwable t2) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

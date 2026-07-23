@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.mixed;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -36,22 +34,17 @@ public final class MaybeFlatMapObservable<T, R> extends Observable<R> {
 
     final Function<? super T, ? extends ObservableSource<? extends R>> mapper;
 
-    public MaybeFlatMapObservable(MaybeSource<T> source,
-            Function<? super T, ? extends ObservableSource<? extends R>> mapper) {
+    public MaybeFlatMapObservable(MaybeSource<T> source, Function<? super T, ? extends ObservableSource<? extends R>> mapper) {
         this.source = source;
         this.mapper = mapper;
     }
 
     @Override
     protected void subscribeActual(Observer<? super R> observer) {
-        FlatMapObserver<T, R> parent = new FlatMapObserver<>(observer, mapper);
-        observer.onSubscribe(parent);
-        source.subscribe(parent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class FlatMapObserver<T, R>
-    extends AtomicReference<Disposable>
-    implements Observer<R>, MaybeObserver<T>, Disposable {
+    static final class FlatMapObserver<T, R> extends AtomicReference<Disposable> implements Observer<R>, MaybeObserver<T>, Disposable {
 
         private static final long serialVersionUID = -8948264376121066672L;
 
@@ -66,50 +59,37 @@ public final class MaybeFlatMapObservable<T, R> extends Observable<R> {
 
         @Override
         public void onNext(R t) {
-            downstream.onNext(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return DisposableHelper.isDisposed(get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            DisposableHelper.replace(this, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T t) {
-            ObservableSource<? extends R> o;
-
-            try {
-                o = Objects.requireNonNull(mapper.apply(t), "The mapper returned a null Publisher");
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                downstream.onError(ex);
-                return;
-            }
-
-            if (!isDisposed()) {
-                o.subscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 }

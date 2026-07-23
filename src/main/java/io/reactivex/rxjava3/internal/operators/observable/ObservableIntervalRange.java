@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.core.Scheduler.Worker;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -23,11 +21,17 @@ import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
 import io.reactivex.rxjava3.internal.schedulers.TrampolineScheduler;
 
 public final class ObservableIntervalRange extends Observable<Long> {
+
     final Scheduler scheduler;
+
     final long start;
+
     final long end;
+
     final long initialDelay;
+
     final long period;
+
     final TimeUnit unit;
 
     public ObservableIntervalRange(long start, long end, long initialDelay, long period, TimeUnit unit, Scheduler scheduler) {
@@ -41,28 +45,15 @@ public final class ObservableIntervalRange extends Observable<Long> {
 
     @Override
     public void subscribeActual(Observer<? super Long> observer) {
-        IntervalRangeObserver is = new IntervalRangeObserver(observer, start, end);
-        observer.onSubscribe(is);
-
-        Scheduler sch = scheduler;
-
-        if (sch instanceof TrampolineScheduler) {
-            Worker worker = sch.createWorker();
-            is.setResource(worker);
-            worker.schedulePeriodically(is, initialDelay, period, unit);
-        } else {
-            Disposable d = sch.schedulePeriodicallyDirect(is, initialDelay, period, unit);
-            is.setResource(d);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class IntervalRangeObserver
-    extends AtomicReference<Disposable>
-    implements Disposable, Runnable {
+    static final class IntervalRangeObserver extends AtomicReference<Disposable> implements Disposable, Runnable {
 
         private static final long serialVersionUID = 1891866368734007884L;
 
         final Observer<? super Long> downstream;
+
         final long end;
 
         long count;
@@ -75,35 +66,21 @@ public final class ObservableIntervalRange extends Observable<Long> {
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return get() == DisposableHelper.DISPOSED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            if (!isDisposed()) {
-                long c = count;
-                downstream.onNext(c);
-
-                if (c == end) {
-                    if (!isDisposed()) {
-                        downstream.onComplete();
-                    }
-                    DisposableHelper.dispose(this);
-                    return;
-                }
-
-                count = c + 1;
-
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void setResource(Disposable d) {
-            DisposableHelper.setOnce(this, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

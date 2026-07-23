@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.*;
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.*;
 import io.reactivex.rxjava3.exceptions.*;
@@ -30,14 +27,14 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 import io.reactivex.rxjava3.processors.UnicastProcessor;
 
 public final class FlowableWindowBoundarySelector<T, B, V> extends AbstractFlowableWithUpstream<T, Flowable<T>> {
+
     final Publisher<B> open;
+
     final Function<? super B, ? extends Publisher<V>> closingIndicator;
+
     final int bufferSize;
 
-    public FlowableWindowBoundarySelector(
-            Flowable<T> source,
-            Publisher<B> open, Function<? super B, ? extends Publisher<V>> closingIndicator,
-            int bufferSize) {
+    public FlowableWindowBoundarySelector(Flowable<T> source, Publisher<B> open, Function<? super B, ? extends Publisher<V>> closingIndicator, int bufferSize) {
         super(source);
         this.open = open;
         this.closingIndicator = closingIndicator;
@@ -46,19 +43,21 @@ public final class FlowableWindowBoundarySelector<T, B, V> extends AbstractFlowa
 
     @Override
     protected void subscribeActual(Subscriber<? super Flowable<T>> s) {
-        source.subscribe(new WindowBoundaryMainSubscriber<>(
-                s, open, closingIndicator, bufferSize));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class WindowBoundaryMainSubscriber<T, B, V>
-    extends AtomicInteger
-    implements FlowableSubscriber<T>, Subscription, Runnable {
+    static final class WindowBoundaryMainSubscriber<T, B, V> extends AtomicInteger implements FlowableSubscriber<T>, Subscription, Runnable {
+
         private static final long serialVersionUID = 8646217640096099753L;
 
         final Subscriber<? super Flowable<T>> downstream;
+
         final Publisher<B> open;
+
         final Function<? super B, ? extends Publisher<V>> closingIndicator;
+
         final int bufferSize;
+
         final CompositeDisposable resources;
 
         final WindowStartSubscriber<B> startSubscriber;
@@ -72,18 +71,20 @@ public final class FlowableWindowBoundarySelector<T, B, V> extends AbstractFlowa
         final AtomicBoolean downstreamCancelled;
 
         final AtomicLong requested;
+
         long emitted;
 
         volatile boolean upstreamCanceled;
 
         volatile boolean upstreamDone;
+
         volatile boolean openDone;
+
         final AtomicThrowable error;
 
         Subscription upstream;
 
-        WindowBoundaryMainSubscriber(Subscriber<? super Flowable<T>> actual,
-                Publisher<B> open, Function<? super B, ? extends Publisher<V>> closingIndicator, int bufferSize) {
+        WindowBoundaryMainSubscriber(Subscriber<? super Flowable<T>> actual, Publisher<B> open, Function<? super B, ? extends Publisher<V>> closingIndicator, int bufferSize) {
             this.downstream = actual;
             this.queue = new MpscLinkedQueue<>();
             this.open = open;
@@ -100,231 +101,65 @@ public final class FlowableWindowBoundarySelector<T, B, V> extends AbstractFlowa
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-
-                downstream.onSubscribe(this);
-
-                open.subscribe(startSubscriber);
-
-                s.request(Long.MAX_VALUE);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            queue.offer(t);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            startSubscriber.cancel();
-            resources.dispose();
-            if (error.tryAddThrowableOrReport(t)) {
-                upstreamDone = true;
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            startSubscriber.cancel();
-            resources.dispose();
-            upstreamDone = true;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                BackpressureHelper.add(requested, n);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            if (downstreamCancelled.compareAndSet(false, true)) {
-                if (windowCount.decrementAndGet() == 0) {
-                    upstream.cancel();
-                    startSubscriber.cancel();
-                    resources.dispose();
-                    error.tryTerminateAndReport();
-                    upstreamCanceled = true;
-                    drain();
-                } else {
-                    startSubscriber.cancel();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            if (windowCount.decrementAndGet() == 0) {
-                upstream.cancel();
-                startSubscriber.cancel();
-                resources.dispose();
-                error.tryTerminateAndReport();
-                upstreamCanceled = true;
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void open(B startValue) {
-            queue.offer(new WindowStartItem<>(startValue));
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void openError(Throwable t) {
-            upstream.cancel();
-            resources.dispose();
-            if (error.tryAddThrowableOrReport(t)) {
-                upstreamDone = true;
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void openComplete() {
-            openDone = true;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void close(WindowEndSubscriberIntercept<T, V> what) {
-            queue.offer(what);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void closeError(Throwable t) {
-            upstream.cancel();
-            startSubscriber.cancel();
-            resources.dispose();
-            if (error.tryAddThrowableOrReport(t)) {
-                upstreamDone = true;
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-            final Subscriber<? super Flowable<T>> downstream = this.downstream;
-            final SimplePlainQueue<Object> queue = this.queue;
-            final List<UnicastProcessor<T>> windows = this.windows;
-
-            for (;;) {
-                if (upstreamCanceled) {
-                    queue.clear();
-                    windows.clear();
-                } else {
-                    boolean isDone = upstreamDone;
-                    Object o = queue.poll();
-                    boolean isEmpty = o == null;
-
-                    if (isDone) {
-                        if (isEmpty || error.get() != null) {
-                            terminateDownstream(downstream);
-                            upstreamCanceled = true;
-                            continue;
-                        }
-                    }
-
-                    if (!isEmpty) {
-                        if (o instanceof WindowStartItem) {
-                            if (!downstreamCancelled.get()) {
-                                long emitted = this.emitted;
-                                if (requested.get() != emitted) {
-                                    this.emitted = ++emitted;
-
-                                    @SuppressWarnings("unchecked")
-                                    B startItem = ((WindowStartItem<B>)o).item;
-
-                                    Publisher<V> endSource;
-                                    try {
-                                        endSource = Objects.requireNonNull(closingIndicator.apply(startItem), "The closingIndicator returned a null Publisher");
-                                    } catch (Throwable ex) {
-                                        Exceptions.throwIfFatal(ex);
-                                        upstream.cancel();
-                                        startSubscriber.cancel();
-                                        resources.dispose();
-                                        Exceptions.throwIfFatal(ex);
-                                        error.tryAddThrowableOrReport(ex);
-                                        upstreamDone = true;
-                                        continue;
-                                    }
-
-                                    windowCount.getAndIncrement();
-                                    UnicastProcessor<T> newWindow = UnicastProcessor.create(bufferSize, this);
-                                    WindowEndSubscriberIntercept<T, V> endSubscriber = new WindowEndSubscriberIntercept<>(this, newWindow);
-
-                                    downstream.onNext(endSubscriber);
-
-                                    if (endSubscriber.tryAbandon()) {
-                                        newWindow.onComplete();
-                                    } else {
-                                        windows.add(newWindow);
-                                        resources.add(endSubscriber);
-                                        endSource.subscribe(endSubscriber);
-                                    }
-                                } else {
-                                    upstream.cancel();
-                                    startSubscriber.cancel();
-                                    resources.dispose();
-                                    error.tryAddThrowableOrReport(FlowableWindowTimed.missingBackpressureMessage(emitted));
-                                    upstreamDone = true;
-                                }
-                            }
-                        }
-                        else if (o instanceof WindowEndSubscriberIntercept) {
-                            @SuppressWarnings("unchecked")
-                            UnicastProcessor<T> w = ((WindowEndSubscriberIntercept<T, V>)o).window;
-
-                            windows.remove(w);
-                            resources.delete((Disposable)o);
-                            w.onComplete();
-                        } else {
-                            @SuppressWarnings("unchecked")
-                            T item = (T)o;
-
-                            for (UnicastProcessor<T> w : windows) {
-                                w.onNext(item);
-                            }
-                        }
-
-                        continue;
-                    }
-                    else if (openDone && windows.size() == 0) {
-                        upstream.cancel();
-                        startSubscriber.cancel();
-                        resources.dispose();
-                        terminateDownstream(downstream);
-                        upstreamCanceled = true;
-                        continue;
-                    }
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void terminateDownstream(Subscriber<?> downstream) {
-            Throwable ex = error.terminate();
-            if (ex == null) {
-                for (UnicastProcessor<T> w : windows) {
-                    w.onComplete();
-                }
-                downstream.onComplete();
-            } else if (ex != ExceptionHelper.TERMINATED) {
-                for (UnicastProcessor<T> w : windows) {
-                    w.onError(ex);
-                }
-                downstream.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         static final class WindowStartItem<B> {
@@ -336,8 +171,7 @@ public final class FlowableWindowBoundarySelector<T, B, V> extends AbstractFlowa
             }
         }
 
-        static final class WindowStartSubscriber<B> extends AtomicReference<Subscription>
-        implements FlowableSubscriber<B> {
+        static final class WindowStartSubscriber<B> extends AtomicReference<Subscription> implements FlowableSubscriber<B> {
 
             private static final long serialVersionUID = -3326496781427702834L;
 
@@ -349,33 +183,30 @@ public final class FlowableWindowBoundarySelector<T, B, V> extends AbstractFlowa
 
             @Override
             public void onSubscribe(Subscription s) {
-                if (SubscriptionHelper.setOnce(this, s)) {
-                    s.request(Long.MAX_VALUE);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onNext(B t) {
-                parent.open(t);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable t) {
-                parent.openError(t);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                parent.openComplete();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             void cancel() {
-                SubscriptionHelper.cancel(this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
 
-        static final class WindowEndSubscriberIntercept<T, V> extends Flowable<T>
-        implements FlowableSubscriber<V>, Disposable {
+        static final class WindowEndSubscriberIntercept<T, V> extends Flowable<T> implements FlowableSubscriber<V>, Disposable {
 
             final WindowBoundaryMainSubscriber<T, ?, V> parent;
 
@@ -394,52 +225,42 @@ public final class FlowableWindowBoundarySelector<T, B, V> extends AbstractFlowa
 
             @Override
             public void onSubscribe(Subscription s) {
-                if (SubscriptionHelper.setOnce(upstream, s)) {
-                    s.request(Long.MAX_VALUE);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onNext(V t) {
-                if (SubscriptionHelper.cancel(upstream)) {
-                    parent.close(this);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable t) {
-                if (isDisposed()) {
-                    RxJavaPlugins.onError(t);
-                } else {
-                    parent.closeError(t);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                parent.close(this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void dispose() {
-                SubscriptionHelper.cancel(upstream);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public boolean isDisposed() {
-                return upstream.get() == SubscriptionHelper.CANCELLED;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             protected void subscribeActual(Subscriber<? super T> s) {
-                window.subscribe(s);
-                once.set(true);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             boolean tryAbandon() {
-                return !once.get() && once.compareAndSet(false, true);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }
-
 }

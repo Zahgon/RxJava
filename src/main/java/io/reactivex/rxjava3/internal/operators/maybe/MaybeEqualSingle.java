@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.maybe;
 
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -29,14 +27,14 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * @param <T> the common base type of the sources
  */
 public final class MaybeEqualSingle<T> extends Single<Boolean> {
+
     final MaybeSource<? extends T> source1;
 
     final MaybeSource<? extends T> source2;
 
     final BiPredicate<? super T, ? super T> isEqual;
 
-    public MaybeEqualSingle(MaybeSource<? extends T> source1, MaybeSource<? extends T> source2,
-            BiPredicate<? super T, ? super T> isEqual) {
+    public MaybeEqualSingle(MaybeSource<? extends T> source1, MaybeSource<? extends T> source2, BiPredicate<? super T, ? super T> isEqual) {
         this.source1 = source1;
         this.source2 = source2;
         this.isEqual = isEqual;
@@ -44,15 +42,12 @@ public final class MaybeEqualSingle<T> extends Single<Boolean> {
 
     @Override
     protected void subscribeActual(SingleObserver<? super Boolean> observer) {
-        EqualCoordinator<T> parent = new EqualCoordinator<>(observer, isEqual);
-        observer.onSubscribe(parent);
-        parent.subscribe(source1, source2);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("serial")
-    static final class EqualCoordinator<T>
-    extends AtomicInteger
-    implements Disposable {
+    static final class EqualCoordinator<T> extends AtomicInteger implements Disposable {
+
         final SingleObserver<? super Boolean> downstream;
 
         final EqualObserver<T> observer1;
@@ -70,62 +65,30 @@ public final class MaybeEqualSingle<T> extends Single<Boolean> {
         }
 
         void subscribe(MaybeSource<? extends T> source1, MaybeSource<? extends T> source2) {
-            source1.subscribe(observer1);
-            source2.subscribe(observer2);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            observer1.dispose();
-            observer2.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return DisposableHelper.isDisposed(observer1.get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @SuppressWarnings("unchecked")
         void done() {
-            if (decrementAndGet() == 0) {
-                Object o1 = observer1.value;
-                Object o2 = observer2.value;
-
-                if (o1 != null && o2 != null) {
-                    boolean b;
-
-                    try {
-                        b = isEqual.test((T)o1, (T)o2);
-                    } catch (Throwable ex) {
-                        Exceptions.throwIfFatal(ex);
-                        downstream.onError(ex);
-                        return;
-                    }
-
-                    downstream.onSuccess(b);
-                } else {
-                    downstream.onSuccess(o1 == null && o2 == null);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void error(EqualObserver<T> sender, Throwable ex) {
-            if (getAndSet(0) > 0) {
-                if (sender == observer1) {
-                    observer2.dispose();
-                } else {
-                    observer1.dispose();
-                }
-                downstream.onError(ex);
-            } else {
-                RxJavaPlugins.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class EqualObserver<T>
-    extends AtomicReference<Disposable>
-    implements MaybeObserver<T> {
+    static final class EqualObserver<T> extends AtomicReference<Disposable> implements MaybeObserver<T> {
 
         private static final long serialVersionUID = -3031974433025990931L;
 
@@ -138,29 +101,27 @@ public final class MaybeEqualSingle<T> extends Single<Boolean> {
         }
 
         public void dispose() {
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            DisposableHelper.setOnce(this, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            this.value = value;
-            parent.done();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            parent.error(this, e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            parent.done();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 }

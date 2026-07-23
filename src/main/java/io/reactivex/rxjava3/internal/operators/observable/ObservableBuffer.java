@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
-
 import io.reactivex.rxjava3.core.ObservableSource;
 import io.reactivex.rxjava3.core.Observer;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -25,8 +23,11 @@ import io.reactivex.rxjava3.internal.disposables.*;
 import io.reactivex.rxjava3.internal.util.ExceptionHelper;
 
 public final class ObservableBuffer<T, U extends Collection<? super T>> extends AbstractObservableWithUpstream<T, U> {
+
     final int count;
+
     final int skip;
+
     final Supplier<U> bufferSupplier;
 
     public ObservableBuffer(ObservableSource<T> source, int count, int skip, Supplier<U> bufferSupplier) {
@@ -38,20 +39,17 @@ public final class ObservableBuffer<T, U extends Collection<? super T>> extends 
 
     @Override
     protected void subscribeActual(Observer<? super U> t) {
-        if (skip == count) {
-            BufferExactObserver<T, U> bes = new BufferExactObserver<>(t, count, bufferSupplier);
-            if (bes.createBuffer()) {
-                source.subscribe(bes);
-            }
-        } else {
-            source.subscribe(new BufferSkipObserver<>(t, count, skip, bufferSupplier));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class BufferExactObserver<T, U extends Collection<? super T>> implements Observer<T>, Disposable {
+
         final Observer<? super U> downstream;
+
         final int count;
+
         final Supplier<U> bufferSupplier;
+
         U buffer;
 
         int size;
@@ -65,85 +63,50 @@ public final class ObservableBuffer<T, U extends Collection<? super T>> extends 
         }
 
         boolean createBuffer() {
-            U b;
-            try {
-                b = Objects.requireNonNull(bufferSupplier.get(), "Empty buffer supplied");
-            } catch (Throwable t) {
-                Exceptions.throwIfFatal(t);
-                buffer = null;
-                if (upstream == null) {
-                    EmptyDisposable.error(t, downstream);
-                } else {
-                    upstream.dispose();
-                    downstream.onError(t);
-                }
-                return false;
-            }
-
-            buffer = b;
-
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            upstream.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            U b = buffer;
-            if (b != null) {
-                b.add(t);
-
-                if (++size >= count) {
-                    downstream.onNext(b);
-
-                    size = 0;
-                    createBuffer();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            buffer = null;
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            U b = buffer;
-            if (b != null) {
-                buffer = null;
-                if (!b.isEmpty()) {
-                    downstream.onNext(b);
-                }
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class BufferSkipObserver<T, U extends Collection<? super T>>
-    extends AtomicBoolean implements Observer<T>, Disposable {
+    static final class BufferSkipObserver<T, U extends Collection<? super T>> extends AtomicBoolean implements Observer<T>, Disposable {
 
         private static final long serialVersionUID = -8223395059921494546L;
+
         final Observer<? super U> downstream;
+
         final int count;
+
         final int skip;
+
         final Supplier<U> bufferSupplier;
 
         Disposable upstream;
@@ -162,64 +125,32 @@ public final class ObservableBuffer<T, U extends Collection<? super T>> extends 
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            upstream.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (index++ % skip == 0) {
-                U b;
-
-                try {
-                    b = ExceptionHelper.nullCheck(bufferSupplier.get(), "The bufferSupplier returned a null Collection.");
-                } catch (Throwable e) {
-                    Exceptions.throwIfFatal(e);
-                    buffers.clear();
-                    upstream.dispose();
-                    downstream.onError(e);
-                    return;
-                }
-
-                buffers.offer(b);
-            }
-
-            Iterator<U> it = buffers.iterator();
-            while (it.hasNext()) {
-                U b = it.next();
-                b.add(t);
-                if (count <= b.size()) {
-                    it.remove();
-
-                    downstream.onNext(b);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            buffers.clear();
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            while (!buffers.isEmpty()) {
-                downstream.onNext(buffers.poll());
-            }
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.observers;
 
 import java.util.Queue;
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.core.Observer;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
@@ -35,33 +33,31 @@ public final class BlockingObserver<T> extends AtomicReference<Disposable> imple
 
     @Override
     public void onSubscribe(Disposable d) {
-        DisposableHelper.setOnce(this, d);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(T t) {
-        queue.offer(NotificationLite.next(t));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable t) {
-        queue.offer(NotificationLite.error(t));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        queue.offer(NotificationLite.complete());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void dispose() {
-        if (DisposableHelper.dispose(this)) {
-            queue.offer(TERMINATED);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isDisposed() {
-        return get() == DisposableHelper.DISPOSED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

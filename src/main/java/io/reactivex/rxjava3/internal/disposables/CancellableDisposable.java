@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.disposables;
 
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.functions.Cancellable;
@@ -25,8 +23,7 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * <p>
  * Watch out for the AtomicReference API leak!
  */
-public final class CancellableDisposable extends AtomicReference<Cancellable>
-implements Disposable {
+public final class CancellableDisposable extends AtomicReference<Cancellable> implements Disposable {
 
     private static final long serialVersionUID = 5718521705281392066L;
 
@@ -36,21 +33,11 @@ implements Disposable {
 
     @Override
     public boolean isDisposed() {
-        return get() == null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void dispose() {
-        if (get() != null) {
-            Cancellable c = getAndSet(null);
-            if (c != null) {
-                try {
-                    c.cancel();
-                } catch (Throwable ex) {
-                    Exceptions.throwIfFatal(ex);
-                    RxJavaPlugins.onError(ex);
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

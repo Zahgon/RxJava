@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.schedulers;
 
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
-
 import io.reactivex.rxjava3.annotations.NonNull;
 
 /**
@@ -24,8 +22,11 @@ import io.reactivex.rxjava3.annotations.NonNull;
  * @param <T> the value type
  */
 public final class Timed<T> {
+
     final T value;
+
     final long time;
+
     final TimeUnit unit;
 
     /**
@@ -41,62 +42,36 @@ public final class Timed<T> {
         this.unit = Objects.requireNonNull(unit, "unit is null");
     }
 
-    /**
-     * Returns the contained value.
-     * @return the contained value
-     */
     @NonNull
     public T value() {
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the time unit of the contained time.
-     * @return the time unit of the contained time
-     */
     @NonNull
     public TimeUnit unit() {
-        return unit;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the time value.
-     * @return the time value
-     */
     public long time() {
-        return time;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the contained time value in the time unit specified.
-     * @param unit the time unit
-     * @return the converted time
-     */
     public long time(@NonNull TimeUnit unit) {
-        return unit.convert(time, this.unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object other) {
-        if (other instanceof Timed) {
-            Timed<?> o = (Timed<?>) other;
-            return Objects.equals(value, o.value)
-                    && time == o.time
-                    && Objects.equals(unit, o.unit);
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-         int h = value.hashCode();
-         h = h * 31 + (int)((time >>> 31) ^ time);
-         h = h * 31 + unit.hashCode();
-         return h;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "Timed[time=" + time + ", unit=" + unit + ", value=" + value + "]";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

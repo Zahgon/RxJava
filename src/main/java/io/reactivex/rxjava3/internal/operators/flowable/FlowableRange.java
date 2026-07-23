@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import org.reactivestreams.Subscriber;
-
 import io.reactivex.rxjava3.annotations.Nullable;
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.internal.subscriptions.*;
@@ -25,8 +23,11 @@ import io.reactivex.rxjava3.operators.ConditionalSubscriber;
  * Emits a range of integer values.
  */
 public final class FlowableRange extends Flowable<Integer> {
+
     final int start;
+
     final int end;
+
     public FlowableRange(int start, int count) {
         this.start = start;
         this.end = start + count;
@@ -34,15 +35,11 @@ public final class FlowableRange extends Flowable<Integer> {
 
     @Override
     public void subscribeActual(Subscriber<? super Integer> s) {
-        if (s instanceof ConditionalSubscriber) {
-            s.onSubscribe(new RangeConditionalSubscription(
-                    (ConditionalSubscriber<? super Integer>)s, start, end));
-        } else {
-            s.onSubscribe(new RangeSubscription(s, start, end));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     abstract static class BaseRangeSubscription extends BasicQueueSubscription<Integer> {
+
         private static final long serialVersionUID = -2252972430506210021L;
 
         final int end;
@@ -58,46 +55,33 @@ public final class FlowableRange extends Flowable<Integer> {
 
         @Override
         public final int requestFusion(int mode) {
-            return mode & SYNC;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Nullable
         @Override
         public final Integer poll() {
-            int i = index;
-            if (i == end) {
-                return null;
-            }
-            index = i + 1;
-            return i;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final boolean isEmpty() {
-            return index == end;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void clear() {
-            index = end;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                if (BackpressureHelper.add(this, n) == 0L) {
-                    if (n == Long.MAX_VALUE) {
-                        fastPath();
-                    } else {
-                        slowPath(n);
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void cancel() {
-            cancelled = true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void fastPath();
@@ -118,58 +102,12 @@ public final class FlowableRange extends Flowable<Integer> {
 
         @Override
         void fastPath() {
-            int f = end;
-            Subscriber<? super Integer> a = downstream;
-
-            for (int i = index; i != f; i++) {
-                if (cancelled) {
-                    return;
-                }
-                a.onNext(i);
-            }
-            if (cancelled) {
-                return;
-            }
-            a.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void slowPath(long r) {
-            long e = 0;
-            int f = end;
-            int i = index;
-            Subscriber<? super Integer> a = downstream;
-
-            for (;;) {
-
-                while (e != r && i != f) {
-                    if (cancelled) {
-                        return;
-                    }
-
-                    a.onNext(i);
-
-                    e++;
-                    i++;
-                }
-
-                if (i == f) {
-                    if (!cancelled) {
-                        a.onComplete();
-                    }
-                    return;
-                }
-
-                r = get();
-                if (e == r) {
-                    index = i;
-                    r = addAndGet(-e);
-                    if (r == 0L) {
-                        return;
-                    }
-                    e = 0L;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -186,59 +124,12 @@ public final class FlowableRange extends Flowable<Integer> {
 
         @Override
         void fastPath() {
-            int f = end;
-            ConditionalSubscriber<? super Integer> a = downstream;
-
-            for (int i = index; i != f; i++) {
-                if (cancelled) {
-                    return;
-                }
-                a.tryOnNext(i);
-            }
-            if (cancelled) {
-                return;
-            }
-            a.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void slowPath(long r) {
-            long e = 0;
-            int f = end;
-            int i = index;
-            ConditionalSubscriber<? super Integer> a = downstream;
-
-            for (;;) {
-
-                while (e != r && i != f) {
-                    if (cancelled) {
-                        return;
-                    }
-
-                    if (a.tryOnNext(i)) {
-                        e++;
-                    }
-
-                    i++;
-                }
-
-                if (i == f) {
-                    if (!cancelled) {
-                        a.onComplete();
-                    }
-                    return;
-                }
-
-                r = get();
-                if (e == r) {
-                    index = i;
-                    r = addAndGet(-e);
-                    if (r == 0) {
-                        return;
-                    }
-                    e = 0;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

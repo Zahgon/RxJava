@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.concurrent.atomic.AtomicLong;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.MissingBackpressureException;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
@@ -31,15 +28,17 @@ public final class FlowableOnBackpressureError<T> extends AbstractFlowableWithUp
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        this.source.subscribe(new BackpressureErrorSubscriber<>(s));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class BackpressureErrorSubscriber<T>
-            extends AtomicLong implements FlowableSubscriber<T>, Subscription {
+    static final class BackpressureErrorSubscriber<T> extends AtomicLong implements FlowableSubscriber<T>, Subscription {
+
         private static final long serialVersionUID = -3176480756392482682L;
 
         final Subscriber<? super T> downstream;
+
         Subscription upstream;
+
         boolean done;
 
         BackpressureErrorSubscriber(Subscriber<? super T> downstream) {
@@ -48,57 +47,32 @@ public final class FlowableOnBackpressureError<T> extends AbstractFlowableWithUp
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-                downstream.onSubscribe(this);
-                s.request(Long.MAX_VALUE);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (done) {
-                return;
-            }
-            long r = get();
-            if (r != 0L) {
-                downstream.onNext(t);
-                BackpressureHelper.produced(this, 1);
-            } else {
-                upstream.cancel();
-                onError(MissingBackpressureException.createDefault());
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                RxJavaPlugins.onError(t);
-                return;
-            }
-            done = true;
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                BackpressureHelper.add(this, n);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

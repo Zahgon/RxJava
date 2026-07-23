@@ -10,19 +10,19 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.observers.SerializedObserver;
 
 public final class ObservableSerialized<T> extends AbstractObservableWithUpstream<T, T> {
+
     public ObservableSerialized(Observable<T> upstream) {
         super(upstream);
     }
 
     @Override
     protected void subscribeActual(Observer<? super T> observer) {
-        source.subscribe(new SerializedObserver<>(observer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

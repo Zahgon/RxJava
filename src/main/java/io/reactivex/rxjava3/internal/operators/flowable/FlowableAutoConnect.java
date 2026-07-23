@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.concurrent.atomic.AtomicInteger;
-
 import org.reactivestreams.Subscriber;
-
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.flowables.ConnectableFlowable;
@@ -29,14 +26,16 @@ import io.reactivex.rxjava3.functions.Consumer;
  * @param <T> the value type of the chain
  */
 public final class FlowableAutoConnect<T> extends Flowable<T> {
+
     final ConnectableFlowable<? extends T> source;
+
     final int numberOfSubscribers;
+
     final Consumer<? super Disposable> connection;
+
     final AtomicInteger clients;
 
-    public FlowableAutoConnect(ConnectableFlowable<? extends T> source,
-            int numberOfSubscribers,
-            Consumer<? super Disposable> connection) {
+    public FlowableAutoConnect(ConnectableFlowable<? extends T> source, int numberOfSubscribers, Consumer<? super Disposable> connection) {
         this.source = source;
         this.numberOfSubscribers = numberOfSubscribers;
         this.connection = connection;
@@ -45,9 +44,6 @@ public final class FlowableAutoConnect<T> extends Flowable<T> {
 
     @Override
     public void subscribeActual(Subscriber<? super T> child) {
-        source.subscribe(child);
-        if (clients.incrementAndGet() == numberOfSubscribers) {
-            source.connect(connection);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

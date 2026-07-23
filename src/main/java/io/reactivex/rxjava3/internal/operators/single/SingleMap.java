@@ -10,17 +10,16 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.single;
 
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.functions.Function;
-
 import java.util.Objects;
 
 public final class SingleMap<T, R> extends Single<R> {
+
     final SingleSource<? extends T> source;
 
     final Function<? super T, ? extends R> mapper;
@@ -32,7 +31,7 @@ public final class SingleMap<T, R> extends Single<R> {
 
     @Override
     protected void subscribeActual(final SingleObserver<? super R> t) {
-        source.subscribe(new MapSingleObserver<T, R>(t, mapper));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class MapSingleObserver<T, R> implements SingleObserver<T> {
@@ -48,26 +47,17 @@ public final class SingleMap<T, R> extends Single<R> {
 
         @Override
         public void onSubscribe(Disposable d) {
-            t.onSubscribe(d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            R v;
-            try {
-                v = Objects.requireNonNull(mapper.apply(value), "The mapper function returned a null value.");
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                onError(e);
-                return;
-            }
-
-            t.onSuccess(v);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            t.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

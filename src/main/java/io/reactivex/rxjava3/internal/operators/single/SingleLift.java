@@ -10,13 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.single;
 
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.internal.disposables.EmptyDisposable;
-
 import java.util.Objects;
 
 public final class SingleLift<T, R> extends Single<R> {
@@ -32,17 +30,6 @@ public final class SingleLift<T, R> extends Single<R> {
 
     @Override
     protected void subscribeActual(SingleObserver<? super R> observer) {
-        SingleObserver<? super T> sr;
-
-        try {
-            sr = Objects.requireNonNull(onLift.apply(observer), "The onLift returned a null SingleObserver");
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-            EmptyDisposable.error(ex, observer);
-            return;
-        }
-
-        source.subscribe(sr);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

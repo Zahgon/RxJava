@@ -10,16 +10,13 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.jdk8;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.*;
 import java.util.function.*;
 import java.util.stream.Collector;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.internal.subscriptions.*;
@@ -48,17 +45,7 @@ public final class ParallelCollector<T, A, R> extends Flowable<R> {
 
     @Override
     protected void subscribeActual(Subscriber<? super R> s) {
-        ParallelCollectorSubscriber<T, A, R> parent;
-        try {
-            parent = new ParallelCollectorSubscriber<>(s, source.parallelism(), collector);
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-            EmptySubscription.error(ex, s);
-            return;
-        }
-        s.onSubscribe(parent);
-
-        source.subscribe(parent.subscribers);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class ParallelCollectorSubscriber<T, A, R> extends DeferredScalarSubscription<R> {
@@ -88,93 +75,24 @@ public final class ParallelCollector<T, A, R> extends Flowable<R> {
         }
 
         SlotPair<A> addValue(A value) {
-            for (;;) {
-                SlotPair<A> curr = current.get();
-
-                if (curr == null) {
-                    curr = new SlotPair<>();
-                    if (!current.compareAndSet(null, curr)) {
-                        continue;
-                    }
-                }
-
-                int c = curr.tryAcquireSlot();
-                if (c < 0) {
-                    current.compareAndSet(curr, null);
-                    continue;
-                }
-                if (c == 0) {
-                    curr.first = value;
-                } else {
-                    curr.second = value;
-                }
-
-                if (curr.releaseSlot()) {
-                    current.compareAndSet(curr, null);
-                    return curr;
-                }
-                return null;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            for (ParallelCollectorInnerSubscriber<T, A, R> inner : subscribers) {
-                inner.cancel();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerError(Throwable ex) {
-            if (error.compareAndSet(null, ex)) {
-                cancel();
-                downstream.onError(ex);
-            } else {
-                if (ex != error.get()) {
-                    RxJavaPlugins.onError(ex);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerComplete(A value, BinaryOperator<A> combiner) {
-            for (;;) {
-                SlotPair<A> sp = addValue(value);
-
-                if (sp != null) {
-
-                    try {
-                        value = combiner.apply(sp.first, sp.second);
-                    } catch (Throwable ex) {
-                        Exceptions.throwIfFatal(ex);
-                        innerError(ex);
-                        return;
-                    }
-
-                } else {
-                    break;
-                }
-            }
-
-            if (remaining.decrementAndGet() == 0) {
-                SlotPair<A> sp = current.get();
-                current.lazySet(null);
-
-                R result;
-                try {
-                    result = Objects.requireNonNull(finisher.apply(sp.first), "The finisher returned a null value");
-                } catch (Throwable ex) {
-                    Exceptions.throwIfFatal(ex);
-                    innerError(ex);
-                    return;
-                }
-
-                complete(result);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class ParallelCollectorInnerSubscriber<T, A, R>
-    extends AtomicReference<Subscription>
-    implements FlowableSubscriber<T> {
+    static final class ParallelCollectorInnerSubscriber<T, A, R> extends AtomicReference<Subscription> implements FlowableSubscriber<T> {
 
         private static final long serialVersionUID = -7954444275102466525L;
 
@@ -197,45 +115,26 @@ public final class ParallelCollector<T, A, R> extends Flowable<R> {
 
         @Override
         public void onSubscribe(Subscription s) {
-            SubscriptionHelper.setOnce(this, s, Long.MAX_VALUE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (!done) {
-                try {
-                    accumulator.accept(container, t);
-                } catch (Throwable ex) {
-                    Exceptions.throwIfFatal(ex);
-                    get().cancel();
-                    onError(ex);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                RxJavaPlugins.onError(t);
-                return;
-            }
-            container = null;
-            done = true;
-            parent.innerError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (!done) {
-                A v = container;
-                container = null;
-                done = true;
-                parent.innerComplete(v, combiner);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cancel() {
-            SubscriptionHelper.cancel(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -250,20 +149,11 @@ public final class ParallelCollector<T, A, R> extends Flowable<R> {
         final AtomicInteger releaseIndex = new AtomicInteger();
 
         int tryAcquireSlot() {
-            for (;;) {
-                int acquired = get();
-                if (acquired >= 2) {
-                    return -1;
-                }
-
-                if (compareAndSet(acquired, acquired + 1)) {
-                    return acquired;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         boolean releaseSlot() {
-            return releaseIndex.incrementAndGet() == 2;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

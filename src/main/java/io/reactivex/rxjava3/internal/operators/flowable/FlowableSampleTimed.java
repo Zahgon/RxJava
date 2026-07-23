@@ -10,16 +10,13 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.functions.Consumer;
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.MissingBackpressureException;
 import io.reactivex.rxjava3.internal.disposables.*;
@@ -28,10 +25,15 @@ import io.reactivex.rxjava3.internal.util.BackpressureHelper;
 import io.reactivex.rxjava3.subscribers.SerializedSubscriber;
 
 public final class FlowableSampleTimed<T> extends AbstractFlowableWithUpstream<T, T> {
+
     final long period;
+
     final TimeUnit unit;
+
     final Scheduler scheduler;
+
     final boolean emitLast;
+
     final Consumer<? super T> onDropped;
 
     public FlowableSampleTimed(Flowable<T> source, long period, TimeUnit unit, Scheduler scheduler, boolean emitLast, Consumer<? super T> onDropped) {
@@ -45,12 +47,7 @@ public final class FlowableSampleTimed<T> extends AbstractFlowableWithUpstream<T
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        SerializedSubscriber<T> serial = new SerializedSubscriber<>(s);
-        if (emitLast) {
-            source.subscribe(new SampleTimedEmitLast<>(serial, period, unit, scheduler, onDropped));
-        } else {
-            source.subscribe(new SampleTimedNoLast<>(serial, period, unit, scheduler, onDropped));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     abstract static class SampleTimedSubscriber<T> extends AtomicReference<T> implements FlowableSubscriber<T>, Subscription, Runnable {
@@ -58,9 +55,13 @@ public final class FlowableSampleTimed<T> extends AbstractFlowableWithUpstream<T
         private static final long serialVersionUID = -3517602651313910099L;
 
         final Subscriber<? super T> downstream;
+
         final long period;
+
         final TimeUnit unit;
+
         final Scheduler scheduler;
+
         final Consumer<? super T> onDropped;
 
         final AtomicLong requested = new AtomicLong();
@@ -79,70 +80,40 @@ public final class FlowableSampleTimed<T> extends AbstractFlowableWithUpstream<T
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-                downstream.onSubscribe(this);
-                timer.replace(scheduler.schedulePeriodicallyDirect(this, period, period, unit));
-                s.request(Long.MAX_VALUE);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            T oldValue = getAndSet(t);
-            if (oldValue != null && onDropped != null) {
-              try {
-                  onDropped.accept(oldValue);
-              } catch (Throwable throwable) {
-                  Exceptions.throwIfFatal(throwable);
-                  cancelTimer();
-                  upstream.cancel();
-                  downstream.onError(throwable);
-              }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            cancelTimer();
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            cancelTimer();
-            complete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cancelTimer() {
-            DisposableHelper.dispose(timer);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                BackpressureHelper.add(requested, n);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            cancelTimer();
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void emit() {
-            T value = getAndSet(null);
-            if (value != null) {
-                long r = requested.get();
-                if (r != 0L) {
-                    downstream.onNext(value);
-                    BackpressureHelper.produced(requested, 1);
-                } else {
-                    cancel();
-                    downstream.onError(MissingBackpressureException.createDefault());
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void complete();
@@ -158,12 +129,12 @@ public final class FlowableSampleTimed<T> extends AbstractFlowableWithUpstream<T
 
         @Override
         void complete() {
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            emit();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -180,20 +151,12 @@ public final class FlowableSampleTimed<T> extends AbstractFlowableWithUpstream<T
 
         @Override
         void complete() {
-            emit();
-            if (wip.decrementAndGet() == 0) {
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            if (wip.incrementAndGet() == 2) {
-                emit();
-                if (wip.decrementAndGet() == 0) {
-                    downstream.onComplete();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

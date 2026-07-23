@@ -10,32 +10,32 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.util;
 
 import java.util.*;
-
 import io.reactivex.rxjava3.functions.*;
 
 public enum ArrayListSupplier implements Supplier<List<Object>>, Function<Object, List<Object>> {
+
     INSTANCE;
 
     @SuppressWarnings({ "unchecked", "rawtypes" })
     public static <T> Supplier<List<T>> asSupplier() {
-        return (Supplier)INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings({ "unchecked", "rawtypes" })
     public static <T, O> Function<O, List<T>> asFunction() {
-        return (Function)INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<Object> get() {
-        return new ArrayList<>();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override public List<Object> apply(Object o) {
-        return new ArrayList<>();
+    @Override
+    public List<Object> apply(Object o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.annotations.Nullable;
@@ -35,7 +34,7 @@ public final class ObservableDoAfterNext<T> extends AbstractObservableWithUpstre
 
     @Override
     protected void subscribeActual(Observer<? super T> observer) {
-        source.subscribe(new DoAfterObserver<>(observer, onAfterNext));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class DoAfterObserver<T> extends BasicFuseableObserver<T, T> {
@@ -49,30 +48,18 @@ public final class ObservableDoAfterNext<T> extends AbstractObservableWithUpstre
 
         @Override
         public void onNext(T t) {
-            downstream.onNext(t);
-
-            if (sourceMode == NONE) {
-                try {
-                    onAfterNext.accept(t);
-                } catch (Throwable ex) {
-                    fail(ex);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int mode) {
-            return transitiveBoundaryFusion(mode);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Nullable
         @Override
         public T poll() throws Throwable {
-            T v = qd.poll();
-            if (v != null) {
-                onAfterNext.accept(v);
-            }
-            return v;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

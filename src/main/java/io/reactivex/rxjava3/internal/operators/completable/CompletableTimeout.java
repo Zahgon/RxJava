@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.completable;
 
 import static io.reactivex.rxjava3.internal.util.ExceptionHelper.timeoutMessage;
-
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.*;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
@@ -25,13 +22,16 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 public final class CompletableTimeout extends Completable {
 
     final CompletableSource source;
+
     final long timeout;
+
     final TimeUnit unit;
+
     final Scheduler scheduler;
+
     final CompletableSource other;
 
-    public CompletableTimeout(CompletableSource source, long timeout,
-                              TimeUnit unit, Scheduler scheduler, CompletableSource other) {
+    public CompletableTimeout(CompletableSource source, long timeout, TimeUnit unit, Scheduler scheduler, CompletableSource other) {
         this.source = source;
         this.timeout = timeout;
         this.unit = unit;
@@ -41,22 +41,15 @@ public final class CompletableTimeout extends Completable {
 
     @Override
     public void subscribeActual(final CompletableObserver observer) {
-        final CompositeDisposable set = new CompositeDisposable();
-        observer.onSubscribe(set);
-
-        final AtomicBoolean once = new AtomicBoolean();
-
-        Disposable timer = scheduler.scheduleDirect(new DisposeTask(once, set, observer), timeout, unit);
-
-        set.add(timer);
-
-        source.subscribe(new TimeOutObserver(set, once, observer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class TimeOutObserver implements CompletableObserver {
 
         private final CompositeDisposable set;
+
         private final AtomicBoolean once;
+
         private final CompletableObserver downstream;
 
         TimeOutObserver(CompositeDisposable set, AtomicBoolean once, CompletableObserver observer) {
@@ -67,32 +60,26 @@ public final class CompletableTimeout extends Completable {
 
         @Override
         public void onSubscribe(Disposable d) {
-            set.add(d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            if (once.compareAndSet(false, true)) {
-                set.dispose();
-                downstream.onError(e);
-            } else {
-                RxJavaPlugins.onError(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (once.compareAndSet(false, true)) {
-                set.dispose();
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     final class DisposeTask implements Runnable {
+
         private final AtomicBoolean once;
+
         final CompositeDisposable set;
+
         final CompletableObserver downstream;
 
         DisposeTask(AtomicBoolean once, CompositeDisposable set, CompletableObserver observer) {
@@ -103,35 +90,25 @@ public final class CompletableTimeout extends Completable {
 
         @Override
         public void run() {
-            if (once.compareAndSet(false, true)) {
-                set.clear();
-                if (other == null) {
-                    downstream.onError(new TimeoutException(timeoutMessage(timeout, unit)));
-                } else {
-                    other.subscribe(new DisposeObserver());
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final class DisposeObserver implements CompletableObserver {
 
             @Override
             public void onSubscribe(Disposable d) {
-                set.add(d);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable e) {
-                set.dispose();
-                downstream.onError(e);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                set.dispose();
-                downstream.onComplete();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
-
         }
     }
 }

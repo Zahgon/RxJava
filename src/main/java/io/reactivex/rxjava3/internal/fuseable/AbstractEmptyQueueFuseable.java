@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.fuseable;
 
 import io.reactivex.rxjava3.annotations.NonNull;
@@ -24,56 +23,55 @@ import io.reactivex.rxjava3.operators.QueueSubscription;
  * @param <T> the output value type
  * @since 3.0.0
  */
-public abstract class AbstractEmptyQueueFuseable<T>
-implements QueueSubscription<T>, QueueDisposable<T> {
+public abstract class AbstractEmptyQueueFuseable<T> implements QueueSubscription<T>, QueueDisposable<T> {
 
     @Override
     public final int requestFusion(int mode) {
-        return mode & ASYNC;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final boolean offer(@NonNull T value) {
-        throw new UnsupportedOperationException("Should not be called!");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final boolean offer(@NonNull T v1, @NonNull T v2) {
-        throw new UnsupportedOperationException("Should not be called!");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final T poll() throws Throwable {
-        return null; // always empty
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final boolean isEmpty() {
-        return true; // always empty
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final void clear() {
-        // always empty
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final void request(long n) {
-        // no items to request
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void cancel() {
-        // default No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void dispose() {
-        // default No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isDisposed() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

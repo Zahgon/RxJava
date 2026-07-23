@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.observers;
 
 import io.reactivex.rxjava3.annotations.NonNull;
@@ -41,39 +40,16 @@ public final class SafeSingleObserver<T> implements SingleObserver<T> {
 
     @Override
     public void onSubscribe(@NonNull Disposable d) {
-        try {
-            downstream.onSubscribe(d);
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-            onSubscribeFailed = true;
-            d.dispose();
-            RxJavaPlugins.onError(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSuccess(@NonNull T t) {
-        if (!onSubscribeFailed) {
-            try {
-                downstream.onSuccess(t);
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                RxJavaPlugins.onError(ex);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(@NonNull Throwable e) {
-        if (onSubscribeFailed) {
-            RxJavaPlugins.onError(e);
-        } else {
-            try {
-                downstream.onError(e);
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                RxJavaPlugins.onError(new CompositeException(e, ex));
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

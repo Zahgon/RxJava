@@ -10,16 +10,13 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.jdk8;
 
 import java.util.Iterator;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Stream;
-
 import org.reactivestreams.Subscriber;
-
 import io.reactivex.rxjava3.annotations.*;
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -44,46 +41,15 @@ public final class FlowableFromStream<T> extends Flowable<T> {
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        subscribeStream(s, stream);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Subscribes to the Stream by picking the normal or conditional stream Subscription implementation.
-     * @param <T> the element type of the flow
-     * @param s the subscriber to drive
-     * @param stream the sequence to consume
-     */
     public static <T> void subscribeStream(Subscriber<? super T> s, Stream<T> stream) {
-        Iterator<T> iterator;
-        try {
-            iterator = stream.iterator();
-
-            if (!iterator.hasNext()) {
-                EmptySubscription.complete(s);
-                closeSafely(stream);
-                return;
-            }
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-            EmptySubscription.error(ex, s);
-            closeSafely(stream);
-            return;
-        }
-
-        if (s instanceof ConditionalSubscriber) {
-            s.onSubscribe(new StreamConditionalSubscription<>((ConditionalSubscriber<? super T>)s, iterator, stream));
-        } else {
-            s.onSubscribe(new StreamSubscription<>(s, iterator, stream));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static void closeSafely(AutoCloseable c) {
-        try {
-            c.close();
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-            RxJavaPlugins.onError(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     abstract static class AbstractStreamSubscription<T> extends AtomicLong implements QueueSubscription<T> {
@@ -105,77 +71,45 @@ public final class FlowableFromStream<T> extends Flowable<T> {
 
         @Override
         public void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                if (BackpressureHelper.add(this, n) == 0L) {
-                    run(n);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void run(long n);
 
         @Override
         public void cancel() {
-            cancelled = true;
-            request(1L);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int mode) {
-            if ((mode & SYNC) != 0) {
-                lazySet(Long.MAX_VALUE);
-                return SYNC;
-            }
-            return NONE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean offer(@NonNull T value) {
-            throw new UnsupportedOperationException();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean offer(@NonNull T v1, @NonNull T v2) {
-            throw new UnsupportedOperationException();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Nullable
         @Override
         public T poll() {
-            if (iterator == null) {
-                return null;
-            }
-            if (!once) {
-                once = true;
-            } else {
-                if (!iterator.hasNext()) {
-                    clear();
-                    return null;
-                }
-            }
-            return Objects.requireNonNull(iterator.next(), "The Stream's Iterator.next() returned a null value");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isEmpty() {
-            Iterator<T> it = iterator;
-            if (it != null) {
-                if (!once || it.hasNext()) {
-                    return false;
-                }
-                clear();
-            }
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void clear() {
-            iterator = null;
-            AutoCloseable c = closeable;
-            closeable = null;
-            if (c != null) {
-                closeSafely(c);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -192,58 +126,7 @@ public final class FlowableFromStream<T> extends Flowable<T> {
 
         @Override
         public void run(long n) {
-            long emitted = 0L;
-            Iterator<T> iterator = this.iterator;
-            Subscriber<? super T> downstream = this.downstream;
-
-            for (;;) {
-
-                if (cancelled) {
-                    clear();
-                    break;
-                } else {
-                    T next;
-                    try {
-                        next = Objects.requireNonNull(iterator.next(), "The Stream's Iterator returned a null value");
-                    } catch (Throwable ex) {
-                        Exceptions.throwIfFatal(ex);
-                        downstream.onError(ex);
-                        cancelled = true;
-                        continue;
-                    }
-
-                    downstream.onNext(next);
-
-                    if (cancelled) {
-                        continue;
-                    }
-
-                    try {
-                        if (!iterator.hasNext()) {
-                            downstream.onComplete();
-                            cancelled = true;
-                            continue;
-                        }
-                    } catch (Throwable ex) {
-                        Exceptions.throwIfFatal(ex);
-                        downstream.onError(ex);
-                        cancelled = true;
-                        continue;
-                    }
-
-                    if (++emitted != n) {
-                        continue;
-                    }
-                }
-
-                n = get();
-                if (emitted == n) {
-                    if (compareAndSet(n, 0L)) {
-                        break;
-                    }
-                    n = get();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -260,60 +143,7 @@ public final class FlowableFromStream<T> extends Flowable<T> {
 
         @Override
         public void run(long n) {
-            long emitted = 0L;
-            Iterator<T> iterator = this.iterator;
-            ConditionalSubscriber<? super T> downstream = this.downstream;
-
-            for (;;) {
-
-                if (cancelled) {
-                    clear();
-                    break;
-                } else {
-                    T next;
-                    try {
-                        next = Objects.requireNonNull(iterator.next(), "The Stream's Iterator returned a null value");
-                    } catch (Throwable ex) {
-                        Exceptions.throwIfFatal(ex);
-                        downstream.onError(ex);
-                        cancelled = true;
-                        continue;
-                    }
-
-                    if (downstream.tryOnNext(next)) {
-                        emitted++;
-                    }
-
-                    if (cancelled) {
-                        continue;
-                    }
-
-                    try {
-                        if (!iterator.hasNext()) {
-                            downstream.onComplete();
-                            cancelled = true;
-                            continue;
-                        }
-                    } catch (Throwable ex) {
-                        Exceptions.throwIfFatal(ex);
-                        downstream.onError(ex);
-                        cancelled = true;
-                        continue;
-                    }
-
-                    if (emitted != n) {
-                        continue;
-                    }
-                }
-
-                n = get();
-                if (emitted == n) {
-                    if (compareAndSet(n, 0L)) {
-                        break;
-                    }
-                    n = get();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

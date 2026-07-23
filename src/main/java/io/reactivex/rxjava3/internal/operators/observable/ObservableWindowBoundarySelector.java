@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.*;
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.core.ObservableSource;
 import io.reactivex.rxjava3.core.Observer;
@@ -30,14 +28,14 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 import io.reactivex.rxjava3.subjects.UnicastSubject;
 
 public final class ObservableWindowBoundarySelector<T, B, V> extends AbstractObservableWithUpstream<T, Observable<T>> {
+
     final ObservableSource<B> open;
+
     final Function<? super B, ? extends ObservableSource<V>> closingIndicator;
+
     final int bufferSize;
 
-    public ObservableWindowBoundarySelector(
-            ObservableSource<T> source,
-            ObservableSource<B> open, Function<? super B, ? extends ObservableSource<V>> closingIndicator,
-            int bufferSize) {
+    public ObservableWindowBoundarySelector(ObservableSource<T> source, ObservableSource<B> open, Function<? super B, ? extends ObservableSource<V>> closingIndicator, int bufferSize) {
         super(source);
         this.open = open;
         this.closingIndicator = closingIndicator;
@@ -46,19 +44,21 @@ public final class ObservableWindowBoundarySelector<T, B, V> extends AbstractObs
 
     @Override
     public void subscribeActual(Observer<? super Observable<T>> t) {
-        source.subscribe(new WindowBoundaryMainObserver<>(
-                t, open, closingIndicator, bufferSize));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class WindowBoundaryMainObserver<T, B, V>
-    extends AtomicInteger
-    implements Observer<T>, Disposable, Runnable {
+    static final class WindowBoundaryMainObserver<T, B, V> extends AtomicInteger implements Observer<T>, Disposable, Runnable {
+
         private static final long serialVersionUID = 8646217640096099753L;
 
         final Observer<? super Observable<T>> downstream;
+
         final ObservableSource<B> open;
+
         final Function<? super B, ? extends ObservableSource<V>> closingIndicator;
+
         final int bufferSize;
+
         final CompositeDisposable resources;
 
         final WindowStartObserver<B> startObserver;
@@ -72,18 +72,20 @@ public final class ObservableWindowBoundarySelector<T, B, V> extends AbstractObs
         final AtomicBoolean downstreamDisposed;
 
         final AtomicLong requested;
+
         long emitted;
 
         volatile boolean upstreamCanceled;
 
         volatile boolean upstreamDone;
+
         volatile boolean openDone;
+
         final AtomicThrowable error;
 
         Disposable upstream;
 
-        WindowBoundaryMainObserver(Observer<? super Observable<T>> downstream,
-                ObservableSource<B> open, Function<? super B, ? extends ObservableSource<V>> closingIndicator, int bufferSize) {
+        WindowBoundaryMainObserver(Observer<? super Observable<T>> downstream, ObservableSource<B> open, Function<? super B, ? extends ObservableSource<V>> closingIndicator, int bufferSize) {
             this.downstream = downstream;
             this.queue = new MpscLinkedQueue<>();
             this.open = open;
@@ -100,216 +102,65 @@ public final class ObservableWindowBoundarySelector<T, B, V> extends AbstractObs
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-
-                downstream.onSubscribe(this);
-
-                open.subscribe(startObserver);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            queue.offer(t);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            startObserver.dispose();
-            resources.dispose();
-            if (error.tryAddThrowableOrReport(t)) {
-                upstreamDone = true;
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            startObserver.dispose();
-            resources.dispose();
-            upstreamDone = true;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            if (downstreamDisposed.compareAndSet(false, true)) {
-                if (windowCount.decrementAndGet() == 0) {
-                    upstream.dispose();
-                    startObserver.dispose();
-                    resources.dispose();
-                    error.tryTerminateAndReport();
-                    upstreamCanceled = true;
-                    drain();
-                } else {
-                    startObserver.dispose();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return downstreamDisposed.get();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            if (windowCount.decrementAndGet() == 0) {
-                upstream.dispose();
-                startObserver.dispose();
-                resources.dispose();
-                error.tryTerminateAndReport();
-                upstreamCanceled = true;
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void open(B startValue) {
-            queue.offer(new WindowStartItem<>(startValue));
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void openError(Throwable t) {
-            upstream.dispose();
-            resources.dispose();
-            if (error.tryAddThrowableOrReport(t)) {
-                upstreamDone = true;
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void openComplete() {
-            openDone = true;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void close(WindowEndObserverIntercept<T, V> what) {
-            queue.offer(what);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void closeError(Throwable t) {
-            upstream.dispose();
-            startObserver.dispose();
-            resources.dispose();
-            if (error.tryAddThrowableOrReport(t)) {
-                upstreamDone = true;
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-            final Observer<? super Observable<T>> downstream = this.downstream;
-            final SimplePlainQueue<Object> queue = this.queue;
-            final List<UnicastSubject<T>> windows = this.windows;
-
-            for (;;) {
-                if (upstreamCanceled) {
-                    queue.clear();
-                    windows.clear();
-                } else {
-                    boolean isDone = upstreamDone;
-                    Object o = queue.poll();
-                    boolean isEmpty = o == null;
-
-                    if (isDone) {
-                        if (isEmpty || error.get() != null) {
-                            terminateDownstream(downstream);
-                            upstreamCanceled = true;
-                            continue;
-                        }
-                    }
-
-                    if (!isEmpty) {
-                        if (o instanceof WindowStartItem) {
-                            if (!downstreamDisposed.get()) {
-                                @SuppressWarnings("unchecked")
-                                B startItem = ((WindowStartItem<B>)o).item;
-
-                                ObservableSource<V> endSource;
-                                try {
-                                    endSource = Objects.requireNonNull(closingIndicator.apply(startItem), "The closingIndicator returned a null ObservableSource");
-                                } catch (Throwable ex) {
-                                    Exceptions.throwIfFatal(ex);
-                                    upstream.dispose();
-                                    startObserver.dispose();
-                                    resources.dispose();
-                                    Exceptions.throwIfFatal(ex);
-                                    error.tryAddThrowableOrReport(ex);
-                                    upstreamDone = true;
-                                    continue;
-                                }
-
-                                windowCount.getAndIncrement();
-                                UnicastSubject<T> newWindow = UnicastSubject.create(bufferSize, this);
-                                WindowEndObserverIntercept<T, V> endObserver = new WindowEndObserverIntercept<>(this, newWindow);
-
-                                downstream.onNext(endObserver);
-
-                                if (endObserver.tryAbandon()) {
-                                    newWindow.onComplete();
-                                } else {
-                                    windows.add(newWindow);
-                                    resources.add(endObserver);
-                                    endSource.subscribe(endObserver);
-                                }
-                            }
-                        }
-                        else if (o instanceof WindowEndObserverIntercept) {
-                            @SuppressWarnings("unchecked")
-                            UnicastSubject<T> w = ((WindowEndObserverIntercept<T, V>)o).window;
-
-                            windows.remove(w);
-                            resources.delete((Disposable)o);
-                            w.onComplete();
-                        } else {
-                            @SuppressWarnings("unchecked")
-                            T item = (T)o;
-
-                            for (UnicastSubject<T> w : windows) {
-                                w.onNext(item);
-                            }
-                        }
-
-                        continue;
-                    }
-                    else if (openDone && windows.size() == 0) {
-                        upstream.dispose();
-                        startObserver.dispose();
-                        resources.dispose();
-                        terminateDownstream(downstream);
-                        upstreamCanceled = true;
-                        continue;
-                    }
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void terminateDownstream(Observer<?> downstream) {
-            Throwable ex = error.terminate();
-            if (ex == null) {
-                for (UnicastSubject<T> w : windows) {
-                    w.onComplete();
-                }
-                downstream.onComplete();
-            } else if (ex != ExceptionHelper.TERMINATED) {
-                for (UnicastSubject<T> w : windows) {
-                    w.onError(ex);
-                }
-                downstream.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         static final class WindowStartItem<B> {
@@ -321,8 +172,7 @@ public final class ObservableWindowBoundarySelector<T, B, V> extends AbstractObs
             }
         }
 
-        static final class WindowStartObserver<B> extends AtomicReference<Disposable>
-        implements Observer<B> {
+        static final class WindowStartObserver<B> extends AtomicReference<Disposable> implements Observer<B> {
 
             private static final long serialVersionUID = -3326496781427702834L;
 
@@ -334,31 +184,30 @@ public final class ObservableWindowBoundarySelector<T, B, V> extends AbstractObs
 
             @Override
             public void onSubscribe(Disposable d) {
-                DisposableHelper.setOnce(this, d);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onNext(B t) {
-                parent.open(t);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable t) {
-                parent.openError(t);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                parent.openComplete();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             void dispose() {
-                DisposableHelper.dispose(this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
 
-        static final class WindowEndObserverIntercept<T, V> extends Observable<T>
-        implements Observer<V>, Disposable {
+        static final class WindowEndObserverIntercept<T, V> extends Observable<T> implements Observer<V>, Disposable {
 
             final WindowBoundaryMainObserver<T, ?, V> parent;
 
@@ -377,48 +226,41 @@ public final class ObservableWindowBoundarySelector<T, B, V> extends AbstractObs
 
             @Override
             public void onSubscribe(Disposable d) {
-                DisposableHelper.setOnce(upstream, d);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onNext(V t) {
-                if (DisposableHelper.dispose(upstream)) {
-                    parent.close(this);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable t) {
-                if (isDisposed()) {
-                    RxJavaPlugins.onError(t);
-                } else {
-                    parent.closeError(t);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                parent.close(this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void dispose() {
-                DisposableHelper.dispose(upstream);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public boolean isDisposed() {
-                return upstream.get() == DisposableHelper.DISPOSED;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             protected void subscribeActual(Observer<? super T> o) {
-                window.subscribe(o);
-                once.set(true);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             boolean tryAbandon() {
-                return !once.get() && once.compareAndSet(false, true);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.util;
 
 import java.util.*;
-
 import io.reactivex.rxjava3.functions.Function;
 
 public final class SorterFunction<T> implements Function<List<T>, List<T>> {
@@ -27,7 +25,6 @@ public final class SorterFunction<T> implements Function<List<T>, List<T>> {
 
     @Override
     public List<T> apply(List<T> t) {
-        Collections.sort(t, comparator);
-        return t;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

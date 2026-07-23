@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.subscribers;
 
 import java.util.concurrent.atomic.AtomicReference;
-
 import org.reactivestreams.Subscription;
-
 import io.reactivex.rxjava3.core.FlowableSubscriber;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
 import io.reactivex.rxjava3.internal.util.QueueDrainHelper;
@@ -29,9 +26,7 @@ import io.reactivex.rxjava3.operators.SimpleQueue;
  *
  * @param <T> the value type
  */
-public final class InnerQueuedSubscriber<T>
-extends AtomicReference<Subscription>
-implements FlowableSubscriber<T>, Subscription {
+public final class InnerQueuedSubscriber<T> extends AtomicReference<Subscription> implements FlowableSubscriber<T>, Subscription {
 
     private static final long serialVersionUID = 22876611072430776L;
 
@@ -57,79 +52,43 @@ implements FlowableSubscriber<T>, Subscription {
 
     @Override
     public void onSubscribe(Subscription s) {
-        if (SubscriptionHelper.setOnce(this, s)) {
-            if (s instanceof QueueSubscription) {
-                @SuppressWarnings("unchecked")
-                QueueSubscription<T> qs = (QueueSubscription<T>) s;
-
-                int m = qs.requestFusion(QueueSubscription.ANY);
-                if (m == QueueSubscription.SYNC) {
-                    fusionMode = m;
-                    queue = qs;
-                    done = true;
-                    parent.innerComplete(this);
-                    return;
-                }
-                if (m == QueueSubscription.ASYNC) {
-                    fusionMode = m;
-                    queue = qs;
-                    QueueDrainHelper.request(s, prefetch);
-                    return;
-                }
-            }
-
-            queue = QueueDrainHelper.createQueue(prefetch);
-
-            QueueDrainHelper.request(s, prefetch);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(T t) {
-        if (fusionMode == QueueSubscription.NONE) {
-            parent.innerNext(this, t);
-        } else {
-            parent.drain();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable t) {
-        parent.innerError(this, t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        parent.innerComplete(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void request(long n) {
-        if (fusionMode != QueueSubscription.SYNC) {
-            long p = produced + n;
-            if (p >= limit) {
-                produced = 0L;
-                get().request(p);
-            } else {
-                produced = p;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void cancel() {
-        SubscriptionHelper.cancel(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isDone() {
-        return done;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setDone() {
-        this.done = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SimpleQueue<T> queue() {
-        return queue;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

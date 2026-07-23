@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.subscribers;
 
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.FlowableSubscriber;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
@@ -33,51 +30,40 @@ import io.reactivex.rxjava3.observers.BaseTestConsumer;
  *
  * @param <T> the value type
  */
-public class TestSubscriber<T>
-extends BaseTestConsumer<T, TestSubscriber<T>>
-implements FlowableSubscriber<T>, Subscription {
-    /** The actual subscriber to forward events to. */
+public class TestSubscriber<T> extends BaseTestConsumer<T, TestSubscriber<T>> implements FlowableSubscriber<T>, Subscription {
+
+    /**
+     * The actual subscriber to forward events to.
+     */
     private final Subscriber<? super T> downstream;
 
-    /** Makes sure the incoming Subscriptions get cancelled immediately. */
+    /**
+     * Makes sure the incoming Subscriptions get cancelled immediately.
+     */
     private volatile boolean cancelled;
 
-    /** Holds the current subscription if any. */
+    /**
+     * Holds the current subscription if any.
+     */
     private final AtomicReference<Subscription> upstream;
 
-    /** Holds the requested amount until a subscription arrives. */
+    /**
+     * Holds the requested amount until a subscription arrives.
+     */
     private final AtomicLong missedRequested;
 
-    /**
-     * Creates a {@code TestSubscriber} with {@link Long#MAX_VALUE} initial request amount.
-     * @param <T> the value type
-     * @return the new {@code TestSubscriber} instance.
-     * @see #create(long)
-     */
     @NonNull
     public static <T> TestSubscriber<T> create() {
-        return new TestSubscriber<>();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a {@code TestSubscriber} with the given initial request amount.
-     * @param <T> the value type
-     * @param initialRequested the initial requested amount
-     * @return the new {@code TestSubscriber} instance.
-     */
     @NonNull
     public static <T> TestSubscriber<T> create(long initialRequested) {
-        return new TestSubscriber<>(initialRequested);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Constructs a forwarding {@code TestSubscriber}.
-     * @param <T> the value type received
-     * @param delegate the actual {@link Subscriber} to forward events to
-     * @return the new TestObserver instance
-     */
     public static <T> TestSubscriber<T> create(@NonNull Subscriber<? super T> delegate) {
-        return new TestSubscriber<>(delegate);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -125,184 +111,92 @@ implements FlowableSubscriber<T>, Subscription {
 
     @Override
     public void onSubscribe(@NonNull Subscription s) {
-        lastThread = Thread.currentThread();
-
-        if (s == null) {
-            errors.add(new NullPointerException("onSubscribe received a null Subscription"));
-            return;
-        }
-        if (!upstream.compareAndSet(null, s)) {
-            s.cancel();
-            if (upstream.get() != SubscriptionHelper.CANCELLED) {
-                errors.add(new IllegalStateException("onSubscribe received multiple subscriptions: " + s));
-            }
-            return;
-        }
-
-        downstream.onSubscribe(s);
-
-        long mr = missedRequested.getAndSet(0L);
-        if (mr != 0L) {
-            s.request(mr);
-        }
-
-        onStart();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Called after the onSubscribe is called and handled.
-     */
     protected void onStart() {
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(@NonNull T t) {
-        if (!checkSubscriptionOnce) {
-            checkSubscriptionOnce = true;
-            if (upstream.get() == null) {
-                errors.add(new IllegalStateException("onSubscribe not called in proper order"));
-            }
-        }
-        lastThread = Thread.currentThread();
-
-        values.add(t);
-
-        if (t == null) {
-            errors.add(new NullPointerException("onNext received a null value"));
-        }
-
-        downstream.onNext(t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(@NonNull Throwable t) {
-        if (!checkSubscriptionOnce) {
-            checkSubscriptionOnce = true;
-            if (upstream.get() == null) {
-                errors.add(new IllegalStateException("onSubscribe not called in proper order"));
-            }
-        }
-        try {
-            lastThread = Thread.currentThread();
-
-            if (t == null) {
-                errors.add(new NullPointerException("onError received a null Throwable"));
-            } else {
-                errors.add(t);
-            }
-
-            downstream.onError(t);
-        } finally {
-            done.countDown();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        if (!checkSubscriptionOnce) {
-            checkSubscriptionOnce = true;
-            if (upstream.get() == null) {
-                errors.add(new IllegalStateException("onSubscribe not called in proper order"));
-            }
-        }
-        try {
-            lastThread = Thread.currentThread();
-            completions++;
-
-            downstream.onComplete();
-        } finally {
-            done.countDown();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final void request(long n) {
-        SubscriptionHelper.deferredRequest(upstream, missedRequested, n);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final void cancel() {
-        if (!cancelled) {
-            cancelled = true;
-            SubscriptionHelper.cancel(upstream);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this {@code TestSubscriber} has been cancelled.
-     * @return true if this {@code TestSubscriber} has been cancelled
-     */
     public final boolean isCancelled() {
-        return cancelled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected final void dispose() {
-        cancel();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected final boolean isDisposed() {
-        return cancelled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // state retrieval methods
-
-    /**
-     * Returns true if this {@code TestSubscriber} received a {@link Subscription} via {@link #onSubscribe(Subscription)}.
-     * @return true if this {@code TestSubscriber} received a {@link Subscription} via {@link #onSubscribe(Subscription)}
-     */
     public final boolean hasSubscription() {
-        return upstream.get() != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // assertion methods
-
-    /**
-     * Assert that the {@link #onSubscribe(Subscription)} method was called exactly once.
-     * @return this
-     */
     @Override
     protected final TestSubscriber<T> assertSubscribed() {
-        if (upstream.get() == null) {
-            throw fail("Not subscribed!");
-        }
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Calls {@link #request(long)} and returns this.
-     * <p>History: 2.0.1 - experimental
-     * @param n the request amount
-     * @return this
-     * @since 2.1
-     */
     public final TestSubscriber<T> requestMore(long n) {
-        request(n);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * A subscriber that ignores all events and does not report errors.
      */
     enum EmptySubscriber implements FlowableSubscriber<Object> {
+
         INSTANCE;
 
         @Override
         public void onSubscribe(Subscription s) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(Object t) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -10,16 +10,16 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionArbiter;
 
 public final class FlowableSwitchIfEmpty<T> extends AbstractFlowableWithUpstream<T, T> {
+
     final Publisher<? extends T> other;
+
     public FlowableSwitchIfEmpty(Flowable<T> source, Publisher<? extends T> other) {
         super(source);
         this.other = other;
@@ -27,14 +27,15 @@ public final class FlowableSwitchIfEmpty<T> extends AbstractFlowableWithUpstream
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        SwitchIfEmptySubscriber<T> parent = new SwitchIfEmptySubscriber<>(s, other);
-        s.onSubscribe(parent.arbiter);
-        source.subscribe(parent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class SwitchIfEmptySubscriber<T> implements FlowableSubscriber<T> {
+
         final Subscriber<? super T> downstream;
+
         final Publisher<? extends T> other;
+
         final SubscriptionArbiter arbiter;
 
         boolean empty;
@@ -48,30 +49,22 @@ public final class FlowableSwitchIfEmpty<T> extends AbstractFlowableWithUpstream
 
         @Override
         public void onSubscribe(Subscription s) {
-            arbiter.setSubscription(s);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (empty) {
-                empty = false;
-            }
-            downstream.onNext(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (empty) {
-                empty = false;
-                other.subscribe(this);
-            } else {
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

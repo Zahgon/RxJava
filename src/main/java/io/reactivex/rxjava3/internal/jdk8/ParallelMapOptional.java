@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.jdk8;
 
 import java.util.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.functions.Function;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
@@ -44,29 +41,12 @@ public final class ParallelMapOptional<T, R> extends ParallelFlowable<R> {
 
     @Override
     public void subscribe(Subscriber<? super R>[] subscribers) {
-        if (!validate(subscribers)) {
-            return;
-        }
-
-        int n = subscribers.length;
-        @SuppressWarnings("unchecked")
-        Subscriber<? super T>[] parents = new Subscriber[n];
-
-        for (int i = 0; i < n; i++) {
-            Subscriber<? super R> a = subscribers[i];
-            if (a instanceof ConditionalSubscriber) {
-                parents[i] = new ParallelMapConditionalSubscriber<>((ConditionalSubscriber<? super R>)a, mapper);
-            } else {
-                parents[i] = new ParallelMapSubscriber<>(a, mapper);
-            }
-        }
-
-        source.subscribe(parents);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int parallelism() {
-        return source.parallelism();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class ParallelMapSubscriber<T, R> implements ConditionalSubscriber<T>, Subscription {
@@ -86,73 +66,40 @@ public final class ParallelMapOptional<T, R> extends ParallelFlowable<R> {
 
         @Override
         public void request(long n) {
-            upstream.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (!tryOnNext(t)) {
-                upstream.request(1);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T t) {
-            if (done) {
-                return true;
-            }
-            Optional<? extends R> v;
-
-            try {
-                v = Objects.requireNonNull(mapper.apply(t), "The mapper returned a null Optional");
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                cancel();
-                onError(ex);
-                return true;
-            }
-
-            if (v.isPresent()) {
-                downstream.onNext(v.get());
-                return true;
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                RxJavaPlugins.onError(t);
-                return;
-            }
-            done = true;
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
+
     static final class ParallelMapConditionalSubscriber<T, R> implements ConditionalSubscriber<T>, Subscription {
 
         final ConditionalSubscriber<? super R> downstream;
@@ -170,67 +117,37 @@ public final class ParallelMapOptional<T, R> extends ParallelFlowable<R> {
 
         @Override
         public void request(long n) {
-            upstream.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (!tryOnNext(t)) {
-                upstream.request(1);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T t) {
-            if (done) {
-                return false;
-            }
-            Optional<? extends R> v;
-
-            try {
-                v = Objects.requireNonNull(mapper.apply(t), "The mapper returned a null value");
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                cancel();
-                onError(ex);
-                return false;
-            }
-
-            return v.isPresent() && downstream.tryOnNext(v.get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                RxJavaPlugins.onError(t);
-                return;
-            }
-            done = true;
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 }

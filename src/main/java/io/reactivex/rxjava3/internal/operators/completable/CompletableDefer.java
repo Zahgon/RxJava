@@ -10,14 +10,12 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.completable;
 
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.functions.Supplier;
 import io.reactivex.rxjava3.internal.disposables.EmptyDisposable;
-
 import java.util.Objects;
 
 public final class CompletableDefer extends Completable {
@@ -30,17 +28,6 @@ public final class CompletableDefer extends Completable {
 
     @Override
     protected void subscribeActual(CompletableObserver observer) {
-        CompletableSource c;
-
-        try {
-            c = Objects.requireNonNull(completableSupplier.get(), "The completableSupplier returned a null CompletableSource");
-        } catch (Throwable e) {
-            Exceptions.throwIfFatal(e);
-            EmptyDisposable.error(e, observer);
-            return;
-        }
-
-        c.subscribe(observer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

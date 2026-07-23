@@ -10,15 +10,12 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.*;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicReference;
-
 import org.reactivestreams.Publisher;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.internal.util.*;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
@@ -39,14 +36,16 @@ public final class BlockingFlowableLatest<T> implements Iterable<T> {
 
     @Override
     public Iterator<T> iterator() {
-        LatestSubscriberIterator<T> lio = new LatestSubscriberIterator<>();
-        Flowable.<T>fromPublisher(source).materialize().subscribe(lio);
-        return lio;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Subscriber of source, iterator for output. */
+    /**
+     * Subscriber of source, iterator for output.
+     */
     static final class LatestSubscriberIterator<T> extends DisposableSubscriber<Notification<T>> implements Iterator<T> {
+
         final Semaphore notify = new Semaphore(0);
+
         // observer's notification
         final AtomicReference<Notification<T>> value = new AtomicReference<>();
 
@@ -55,64 +54,32 @@ public final class BlockingFlowableLatest<T> implements Iterable<T> {
 
         @Override
         public void onNext(Notification<T> args) {
-            boolean wasNotAvailable = value.getAndSet(args) == null;
-            if (wasNotAvailable) {
-                notify.release();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            RxJavaPlugins.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            // not expected
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean hasNext() {
-            if (iteratorNotification != null && iteratorNotification.isOnError()) {
-                throw ExceptionHelper.wrapOrThrow(iteratorNotification.getError());
-            }
-            if (iteratorNotification == null || iteratorNotification.isOnNext()) {
-                if (iteratorNotification == null) {
-                    try {
-                        BlockingHelper.verifyNonBlocking();
-                        notify.acquire();
-                    } catch (InterruptedException ex) {
-                        dispose();
-                        iteratorNotification = Notification.createOnError(ex);
-                        throw ExceptionHelper.wrapOrThrow(ex);
-                    }
-
-                    Notification<T> n = value.getAndSet(null);
-                    iteratorNotification = n;
-                    if (n.isOnError()) {
-                        throw ExceptionHelper.wrapOrThrow(n.getError());
-                    }
-                }
-            }
-            return iteratorNotification.isOnNext();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public T next() {
-            if (hasNext()) {
-                if (iteratorNotification.isOnNext()) {
-                    T v = iteratorNotification.getValue();
-                    iteratorNotification = null;
-                    return v;
-                }
-            }
-            throw new NoSuchElementException();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void remove() {
-            throw new UnsupportedOperationException("Read-only iterator.");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 }

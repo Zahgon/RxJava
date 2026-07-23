@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.subjects;
 
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.annotations.*;
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -72,20 +70,20 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * Example usage:
  * <pre><code>
  * SingleSubject&lt;Integer&gt; subject1 = SingleSubject.create();
- * 
+ *
  * TestObserver&lt;Integer&gt; to1 = subject1.test();
- * 
+ *
  * // SingleSubjects are empty by default
  * to1.assertEmpty();
- * 
+ *
  * subject1.onSuccess(1);
- * 
+ *
  * // onSuccess is a terminal event with SingleSubjects
  * // TestObserver converts onSuccess into onNext + onComplete
  * to1.assertResult(1);
  *
  * TestObserver&lt;Integer&gt; to2 = subject1.test();
- * 
+ *
  * // late Observers receive the terminal signal (onSuccess) too
  * to2.assertResult(1);
  * </code></pre>
@@ -104,18 +102,15 @@ public final class SingleSubject<T> extends Single<T> implements SingleObserver<
     static final SingleDisposable[] TERMINATED = new SingleDisposable[0];
 
     final AtomicBoolean once;
+
     T value;
+
     Throwable error;
 
-    /**
-     * Creates a fresh SingleSubject.
-     * @param <T> the value type received and emitted
-     * @return the new SingleSubject instance
-     */
     @CheckReturnValue
     @NonNull
     public static <T> SingleSubject<T> create() {
-        return new SingleSubject<>();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
@@ -126,167 +121,68 @@ public final class SingleSubject<T> extends Single<T> implements SingleObserver<
 
     @Override
     public void onSubscribe(@NonNull Disposable d) {
-        if (observers.get() == TERMINATED) {
-            d.dispose();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public void onSuccess(@NonNull T value) {
-        ExceptionHelper.nullCheck(value, "onSuccess called with a null value.");
-        if (once.compareAndSet(false, true)) {
-            this.value = value;
-            for (SingleDisposable<T> md : observers.getAndSet(TERMINATED)) {
-                md.downstream.onSuccess(value);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public void onError(@NonNull Throwable e) {
-        ExceptionHelper.nullCheck(e, "onError called with a null Throwable.");
-        if (once.compareAndSet(false, true)) {
-            this.error = e;
-            for (SingleDisposable<T> md : observers.getAndSet(TERMINATED)) {
-                md.downstream.onError(e);
-            }
-        } else {
-            RxJavaPlugins.onError(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void subscribeActual(@NonNull SingleObserver<? super T> observer) {
-        SingleDisposable<T> md = new SingleDisposable<>(observer, this);
-        observer.onSubscribe(md);
-        if (add(md)) {
-            if (md.isDisposed()) {
-                remove(md);
-            }
-        } else {
-            Throwable ex = error;
-            if (ex != null) {
-                observer.onError(ex);
-            } else {
-                observer.onSuccess(value);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean add(@NonNull SingleDisposable<T> inner) {
-        for (;;) {
-            SingleDisposable<T>[] a = observers.get();
-            if (a == TERMINATED) {
-                return false;
-            }
-
-            int n = a.length;
-            @SuppressWarnings("unchecked")
-            SingleDisposable<T>[] b = new SingleDisposable[n + 1];
-            System.arraycopy(a, 0, b, 0, n);
-            b[n] = inner;
-            if (observers.compareAndSet(a, b)) {
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     void remove(@NonNull SingleDisposable<T> inner) {
-        for (;;) {
-            SingleDisposable<T>[] a = observers.get();
-            int n = a.length;
-            if (n == 0) {
-                return;
-            }
-
-            int j = -1;
-
-            for (int i = 0; i < n; i++) {
-                if (a[i] == inner) {
-                    j = i;
-                    break;
-                }
-            }
-
-            if (j < 0) {
-                return;
-            }
-            SingleDisposable<T>[] b;
-            if (n == 1) {
-                b = EMPTY;
-            } else {
-                b = new SingleDisposable[n - 1];
-                System.arraycopy(a, 0, b, 0, j);
-                System.arraycopy(a, j + 1, b, j, n - j - 1);
-            }
-
-            if (observers.compareAndSet(a, b)) {
-                return;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the success value if this SingleSubject was terminated with a success value.
-     * @return the success value or null
-     */
     @Nullable
     public T getValue() {
-        if (observers.get() == TERMINATED) {
-            return value;
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this SingleSubject was terminated with a success value.
-     * @return true if this SingleSubject was terminated with a success value
-     */
     public boolean hasValue() {
-        return observers.get() == TERMINATED && value != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the terminal error if this SingleSubject has been terminated with an error, null otherwise.
-     * @return the terminal error or null if not terminated or not with an error
-     */
     @Nullable
     public Throwable getThrowable() {
-        if (observers.get() == TERMINATED) {
-            return error;
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this SingleSubject has been terminated with an error.
-     * @return true if this SingleSubject has been terminated with an error
-     */
     public boolean hasThrowable() {
-        return observers.get() == TERMINATED && error != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this SingleSubject has observers.
-     * @return true if this SingleSubject has observers
-     */
     public boolean hasObservers() {
-        return observers.get().length != 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Returns the number of current observers.
      * @return the number of current observers
      */
-    /* test */ int observerCount() {
-        return observers.get().length;
+    /* test */
+    int observerCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class SingleDisposable<T>
-    extends AtomicReference<SingleSubject<T>> implements Disposable {
+    static final class SingleDisposable<T> extends AtomicReference<SingleSubject<T>> implements Disposable {
+
         private static final long serialVersionUID = -7650903191002190468L;
 
         final SingleObserver<? super T> downstream;
@@ -298,15 +194,12 @@ public final class SingleSubject<T> extends Single<T> implements SingleObserver<
 
         @Override
         public void dispose() {
-            SingleSubject<T> parent = getAndSet(null);
-            if (parent != null) {
-                parent.remove(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return get() == null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

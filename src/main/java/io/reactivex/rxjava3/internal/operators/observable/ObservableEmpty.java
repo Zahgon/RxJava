@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.core.*;
@@ -18,6 +17,7 @@ import io.reactivex.rxjava3.internal.disposables.EmptyDisposable;
 import io.reactivex.rxjava3.operators.ScalarSupplier;
 
 public final class ObservableEmpty extends Observable<Object> implements ScalarSupplier<Object> {
+
     public static final Observable<Object> INSTANCE = new ObservableEmpty();
 
     private ObservableEmpty() {
@@ -25,11 +25,11 @@ public final class ObservableEmpty extends Observable<Object> implements ScalarS
 
     @Override
     protected void subscribeActual(Observer<? super Object> o) {
-        EmptyDisposable.complete(o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Object get() {
-        return null; // null scalar is interpreted as being empty
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

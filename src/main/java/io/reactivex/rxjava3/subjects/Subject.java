@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.subjects;
 
 import io.reactivex.rxjava3.annotations.*;
@@ -27,6 +26,7 @@ import io.reactivex.rxjava3.core.*;
  * @param <T> the item value type
  */
 public abstract class Subject<T> extends Observable<T> implements Observer<T> {
+
     /**
      * Returns true if the subject has any Observers.
      * <p>The method is thread-safe.
@@ -65,18 +65,9 @@ public abstract class Subject<T> extends Observable<T> implements Observer<T> {
     @CheckReturnValue
     public abstract Throwable getThrowable();
 
-    /**
-     * Wraps this Subject and serializes the calls to the onSubscribe, onNext, onError and
-     * onComplete methods, making them thread-safe.
-     * <p>The method is thread-safe.
-     * @return the wrapped and serialized subject
-     */
     @NonNull
     @CheckReturnValue
     public final Subject<T> toSerialized() {
-        if (this instanceof SerializedSubject) {
-            return this;
-        }
-        return new SerializedSubject<>(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

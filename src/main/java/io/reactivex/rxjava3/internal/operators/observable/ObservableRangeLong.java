@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.annotations.Nullable;
@@ -18,7 +17,9 @@ import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.internal.observers.BasicIntQueueDisposable;
 
 public final class ObservableRangeLong extends Observable<Long> {
+
     private final long start;
+
     private final long count;
 
     public ObservableRangeLong(long start, long count) {
@@ -28,13 +29,10 @@ public final class ObservableRangeLong extends Observable<Long> {
 
     @Override
     protected void subscribeActual(Observer<? super Long> o) {
-        RangeDisposable parent = new RangeDisposable(o, start, start + count);
-        o.onSubscribe(parent);
-        parent.run();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class RangeDisposable
-    extends BasicIntQueueDisposable<Long> {
+    static final class RangeDisposable extends BasicIntQueueDisposable<Long> {
 
         private static final long serialVersionUID = 396518478098735504L;
 
@@ -53,60 +51,38 @@ public final class ObservableRangeLong extends Observable<Long> {
         }
 
         void run() {
-            if (fused) {
-                return;
-            }
-            Observer<? super Long> actual = this.downstream;
-            long e = end;
-            for (long i = index; i != e && get() == 0; i++) {
-                actual.onNext(i);
-            }
-            if (get() == 0) {
-                lazySet(1);
-                actual.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Nullable
         @Override
         public Long poll() {
-            long i = index;
-            if (i != end) {
-                index = i + 1;
-                return i;
-            }
-            lazySet(1);
-            return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isEmpty() {
-            return index == end;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void clear() {
-            index = end;
-            lazySet(1);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            set(1);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return get() != 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int mode) {
-            if ((mode & SYNC) != 0) {
-                fused = true;
-                return SYNC;
-            }
-            return NONE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

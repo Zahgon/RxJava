@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.maybe;
 
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
@@ -45,12 +43,10 @@ public final class MaybeDelay<T> extends AbstractMaybeWithUpstream<T, T> {
 
     @Override
     protected void subscribeActual(MaybeObserver<? super T> observer) {
-        source.subscribe(new DelayMaybeObserver<>(observer, delay, unit, scheduler, delayError));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class DelayMaybeObserver<T>
-    extends AtomicReference<Disposable>
-    implements MaybeObserver<T>, Disposable, Runnable {
+    static final class DelayMaybeObserver<T> extends AtomicReference<Disposable> implements MaybeObserver<T>, Disposable, Runnable {
 
         private static final long serialVersionUID = 5566860102500855068L;
 
@@ -78,55 +74,41 @@ public final class MaybeDelay<T> extends AbstractMaybeWithUpstream<T, T> {
 
         @Override
         public void run() {
-            Throwable ex = error;
-            if (ex != null) {
-                downstream.onError(ex);
-            } else {
-                T v = value;
-                if (v != null) {
-                    downstream.onSuccess(v);
-                } else {
-                    downstream.onComplete();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return DisposableHelper.isDisposed(get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.setOnce(this, d)) {
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            this.value = value;
-            schedule(delay);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            this.error = e;
-            schedule(delayError ? delay : 0);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            schedule(delay);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void schedule(long delay) {
-            DisposableHelper.replace(this, scheduler.scheduleDirect(this, delay, unit));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

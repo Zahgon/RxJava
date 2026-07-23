@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.schedulers;
 
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.Scheduler;
 import io.reactivex.rxjava3.disposables.*;
@@ -39,6 +37,7 @@ public final class ExecutorScheduler extends Scheduler {
     final Executor executor;
 
     static final class SingleHolder {
+
         static final Scheduler HELPER = Schedulers.single();
     }
 
@@ -51,78 +50,27 @@ public final class ExecutorScheduler extends Scheduler {
     @NonNull
     @Override
     public Worker createWorker() {
-        return new ExecutorWorker(executor, interruptibleWorker, fair);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Disposable scheduleDirect(@NonNull Runnable run) {
-        Runnable decoratedRun = RxJavaPlugins.onSchedule(run);
-        try {
-            if (executor instanceof ExecutorService) {
-                ScheduledDirectTask task = new ScheduledDirectTask(decoratedRun, interruptibleWorker);
-                Future<?> f = ((ExecutorService)executor).submit(task);
-                task.setFuture(f);
-                return task;
-            }
-
-            if (interruptibleWorker) {
-                InterruptibleRunnable interruptibleTask = new InterruptibleRunnable(decoratedRun, null);
-                executor.execute(interruptibleTask);
-                return interruptibleTask;
-            } else {
-                BooleanRunnable br = new BooleanRunnable(decoratedRun);
-                executor.execute(br);
-                return br;
-            }
-        } catch (RejectedExecutionException ex) {
-            RxJavaPlugins.onError(ex);
-            return EmptyDisposable.INSTANCE;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Disposable scheduleDirect(@NonNull Runnable run, final long delay, final TimeUnit unit) {
-        final Runnable decoratedRun = RxJavaPlugins.onSchedule(run);
-        if (executor instanceof ScheduledExecutorService) {
-            try {
-                ScheduledDirectTask task = new ScheduledDirectTask(decoratedRun, interruptibleWorker);
-                Future<?> f = ((ScheduledExecutorService)executor).schedule(task, delay, unit);
-                task.setFuture(f);
-                return task;
-            } catch (RejectedExecutionException ex) {
-                RxJavaPlugins.onError(ex);
-                return EmptyDisposable.INSTANCE;
-            }
-        }
-
-        final DelayedRunnable dr = new DelayedRunnable(decoratedRun);
-
-        Disposable delayed = SingleHolder.HELPER.scheduleDirect(new DelayedDispose(dr), delay, unit);
-
-        dr.timed.replace(delayed);
-
-        return dr;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Disposable schedulePeriodicallyDirect(@NonNull Runnable run, long initialDelay, long period, TimeUnit unit) {
-        if (executor instanceof ScheduledExecutorService) {
-            Runnable decoratedRun = RxJavaPlugins.onSchedule(run);
-            try {
-                ScheduledDirectPeriodicTask task = new ScheduledDirectPeriodicTask(decoratedRun, interruptibleWorker);
-                Future<?> f = ((ScheduledExecutorService)executor).scheduleAtFixedRate(task, initialDelay, period, unit);
-                task.setFuture(f);
-                return task;
-            } catch (RejectedExecutionException ex) {
-                RxJavaPlugins.onError(ex);
-                return EmptyDisposable.INSTANCE;
-            }
-        }
-        return super.schedulePeriodicallyDirect(run, initialDelay, period, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
+
     /* public: test support. */
     public static final class ExecutorWorker extends Scheduler.Worker implements Runnable {
 
@@ -150,160 +98,36 @@ public final class ExecutorScheduler extends Scheduler {
         @NonNull
         @Override
         public Disposable schedule(@NonNull Runnable run) {
-            if (disposed) {
-                return EmptyDisposable.INSTANCE;
-            }
-
-            Runnable decoratedRun = RxJavaPlugins.onSchedule(run);
-
-            Runnable task;
-            Disposable disposable;
-
-            if (interruptibleWorker) {
-                InterruptibleRunnable interruptibleTask = new InterruptibleRunnable(decoratedRun, tasks);
-                tasks.add(interruptibleTask);
-
-                task = interruptibleTask;
-                disposable = interruptibleTask;
-            } else {
-                BooleanRunnable runnableTask = new BooleanRunnable(decoratedRun);
-
-                task = runnableTask;
-                disposable = runnableTask;
-            }
-
-            queue.offer(task);
-
-            if (wip.getAndIncrement() == 0) {
-                try {
-                    executor.execute(this);
-                } catch (RejectedExecutionException ex) {
-                    disposed = true;
-                    queue.clear();
-                    RxJavaPlugins.onError(ex);
-                    return EmptyDisposable.INSTANCE;
-                }
-            }
-
-            return disposable;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @NonNull
         @Override
         public Disposable schedule(@NonNull Runnable run, long delay, @NonNull TimeUnit unit) {
-            if (delay <= 0) {
-                return schedule(run);
-            }
-            if (disposed) {
-                return EmptyDisposable.INSTANCE;
-            }
-
-            SequentialDisposable first = new SequentialDisposable();
-
-            final SequentialDisposable mar = new SequentialDisposable(first);
-
-            final Runnable decoratedRun = RxJavaPlugins.onSchedule(run);
-
-            ScheduledRunnable sr = new ScheduledRunnable(new SequentialDispose(mar, decoratedRun), tasks, interruptibleWorker);
-            tasks.add(sr);
-
-            if (executor instanceof ScheduledExecutorService) {
-                try {
-                    Future<?> f = ((ScheduledExecutorService)executor).schedule((Callable<Object>)sr, delay, unit);
-                    sr.setFuture(f);
-                } catch (RejectedExecutionException ex) {
-                    disposed = true;
-                    RxJavaPlugins.onError(ex);
-                    return EmptyDisposable.INSTANCE;
-                }
-            } else {
-                final Disposable d = SingleHolder.HELPER.scheduleDirect(sr, delay, unit);
-                sr.setFuture(new DisposeOnCancel(d));
-            }
-
-            first.replace(sr);
-
-            return mar;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            if (!disposed) {
-                disposed = true;
-                tasks.dispose();
-                if (wip.getAndIncrement() == 0) {
-                    queue.clear();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return disposed;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            if (fair) {
-                runFair();
-            } else {
-                runEager();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void runFair() {
-            final MpscLinkedQueue<Runnable> q = queue;
-            if (disposed) {
-                q.clear();
-                return;
-            }
-
-            Runnable run = q.poll();
-            run.run(); // never null because of offer + increment happens first
-
-            if (disposed) {
-                q.clear();
-                return;
-            }
-
-            if (wip.decrementAndGet() != 0) {
-                executor.execute(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void runEager() {
-            int missed = 1;
-            final MpscLinkedQueue<Runnable> q = queue;
-            for (;;) {
-
-                if (disposed) {
-                    q.clear();
-                    return;
-                }
-
-                for (;;) {
-                    Runnable run = q.poll();
-                    if (run == null) {
-                        break;
-                    }
-                    run.run();
-
-                    if (disposed) {
-                        q.clear();
-                        return;
-                    }
-                }
-
-                if (disposed) {
-                    q.clear();
-                    return;
-                }
-
-                missed = wip.addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         static final class BooleanRunnable extends AtomicBoolean implements Runnable, Disposable {
@@ -311,39 +135,31 @@ public final class ExecutorScheduler extends Scheduler {
             private static final long serialVersionUID = -2421395018820541164L;
 
             final Runnable actual;
+
             BooleanRunnable(Runnable actual) {
                 this.actual = actual;
             }
 
             @Override
             public void run() {
-                if (get()) {
-                    return;
-                }
-                try {
-                    actual.run();
-                } catch (Throwable ex) {
-                    // Exceptions.throwIfFatal(ex); nowhere to go
-                    RxJavaPlugins.onError(ex);
-                    throw ex;
-                } finally {
-                    lazySet(true);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void dispose() {
-                lazySet(true);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public boolean isDisposed() {
-                return get();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
 
         final class SequentialDispose implements Runnable {
+
             private final SequentialDisposable mar;
+
             private final Runnable decoratedRun;
 
             SequentialDispose(SequentialDisposable mar, Runnable decoratedRun) {
@@ -353,7 +169,7 @@ public final class ExecutorScheduler extends Scheduler {
 
             @Override
             public void run() {
-                mar.replace(schedule(decoratedRun));
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
 
@@ -388,75 +204,26 @@ public final class ExecutorScheduler extends Scheduler {
 
             @Override
             public void run() {
-                if (get() == READY) {
-                    thread = Thread.currentThread();
-                    if (compareAndSet(READY, RUNNING)) {
-                        try {
-                            try {
-                                run.run();
-                            } catch (Throwable ex) {
-                                // Exceptions.throwIfFatal(ex); nowhere to go
-                                RxJavaPlugins.onError(ex);
-                                throw ex;
-                            }
-                        } finally {
-                            thread = null;
-                            if (compareAndSet(RUNNING, FINISHED)) {
-                                cleanup();
-                            } else {
-                                while (get() == INTERRUPTING) {
-                                    Thread.yield();
-                                }
-                                Thread.interrupted();
-                            }
-                        }
-                    } else {
-                        thread = null;
-                    }
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void dispose() {
-                for (;;) {
-                    int state = get();
-                    if (state >= FINISHED) {
-                        break;
-                    } else if (state == READY) {
-                        if (compareAndSet(READY, INTERRUPTED)) {
-                            cleanup();
-                            break;
-                        }
-                    } else {
-                        if (compareAndSet(RUNNING, INTERRUPTING)) {
-                            Thread t = thread;
-                            if (t != null) {
-                                t.interrupt();
-                                thread = null;
-                            }
-                            set(INTERRUPTED);
-                            cleanup();
-                            break;
-                        }
-                    }
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             void cleanup() {
-                if (tasks != null) {
-                    tasks.delete(this);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public boolean isDisposed() {
-                return get() >= FINISHED;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }
 
-    static final class DelayedRunnable extends AtomicReference<Runnable>
-            implements Runnable, Disposable, SchedulerRunnableIntrospection {
+    static final class DelayedRunnable extends AtomicReference<Runnable> implements Runnable, Disposable, SchedulerRunnableIntrospection {
 
         private static final long serialVersionUID = -4101336210206799084L;
 
@@ -472,45 +239,27 @@ public final class ExecutorScheduler extends Scheduler {
 
         @Override
         public void run() {
-            Runnable r = get();
-            if (r != null) {
-                try {
-                    try {
-                        r.run();
-                    } finally {
-                        lazySet(null);
-                        timed.lazySet(DisposableHelper.DISPOSED);
-                        direct.lazySet(DisposableHelper.DISPOSED);
-                    }
-                } catch (Throwable ex) {
-                    // Exceptions.throwIfFatal(ex); nowhere to go
-                    RxJavaPlugins.onError(ex);
-                    throw ex;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return get() == null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            if (getAndSet(null) != null) {
-                timed.dispose();
-                direct.dispose();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Runnable getWrappedRunnable() {
-            Runnable r = get();
-            return r != null ? r : Functions.EMPTY_RUNNABLE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     final class DelayedDispose implements Runnable {
+
         private final DelayedRunnable dr;
 
         DelayedDispose(DelayedRunnable dr) {
@@ -519,7 +268,7 @@ public final class ExecutorScheduler extends Scheduler {
 
         @Override
         public void run() {
-            dr.direct.replace(scheduleDirect(dr));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

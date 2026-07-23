@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.observers;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.MaybeObserver;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -83,60 +81,37 @@ import io.reactivex.rxjava3.internal.util.EndConsumerHelper;
  * @param <T> the value type
  */
 public abstract class ResourceMaybeObserver<T> implements MaybeObserver<T>, Disposable {
-    /** The active subscription. */
-    private final AtomicReference<Disposable> upstream = new AtomicReference<>();
-
-    /** The resource composite, can never be null. */
-    private final ListCompositeDisposable resources = new ListCompositeDisposable();
 
     /**
-     * Adds a resource to this {@code ResourceMaybeObserver}.
-     *
-     * @param resource the resource to add
-     *
-     * @throws NullPointerException if resource is {@code null}
+     * The active subscription.
      */
+    private final AtomicReference<Disposable> upstream = new AtomicReference<>();
+
+    /**
+     * The resource composite, can never be null.
+     */
+    private final ListCompositeDisposable resources = new ListCompositeDisposable();
+
     public final void add(@NonNull Disposable resource) {
-        Objects.requireNonNull(resource, "resource is null");
-        resources.add(resource);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final void onSubscribe(@NonNull Disposable d) {
-        if (EndConsumerHelper.setOnce(this.upstream, d, getClass())) {
-            onStart();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Called once the upstream sets a {@link Disposable} on this {@code ResourceMaybeObserver}.
-     *
-     * <p>You can perform initialization at this moment. The default
-     * implementation does nothing.
-     */
     protected void onStart() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Cancels the main disposable (if any) and disposes the resources associated with
-     * this {@code ResourceMaybeObserver} (if any).
-     *
-     * <p>This method can be called before the upstream calls {@link #onSubscribe(Disposable)} at which
-     * case the main {@link Disposable} will be immediately disposed.
-     */
     @Override
     public final void dispose() {
-        if (DisposableHelper.dispose(upstream)) {
-            resources.dispose();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this {@code ResourceMaybeObserver} has been disposed/cancelled.
-     * @return true if this {@code ResourceMaybeObserver} has been disposed/cancelled
-     */
     @Override
     public final boolean isDisposed() {
-        return DisposableHelper.isDisposed(upstream.get());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

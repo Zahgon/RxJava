@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.observers;
 
 import io.reactivex.rxjava3.annotations.NonNull;
@@ -67,25 +66,14 @@ public abstract class DefaultObserver<T> implements Observer<T> {
 
     @Override
     public final void onSubscribe(@NonNull Disposable d) {
-        if (EndConsumerHelper.validate(this.upstream, d, getClass())) {
-            this.upstream = d;
-            onStart();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Cancels the upstream's disposable.
-     */
     protected final void cancel() {
-        Disposable upstream = this.upstream;
-        this.upstream = DisposableHelper.DISPOSED;
-        upstream.dispose();
-    }
-    /**
-     * Called once the subscription has been set on this observer; override this
-     * to perform initialization.
-     */
-    protected void onStart() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
+    protected void onStart() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

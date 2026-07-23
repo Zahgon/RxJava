@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.core.*;
@@ -19,7 +18,6 @@ import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.functions.BiFunction;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
-
 import java.util.Objects;
 
 /**
@@ -45,7 +43,7 @@ public final class ObservableReduceSeedSingle<T, R> extends Single<R> {
 
     @Override
     protected void subscribeActual(SingleObserver<? super R> observer) {
-        source.subscribe(new ReduceSeedObserver<>(observer, reducer, seed));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class ReduceSeedObserver<T, R> implements Observer<T>, Disposable {
@@ -66,55 +64,32 @@ public final class ObservableReduceSeedSingle<T, R> extends Single<R> {
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T value) {
-            R v = this.value;
-            if (v != null) {
-                try {
-                    this.value = Objects.requireNonNull(reducer.apply(v, value), "The reducer returned a null value");
-                } catch (Throwable ex) {
-                    Exceptions.throwIfFatal(ex);
-                    upstream.dispose();
-                    onError(ex);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            R v = value;
-            if (v != null) {
-                value = null;
-                downstream.onError(e);
-            } else {
-                RxJavaPlugins.onError(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            R v = value;
-            if (v != null) {
-                value = null;
-                downstream.onSuccess(v);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            upstream.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

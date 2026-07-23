@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.disposables;
 
 import java.util.concurrent.Future;
@@ -32,15 +31,11 @@ final class FutureDisposable extends AtomicReference<Future<?>> implements Dispo
 
     @Override
     public boolean isDisposed() {
-        Future<?> f = get();
-        return f == null || f.isDone();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void dispose() {
-        Future<?> f = getAndSet(null);
-        if (f != null) {
-            f.cancel(allowInterrupt);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

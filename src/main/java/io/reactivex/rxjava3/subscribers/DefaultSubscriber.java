@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.subscribers;
 
 import org.reactivestreams.Subscription;
-
 import io.reactivex.rxjava3.core.FlowableSubscriber;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
 import io.reactivex.rxjava3.internal.util.EndConsumerHelper;
@@ -78,39 +76,18 @@ public abstract class DefaultSubscriber<T> implements FlowableSubscriber<T> {
 
     @Override
     public final void onSubscribe(Subscription s) {
-        if (EndConsumerHelper.validate(this.upstream, s, getClass())) {
-            this.upstream = s;
-            onStart();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Requests from the upstream {@link Subscription}.
-     * @param n the request amount, positive
-     */
     protected final void request(long n) {
-        Subscription s = this.upstream;
-        if (s != null) {
-            s.request(n);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Cancels the upstream's {@link Subscription}.
-     */
     protected final void cancel() {
-        Subscription s = this.upstream;
-        this.upstream = SubscriptionHelper.CANCELLED;
-        s.cancel();
-    }
-    /**
-     * Called once the subscription has been set on this observer; override this
-     * to perform initialization or issue an initial request.
-     * <p>
-     * The default implementation requests {@link Long#MAX_VALUE}.
-     */
-    protected void onStart() {
-        request(Long.MAX_VALUE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
+    protected void onStart() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

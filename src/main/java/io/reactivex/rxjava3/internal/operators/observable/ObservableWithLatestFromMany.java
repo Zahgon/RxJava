@@ -10,13 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.annotations.*;
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -60,43 +58,10 @@ public final class ObservableWithLatestFromMany<T, R> extends AbstractObservable
 
     @Override
     protected void subscribeActual(Observer<? super R> observer) {
-        ObservableSource<?>[] others = otherArray;
-        int n = 0;
-        if (others == null) {
-            others = new ObservableSource[8];
-
-            try {
-                for (ObservableSource<?> p : otherIterable) {
-                    if (n == others.length) {
-                        others = Arrays.copyOf(others, n + (n >> 1));
-                    }
-                    others[n++] = p;
-                }
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                EmptyDisposable.error(ex, observer);
-                return;
-            }
-
-        } else {
-            n = others.length;
-        }
-
-        if (n == 0) {
-            new ObservableMap<>(source, new SingletonArrayFunc()).subscribeActual(observer);
-            return;
-        }
-
-        WithLatestFromObserver<T, R> parent = new WithLatestFromObserver<>(observer, combiner, n);
-        observer.onSubscribe(parent);
-        parent.subscribe(others, n);
-
-        source.subscribe(parent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class WithLatestFromObserver<T, R>
-    extends AtomicInteger
-    implements Observer<T>, Disposable {
+    static final class WithLatestFromObserver<T, R> extends AtomicInteger implements Observer<T>, Disposable {
 
         private static final long serialVersionUID = 1577321883966341961L;
 
@@ -128,119 +93,57 @@ public final class ObservableWithLatestFromMany<T, R> extends AbstractObservable
         }
 
         void subscribe(ObservableSource<?>[] others, int n) {
-            WithLatestInnerObserver[] observers = this.observers;
-            AtomicReference<Disposable> upstream = this.upstream;
-            for (int i = 0; i < n; i++) {
-                if (DisposableHelper.isDisposed(upstream.get()) || done) {
-                    return;
-                }
-                others[i].subscribe(observers[i]);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            DisposableHelper.setOnce(this.upstream, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (done) {
-                return;
-            }
-            AtomicReferenceArray<Object> ara = values;
-            int n = ara.length();
-            Object[] objects = new Object[n + 1];
-            objects[0] = t;
-
-            for (int i = 0; i < n; i++) {
-                Object o = ara.get(i);
-                if (o == null) {
-                    // no latest, skip this value
-                    return;
-                }
-                objects[i + 1] = o;
-            }
-
-            R v;
-
-            try {
-                v = Objects.requireNonNull(combiner.apply(objects), "combiner returned a null value");
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                dispose();
-                onError(ex);
-                return;
-            }
-
-            HalfSerializer.onNext(downstream, v, this, error);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                RxJavaPlugins.onError(t);
-                return;
-            }
-            done = true;
-            cancelAllBut(-1);
-            HalfSerializer.onError(downstream, t, this, error);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (!done) {
-                done = true;
-                cancelAllBut(-1);
-                HalfSerializer.onComplete(downstream, this, error);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return DisposableHelper.isDisposed(upstream.get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(upstream);
-            for (WithLatestInnerObserver observer : observers) {
-                observer.dispose();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerNext(int index, Object o) {
-            values.set(index, o);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerError(int index, Throwable t) {
-            done = true;
-            DisposableHelper.dispose(upstream);
-            cancelAllBut(index);
-            HalfSerializer.onError(downstream, t, this, error);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerComplete(int index, boolean nonEmpty) {
-            if (!nonEmpty) {
-                done = true;
-                cancelAllBut(index);
-                HalfSerializer.onComplete(downstream, this, error);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cancelAllBut(int index) {
-            WithLatestInnerObserver[] observers = this.observers;
-            for (int i = 0; i < observers.length; i++) {
-                if (i != index) {
-                    observers[i].dispose();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class WithLatestInnerObserver
-    extends AtomicReference<Disposable>
-    implements Observer<Object> {
+    static final class WithLatestInnerObserver extends AtomicReference<Disposable> implements Observer<Object> {
 
         private static final long serialVersionUID = 3256684027868224024L;
 
@@ -257,36 +160,34 @@ public final class ObservableWithLatestFromMany<T, R> extends AbstractObservable
 
         @Override
         public void onSubscribe(Disposable d) {
-            DisposableHelper.setOnce(this, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(Object t) {
-            if (!hasValue) {
-                hasValue = true;
-            }
-            parent.innerNext(index, t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            parent.innerError(index, t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            parent.innerComplete(index, hasValue);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void dispose() {
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     final class SingletonArrayFunc implements Function<T, R> {
+
         @Override
         public R apply(T t) throws Throwable {
-            return Objects.requireNonNull(combiner.apply(new Object[] { t }), "The combiner returned a null value");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

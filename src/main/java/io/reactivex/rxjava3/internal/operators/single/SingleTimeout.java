@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.single;
 
 import static io.reactivex.rxjava3.internal.util.ExceptionHelper.timeoutMessage;
-
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
@@ -35,8 +32,7 @@ public final class SingleTimeout<T> extends Single<T> {
 
     final SingleSource<? extends T> other;
 
-    public SingleTimeout(SingleSource<T> source, long timeout, TimeUnit unit, Scheduler scheduler,
-                         SingleSource<? extends T> other) {
+    public SingleTimeout(SingleSource<T> source, long timeout, TimeUnit unit, Scheduler scheduler, SingleSource<? extends T> other) {
         this.source = source;
         this.timeout = timeout;
         this.unit = unit;
@@ -46,17 +42,10 @@ public final class SingleTimeout<T> extends Single<T> {
 
     @Override
     protected void subscribeActual(final SingleObserver<? super T> observer) {
-
-        TimeoutMainObserver<T> parent = new TimeoutMainObserver<>(observer, other, timeout, unit);
-        observer.onSubscribe(parent);
-
-        DisposableHelper.replace(parent.task, scheduler.scheduleDirect(parent, timeout, unit));
-
-        source.subscribe(parent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class TimeoutMainObserver<T> extends AtomicReference<Disposable>
-    implements SingleObserver<T>, Runnable, Disposable {
+    static final class TimeoutMainObserver<T> extends AtomicReference<Disposable> implements SingleObserver<T>, Runnable, Disposable {
 
         private static final long serialVersionUID = 37497744973048446L;
 
@@ -72,10 +61,10 @@ public final class SingleTimeout<T> extends Single<T> {
 
         final TimeUnit unit;
 
-        static final class TimeoutFallbackObserver<T> extends AtomicReference<Disposable>
-        implements SingleObserver<T> {
+        static final class TimeoutFallbackObserver<T> extends AtomicReference<Disposable> implements SingleObserver<T> {
 
             private static final long serialVersionUID = 2071387740092105509L;
+
             final SingleObserver<? super T> downstream;
 
             TimeoutFallbackObserver(SingleObserver<? super T> downstream) {
@@ -84,17 +73,17 @@ public final class SingleTimeout<T> extends Single<T> {
 
             @Override
             public void onSubscribe(Disposable d) {
-                DisposableHelper.setOnce(this, d);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onSuccess(T t) {
-                downstream.onSuccess(t);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable e) {
-                downstream.onError(e);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
 
@@ -113,54 +102,32 @@ public final class SingleTimeout<T> extends Single<T> {
 
         @Override
         public void run() {
-            if (DisposableHelper.dispose(this)) {
-                SingleSource<? extends T> other = this.other;
-                if (other == null) {
-                    downstream.onError(new TimeoutException(timeoutMessage(timeout, unit)));
-                } else {
-                    this.other = null;
-                    other.subscribe(fallback);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            DisposableHelper.setOnce(this, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T t) {
-            Disposable d = get();
-            if (d != DisposableHelper.DISPOSED && compareAndSet(d, DisposableHelper.DISPOSED)) {
-                DisposableHelper.dispose(task);
-                downstream.onSuccess(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            Disposable d = get();
-            if (d != DisposableHelper.DISPOSED && compareAndSet(d, DisposableHelper.DISPOSED)) {
-                DisposableHelper.dispose(task);
-                downstream.onError(e);
-            } else {
-                RxJavaPlugins.onError(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(this);
-            DisposableHelper.dispose(task);
-            if (fallback != null) {
-                DisposableHelper.dispose(fallback);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return DisposableHelper.isDisposed(get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

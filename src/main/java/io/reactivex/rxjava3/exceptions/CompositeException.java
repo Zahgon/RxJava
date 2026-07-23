@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.exceptions;
 
 import java.io.*;
 import java.util.*;
-
 import io.reactivex.rxjava3.annotations.NonNull;
 
 /**
@@ -37,7 +35,9 @@ public final class CompositeException extends RuntimeException {
     private static final long serialVersionUID = 3026362227162912146L;
 
     private final List<Throwable> exceptions;
+
     private final String message;
+
     private Throwable cause;
 
     /**
@@ -48,8 +48,7 @@ public final class CompositeException extends RuntimeException {
      * @throws IllegalArgumentException if <code>exceptions</code> is empty.
      */
     public CompositeException(@NonNull Throwable... exceptions) {
-        this(exceptions == null ?
-                Collections.singletonList(new NullPointerException("exceptions was null")) : Arrays.asList(exceptions));
+        this(exceptions == null ? Collections.singletonList(new NullPointerException("exceptions was null")) : Arrays.asList(exceptions));
     }
 
     /**
@@ -65,8 +64,7 @@ public final class CompositeException extends RuntimeException {
             for (Throwable ex : errors) {
                 if (ex instanceof CompositeException) {
                     deDupedExceptions.addAll(((CompositeException) ex).getExceptions());
-                } else
-                if (ex != null) {
+                } else if (ex != null) {
                     deDupedExceptions.add(ex);
                 } else {
                     deDupedExceptions.add(new NullPointerException("Throwable was null!"));
@@ -83,116 +81,36 @@ public final class CompositeException extends RuntimeException {
         this.message = exceptions.size() + " exceptions occurred. ";
     }
 
-    /**
-     * Retrieves the list of exceptions that make up the {@code CompositeException}.
-     *
-     * @return the exceptions that make up the {@code CompositeException}, as a {@link List} of {@link Throwable}s
-     */
     @NonNull
     public List<Throwable> getExceptions() {
-        return exceptions;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public String getMessage() {
-        return message;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
-    public synchronized Throwable getCause() { // NOPMD
-        if (cause == null) {
-            String separator = System.getProperty("line.separator");
-            if (exceptions.size() > 1) {
-                Map<Throwable, Boolean> seenCauses = new IdentityHashMap<>();
-
-                StringBuilder aggregateMessage = new StringBuilder();
-                aggregateMessage.append("Multiple exceptions (").append(exceptions.size()).append(")").append(separator);
-
-                for (Throwable inner : exceptions) {
-                    int depth = 0;
-                    while (inner != null) {
-                        for (int i = 0; i < depth; i++) {
-                            aggregateMessage.append("  ");
-                        }
-                        aggregateMessage.append("|-- ");
-                        aggregateMessage.append(inner.getClass().getCanonicalName()).append(": ");
-                        String innerMessage = inner.getMessage();
-                        if (innerMessage != null && innerMessage.contains(separator)) {
-                            aggregateMessage.append(separator);
-                            for (String line : innerMessage.split(separator)) {
-                                for (int i = 0; i < depth + 2; i++) {
-                                    aggregateMessage.append("  ");
-                                }
-                                aggregateMessage.append(line).append(separator);
-                            }
-                        } else {
-                            aggregateMessage.append(innerMessage);
-                            aggregateMessage.append(separator);
-                        }
-
-                        for (int i = 0; i < depth + 2; i++) {
-                            aggregateMessage.append("  ");
-                        }
-                        StackTraceElement[] st = inner.getStackTrace();
-                        if (st.length > 0) {
-                            aggregateMessage.append("at ").append(st[0]).append(separator);
-                        }
-
-                        if (!seenCauses.containsKey(inner)) {
-                            seenCauses.put(inner, true);
-
-                            inner = inner.getCause();
-                            depth++;
-                        } else {
-                            inner = inner.getCause();
-                            if (inner != null) {
-                                for (int i = 0; i < depth + 2; i++) {
-                                    aggregateMessage.append("  ");
-                                }
-                                aggregateMessage.append("|-- ");
-                                aggregateMessage.append("(cause not expanded again) ");
-                                aggregateMessage.append(inner.getClass().getCanonicalName()).append(": ");
-                                aggregateMessage.append(inner.getMessage());
-                                aggregateMessage.append(separator);
-                            }
-                            break;
-                        }
-                    }
-                }
-
-                cause = new ExceptionOverview(aggregateMessage.toString().trim());
-            } else {
-                cause = exceptions.get(0);
-            }
-        }
-        return cause;
+    public synchronized Throwable getCause() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * All of the following {@code printStackTrace} functionality is derived from JDK {@link Throwable}
-     * {@code printStackTrace}. In particular, the {@code PrintStreamOrWriter} abstraction is copied wholesale.
-     *
-     * Changes from the official JDK implementation:<ul>
-     * <li>no infinite loop detection</li>
-     * <li>smaller critical section holding {@link PrintStream} lock</li>
-     * <li>explicit knowledge about the exceptions {@link List} that this loops through</li>
-     * </ul>
-     */
     @Override
     public void printStackTrace() {
-        printStackTrace(System.err);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void printStackTrace(PrintStream s) {
-        printStackTrace(new WrappedPrintStream(s));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void printStackTrace(PrintWriter s) {
-        printStackTrace(new WrappedPrintWriter(s));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -228,6 +146,7 @@ public final class CompositeException extends RuntimeException {
     }
 
     abstract static class PrintStreamOrWriter {
+
         /**
          * Prints the object's string representation via the underlying PrintStream or PrintWriter.
          * @param o the object to print
@@ -240,6 +159,7 @@ public final class CompositeException extends RuntimeException {
      * Same abstraction and implementation as in JDK to allow PrintStream and PrintWriter to share implementation.
      */
     static final class WrappedPrintStream extends PrintStreamOrWriter {
+
         private final PrintStream printStream;
 
         WrappedPrintStream(PrintStream printStream) {
@@ -248,8 +168,7 @@ public final class CompositeException extends RuntimeException {
 
         @Override
         WrappedPrintStream append(Object o) {
-            printStream.print(o);
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -257,6 +176,7 @@ public final class CompositeException extends RuntimeException {
      * Same abstraction and implementation as in JDK to allow PrintStream and PrintWriter to share implementation.
      */
     static final class WrappedPrintWriter extends PrintStreamOrWriter {
+
         private final PrintWriter printWriter;
 
         WrappedPrintWriter(PrintWriter printWriter) {
@@ -265,8 +185,7 @@ public final class CompositeException extends RuntimeException {
 
         @Override
         WrappedPrintWriter append(Object o) {
-            printWriter.print(o);
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -284,15 +203,11 @@ public final class CompositeException extends RuntimeException {
 
         @Override
         public synchronized Throwable fillInStackTrace() {
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    /**
-     * Returns the number of suppressed exceptions.
-     * @return the number of suppressed exceptions
-     */
     public int size() {
-        return exceptions.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

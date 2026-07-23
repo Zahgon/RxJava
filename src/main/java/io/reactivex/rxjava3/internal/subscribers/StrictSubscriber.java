@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.subscribers;
 
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.FlowableSubscriber;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
 import io.reactivex.rxjava3.internal.util.*;
@@ -35,9 +32,7 @@ import io.reactivex.rxjava3.internal.util.*;
  * @param <T> the value type
  * @since 2.0.7
  */
-public class StrictSubscriber<T>
-extends AtomicInteger
-implements FlowableSubscriber<T>, Subscription {
+public class StrictSubscriber<T> extends AtomicInteger implements FlowableSubscriber<T>, Subscription {
 
     private static final long serialVersionUID = -4945028590049415624L;
 
@@ -63,49 +58,31 @@ implements FlowableSubscriber<T>, Subscription {
 
     @Override
     public void request(long n) {
-        if (n <= 0) {
-            cancel();
-            onError(new IllegalArgumentException("§3.9 violated: positive request amount required but it was " + n));
-        } else {
-            SubscriptionHelper.deferredRequest(upstream, requested, n);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void cancel() {
-        if (!done) {
-            SubscriptionHelper.cancel(upstream);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSubscribe(Subscription s) {
-        if (once.compareAndSet(false, true)) {
-
-            downstream.onSubscribe(this);
-
-            SubscriptionHelper.deferredSetOnce(this.upstream, requested, s);
-        } else {
-            s.cancel();
-            cancel();
-            onError(new IllegalStateException("§2.12 violated: onSubscribe must be called at most once"));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(T t) {
-        HalfSerializer.onNext(downstream, t, this, error);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable t) {
-        done = true;
-        HalfSerializer.onError(downstream, t, this, error);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        done = true;
-        HalfSerializer.onComplete(downstream, this, error);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

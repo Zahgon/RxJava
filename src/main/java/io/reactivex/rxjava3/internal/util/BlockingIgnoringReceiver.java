@@ -10,19 +10,16 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.util;
 
 import java.util.concurrent.CountDownLatch;
-
 import io.reactivex.rxjava3.functions.*;
 
 /**
  * Stores an incoming Throwable (if any) and counts itself down.
  */
-public final class BlockingIgnoringReceiver
-extends CountDownLatch
-implements Consumer<Throwable>, Action {
+public final class BlockingIgnoringReceiver extends CountDownLatch implements Consumer<Throwable>, Action {
+
     public Throwable error;
 
     public BlockingIgnoringReceiver() {
@@ -31,12 +28,11 @@ implements Consumer<Throwable>, Action {
 
     @Override
     public void accept(Throwable e) {
-        error = e;
-        countDown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void run() {
-        countDown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

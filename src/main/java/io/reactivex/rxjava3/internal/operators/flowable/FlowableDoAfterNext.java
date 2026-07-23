@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import org.reactivestreams.Subscriber;
-
 import io.reactivex.rxjava3.annotations.Nullable;
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.functions.Consumer;
@@ -38,11 +36,7 @@ public final class FlowableDoAfterNext<T> extends AbstractFlowableWithUpstream<T
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        if (s instanceof ConditionalSubscriber) {
-            source.subscribe(new DoAfterConditionalSubscriber<>((ConditionalSubscriber<? super T>) s, onAfterNext));
-        } else {
-            source.subscribe(new DoAfterSubscriber<>(s, onAfterNext));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class DoAfterSubscriber<T> extends BasicFuseableSubscriber<T, T> {
@@ -56,33 +50,18 @@ public final class FlowableDoAfterNext<T> extends AbstractFlowableWithUpstream<T
 
         @Override
         public void onNext(T t) {
-            if (done) {
-                return;
-            }
-            downstream.onNext(t);
-
-            if (sourceMode == NONE) {
-                try {
-                    onAfterNext.accept(t);
-                } catch (Throwable ex) {
-                    fail(ex);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int mode) {
-            return transitiveBoundaryFusion(mode);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Nullable
         @Override
         public T poll() throws Throwable {
-            T v = qs.poll();
-            if (v != null) {
-                onAfterNext.accept(v);
-            }
-            return v;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -97,41 +76,23 @@ public final class FlowableDoAfterNext<T> extends AbstractFlowableWithUpstream<T
 
         @Override
         public void onNext(T t) {
-            downstream.onNext(t);
-
-            if (sourceMode == NONE) {
-                try {
-                    onAfterNext.accept(t);
-                } catch (Throwable ex) {
-                    fail(ex);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T t) {
-            boolean b = downstream.tryOnNext(t);
-            try {
-                onAfterNext.accept(t);
-            } catch (Throwable ex) {
-                fail(ex);
-            }
-            return b;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int mode) {
-            return transitiveBoundaryFusion(mode);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Nullable
         @Override
         public T poll() throws Throwable {
-            T v = qs.poll();
-            if (v != null) {
-                onAfterNext.accept(v);
-            }
-            return v;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

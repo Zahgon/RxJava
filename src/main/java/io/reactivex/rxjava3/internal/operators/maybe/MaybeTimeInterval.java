@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.maybe;
 
 import java.util.concurrent.TimeUnit;
-
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -46,7 +44,7 @@ public final class MaybeTimeInterval<T> extends Maybe<Timed<T>> {
 
     @Override
     protected void subscribeActual(@NonNull MaybeObserver<? super @NonNull Timed<T>> observer) {
-        source.subscribe(new TimeIntervalMaybeObserver<>(observer, unit, scheduler, start));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class TimeIntervalMaybeObserver<T> implements MaybeObserver<T>, Disposable {
@@ -70,36 +68,32 @@ public final class MaybeTimeInterval<T> extends Maybe<Timed<T>> {
 
         @Override
         public void onSubscribe(@NonNull Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(@NonNull T t) {
-            downstream.onSuccess(new Timed<>(t, scheduler.now(unit) - startTime, unit));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(@NonNull Throwable e) {
-            downstream.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            upstream.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

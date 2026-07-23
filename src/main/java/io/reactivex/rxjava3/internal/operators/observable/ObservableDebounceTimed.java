@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.core.Scheduler.Worker;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -26,9 +24,13 @@ import io.reactivex.rxjava3.observers.SerializedObserver;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
 public final class ObservableDebounceTimed<T> extends AbstractObservableWithUpstream<T, T> {
+
     final long timeout;
+
     final TimeUnit unit;
+
     final Scheduler scheduler;
+
     final Consumer<? super T> onDropped;
 
     public ObservableDebounceTimed(ObservableSource<T> source, long timeout, TimeUnit unit, Scheduler scheduler, Consumer<? super T> onDropped) {
@@ -41,16 +43,19 @@ public final class ObservableDebounceTimed<T> extends AbstractObservableWithUpst
 
     @Override
     public void subscribeActual(Observer<? super T> t) {
-        source.subscribe(new DebounceTimedObserver<>(
-                new SerializedObserver<>(t), timeout, unit, scheduler.createWorker(), onDropped));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class DebounceTimedObserver<T>
-    implements Observer<T>, Disposable {
+    static final class DebounceTimedObserver<T> implements Observer<T>, Disposable {
+
         final Observer<? super T> downstream;
+
         final long timeout;
+
         final TimeUnit unit;
+
         final Scheduler.Worker worker;
+
         final Consumer<? super T> onDropped;
 
         Disposable upstream;
@@ -71,91 +76,36 @@ public final class ObservableDebounceTimed<T> extends AbstractObservableWithUpst
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (done) {
-                return;
-            }
-            long idx = index + 1;
-            index = idx;
-
-            DebounceEmitter<T> currentEmitter = timer;
-            if (currentEmitter != null) {
-                currentEmitter.dispose();
-            }
-
-            if (onDropped != null && currentEmitter != null) {
-                try {
-                    onDropped.accept(timer.value);
-                } catch (Throwable ex) {
-                    Exceptions.throwIfFatal(ex);
-                    upstream.dispose();
-                    downstream.onError(ex);
-                    done = true;
-                }
-            }
-
-            DebounceEmitter<T> newEmitter = new DebounceEmitter<>(t, idx, this);
-            timer = newEmitter;
-            newEmitter.setResource(worker.schedule(newEmitter, timeout, unit));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                RxJavaPlugins.onError(t);
-                return;
-            }
-            Disposable d = timer;
-            if (d != null) {
-                d.dispose();
-            }
-            done = true;
-            downstream.onError(t);
-            worker.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-
-            DebounceEmitter<T> d = timer;
-            if (d != null) {
-                d.dispose();
-            }
-
-            if (d != null) {
-                d.run();
-            }
-            downstream.onComplete();
-            worker.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            upstream.dispose();
-            worker.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return worker.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void emit(long idx, T t, DebounceEmitter<T> emitter) {
-            if (idx == index) {
-                downstream.onNext(t);
-                emitter.dispose();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -164,7 +114,9 @@ public final class ObservableDebounceTimed<T> extends AbstractObservableWithUpst
         private static final long serialVersionUID = 6812032969491025141L;
 
         final T value;
+
         final long idx;
+
         final DebounceTimedObserver<T> parent;
 
         final AtomicBoolean once = new AtomicBoolean();
@@ -177,23 +129,21 @@ public final class ObservableDebounceTimed<T> extends AbstractObservableWithUpst
 
         @Override
         public void run() {
-            if (once.compareAndSet(false, true)) {
-                parent.emit(idx, value, this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return get() == DisposableHelper.DISPOSED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void setResource(Disposable d) {
-            DisposableHelper.replace(this, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

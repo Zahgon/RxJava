@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.*;
 import io.reactivex.rxjava3.functions.Consumer;
@@ -48,11 +45,7 @@ public final class FlowableThrottleLatest<T> extends AbstractFlowableWithUpstrea
 
     final Consumer<? super T> onDropped;
 
-    public FlowableThrottleLatest(Flowable<T> source,
-            long timeout, TimeUnit unit,
-            Scheduler scheduler,
-            boolean emitLast,
-            Consumer<? super T> onDropped) {
+    public FlowableThrottleLatest(Flowable<T> source, long timeout, TimeUnit unit, Scheduler scheduler, boolean emitLast, Consumer<? super T> onDropped) {
         super(source);
         this.timeout = timeout;
         this.unit = unit;
@@ -63,12 +56,10 @@ public final class FlowableThrottleLatest<T> extends AbstractFlowableWithUpstrea
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        source.subscribe(new ThrottleLatestSubscriber<>(s, timeout, unit, scheduler.createWorker(), emitLast, onDropped));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class ThrottleLatestSubscriber<T>
-    extends AtomicInteger
-    implements FlowableSubscriber<T>, Subscription, Runnable {
+    static final class ThrottleLatestSubscriber<T> extends AtomicInteger implements FlowableSubscriber<T>, Subscription, Runnable {
 
         private static final long serialVersionUID = -8296689127439125014L;
 
@@ -91,6 +82,7 @@ public final class FlowableThrottleLatest<T> extends AbstractFlowableWithUpstrea
         Subscription upstream;
 
         volatile boolean done;
+
         Throwable error;
 
         volatile boolean cancelled;
@@ -101,11 +93,7 @@ public final class FlowableThrottleLatest<T> extends AbstractFlowableWithUpstrea
 
         boolean timerRunning;
 
-        ThrottleLatestSubscriber(Subscriber<? super T> downstream,
-                long timeout, TimeUnit unit,
-                Scheduler.Worker worker,
-                boolean emitLast,
-                Consumer<? super T> onDropped) {
+        ThrottleLatestSubscriber(Subscriber<? super T> downstream, long timeout, TimeUnit unit, Scheduler.Worker worker, boolean emitLast, Consumer<? super T> onDropped) {
             this.downstream = downstream;
             this.timeout = timeout;
             this.unit = unit;
@@ -118,204 +106,49 @@ public final class FlowableThrottleLatest<T> extends AbstractFlowableWithUpstrea
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(upstream, s)) {
-                upstream = s;
-                downstream.onSubscribe(this);
-                s.request(Long.MAX_VALUE);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            T old = latest.getAndSet(t);
-            if (onDropped != null && old != null) {
-                try {
-                    onDropped.accept(old);
-                } catch (Throwable ex) {
-                    Exceptions.throwIfFatal(ex);
-                    upstream.cancel();
-                    error = ex;
-                    done = true;
-                }
-            }
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            error = t;
-            done = true;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            done = true;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                BackpressureHelper.add(requested, n);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            cancelled = true;
-            upstream.cancel();
-            worker.dispose();
-            if (getAndIncrement() == 0) {
-                clear();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void clear() {
-            if (onDropped != null) {
-                T v = latest.getAndSet(null);
-                if (v != null) {
-                    try {
-                        onDropped.accept(v);
-                    } catch (Throwable ex) {
-                        Exceptions.throwIfFatal(ex);
-                        RxJavaPlugins.onError(ex);
-                    }
-                }
-            } else {
-                latest.lazySet(null);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            timerFired = true;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-
-            AtomicReference<T> latest = this.latest;
-            AtomicLong requested = this.requested;
-            Subscriber<? super T> downstream = this.downstream;
-
-            for (;;) {
-
-                for (;;) {
-                    if (cancelled) {
-                        clear();
-                        return;
-                    }
-
-                    boolean d = done;
-                    Throwable error = this.error;
-
-                    if (d && error != null) {
-                        if (onDropped != null) {
-                            T v = latest.getAndSet(null);
-                            if (v != null) {
-                                try {
-                                    onDropped.accept(v);
-                                } catch (Throwable ex) {
-                                    Exceptions.throwIfFatal(ex);
-                                    error = new CompositeException(error, ex);
-                                }
-                            }
-                        } else {
-                            latest.lazySet(null);
-                        }
-                        downstream.onError(error);
-                        worker.dispose();
-                        return;
-                    }
-
-                    T v = latest.get();
-                    boolean empty = v == null;
-
-                    if (d) {
-                        if (!empty) {
-                            v = latest.getAndSet(null);
-                            if (emitLast) {
-                                long e = emitted;
-                                if (e != requested.get()) {
-                                    emitted = e + 1;
-                                    downstream.onNext(v);
-                                    downstream.onComplete();
-                                } else {
-                                    tryDropAndSignalMBE(v);
-                                }
-                            } else {
-                                if (onDropped != null) {
-                                    try {
-                                        onDropped.accept(v);
-                                    } catch (Throwable ex) {
-                                        Exceptions.throwIfFatal(ex);
-                                        downstream.onError(ex);
-                                        worker.dispose();
-                                        return;
-                                    }
-                                }
-                                downstream.onComplete();
-                            }
-                        } else {
-                            downstream.onComplete();
-                        }
-                        worker.dispose();
-                        return;
-                    }
-
-                    if (empty) {
-                        if (timerFired) {
-                            timerRunning = false;
-                            timerFired = false;
-                        }
-                        break;
-                    }
-
-                    if (!timerRunning || timerFired) {
-                        v = latest.getAndSet(null);
-                        long e = emitted;
-                        if (e != requested.get()) {
-                            downstream.onNext(v);
-                            emitted = e + 1;
-                        } else {
-                            upstream.cancel();
-                            tryDropAndSignalMBE(v);
-                            worker.dispose();
-                            return;
-                        }
-
-                        timerFired = false;
-                        timerRunning = true;
-                        worker.schedule(this, timeout, unit);
-                    } else {
-                        break;
-                    }
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void tryDropAndSignalMBE(T valueToDrop) {
-            Throwable errorToSignal = MissingBackpressureException.createDefault();
-            if (onDropped != null) {
-                try {
-                    onDropped.accept(valueToDrop);
-                } catch (Throwable ex) {
-                    Exceptions.throwIfFatal(ex);
-                    errorToSignal = new CompositeException(errorToSignal, ex);
-                }
-            }
-            downstream.onError(errorToSignal);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.single;
 
 import java.util.*;
-
 import org.reactivestreams.Publisher;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.functions.*;
 
@@ -25,40 +22,46 @@ import io.reactivex.rxjava3.functions.*;
  */
 public final class SingleInternalHelper {
 
-    /** Utility class. */
+    /**
+     * Utility class.
+     */
     private SingleInternalHelper() {
         throw new IllegalStateException("No instances!");
     }
 
     enum NoSuchElementSupplier implements Supplier<NoSuchElementException> {
+
         INSTANCE;
 
         @Override
         public NoSuchElementException get() {
-            return new NoSuchElementException();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     public static Supplier<NoSuchElementException> emptyThrower() {
-        return NoSuchElementSupplier.INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("rawtypes")
     enum ToFlowable implements Function<SingleSource, Publisher> {
+
         INSTANCE;
+
         @SuppressWarnings("unchecked")
         @Override
         public Publisher apply(SingleSource v) {
-            return new SingleToFlowable(v);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @SuppressWarnings({ "rawtypes", "unchecked" })
     public static <T> Function<SingleSource<? extends T>, Publisher<? extends T>> toFlowable() {
-        return (Function)ToFlowable.INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class ToFlowableIterator<T> implements Iterator<Flowable<T>> {
+
         private final Iterator<? extends SingleSource<? extends T>> sit;
 
         ToFlowableIterator(Iterator<? extends SingleSource<? extends T>> sit) {
@@ -67,17 +70,17 @@ public final class SingleInternalHelper {
 
         @Override
         public boolean hasNext() {
-            return sit.hasNext();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Flowable<T> next() {
-            return new SingleToFlowable<>(sit.next());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void remove() {
-            throw new UnsupportedOperationException();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -91,11 +94,11 @@ public final class SingleInternalHelper {
 
         @Override
         public Iterator<Flowable<T>> iterator() {
-            return new ToFlowableIterator<>(sources.iterator());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     public static <T> Iterable<? extends Flowable<T>> iterableToFlowable(final Iterable<? extends SingleSource<? extends T>> sources) {
-        return new ToFlowableIterable<>(sources);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

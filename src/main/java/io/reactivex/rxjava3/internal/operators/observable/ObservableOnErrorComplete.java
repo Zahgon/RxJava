@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.core.*;
@@ -22,7 +21,7 @@ import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
 /**
  * Emits an onComplete if the source emits an onError and the predicate returns true for
  * that Throwable.
- * 
+ *
  * @param <T> the value type
  * @since 3.0.0
  */
@@ -30,19 +29,17 @@ public final class ObservableOnErrorComplete<T> extends AbstractObservableWithUp
 
     final Predicate<? super Throwable> predicate;
 
-    public ObservableOnErrorComplete(ObservableSource<T> source,
-            Predicate<? super Throwable> predicate) {
+    public ObservableOnErrorComplete(ObservableSource<T> source, Predicate<? super Throwable> predicate) {
         super(source);
         this.predicate = predicate;
     }
 
     @Override
     protected void subscribeActual(Observer<? super T> observer) {
-        source.subscribe(new OnErrorCompleteObserver<>(observer, predicate));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static final class OnErrorCompleteObserver<T>
-    implements Observer<T>, Disposable {
+    public static final class OnErrorCompleteObserver<T> implements Observer<T>, Disposable {
 
         final Observer<? super T> downstream;
 
@@ -57,50 +54,32 @@ public final class ObservableOnErrorComplete<T> extends AbstractObservableWithUp
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T value) {
-            downstream.onNext(value);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            boolean b;
-
-            try {
-                b = predicate.test(e);
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                downstream.onError(new CompositeException(e, ex));
-                return;
-            }
-
-            if (b) {
-                downstream.onComplete();
-            } else {
-                downstream.onError(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            upstream.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

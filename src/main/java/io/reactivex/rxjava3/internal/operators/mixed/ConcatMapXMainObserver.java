@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.mixed;
 
 import java.util.concurrent.atomic.AtomicInteger;
-
 import io.reactivex.rxjava3.core.Observer;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
@@ -30,8 +28,7 @@ import io.reactivex.rxjava3.operators.SpscLinkedArrayQueue;
  * @param <T> the upstream value type
  * @since 3.0.10
  */
-public abstract class ConcatMapXMainObserver<T> extends AtomicInteger
-implements Observer<T>, Disposable {
+public abstract class ConcatMapXMainObserver<T> extends AtomicInteger implements Observer<T>, Disposable {
 
     private static final long serialVersionUID = -3214213361171757852L;
 
@@ -57,82 +54,36 @@ implements Observer<T>, Disposable {
 
     @Override
     public final void onSubscribe(Disposable d) {
-        if (DisposableHelper.validate(upstream, d)) {
-            upstream = d;
-            if (d instanceof QueueDisposable) {
-                @SuppressWarnings("unchecked")
-                QueueDisposable<T> qd = (QueueDisposable<T>)d;
-                int mode = qd.requestFusion(QueueFuseable.ANY | QueueFuseable.BOUNDARY);
-                if (mode == QueueFuseable.SYNC) {
-                    queue = qd;
-                    done = true;
-
-                    onSubscribeDownstream();
-
-                    drain();
-                    return;
-                }
-                else if (mode == QueueFuseable.ASYNC) {
-                    queue = qd;
-
-                    onSubscribeDownstream();
-
-                    return;
-                }
-            }
-
-            queue = new SpscLinkedArrayQueue<>(prefetch);
-            onSubscribeDownstream();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final void onNext(T t) {
-        // In async fusion mode, t is a drain indicator
-        if (t != null) {
-            queue.offer(t);
-        }
-        drain();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final void onError(Throwable t) {
-        if (errors.tryAddThrowableOrReport(t)) {
-            if (errorMode == ErrorMode.IMMEDIATE) {
-                disposeInner();
-            }
-            done = true;
-            drain();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final void onComplete() {
-        done = true;
-        drain();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final void dispose() {
-        disposed = true;
-        upstream.dispose();
-        disposeInner();
-        errors.tryTerminateAndReport();
-        if (getAndIncrement() == 0) {
-            queue.clear();
-            clearValue();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final boolean isDisposed() {
-        return disposed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Override this to clear values when the downstream disposes.
-     */
     void clearValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

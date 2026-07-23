@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.core.*;
@@ -28,15 +27,16 @@ public final class ObservableIgnoreElementsCompletable<T> extends Completable im
 
     @Override
     public void subscribeActual(final CompletableObserver t) {
-        source.subscribe(new IgnoreObservable<>(t));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Observable<T> fuseToObservable() {
-        return RxJavaPlugins.onAssembly(new ObservableIgnoreElements<>(source));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class IgnoreObservable<T> implements Observer<T>, Disposable {
+
         final CompletableObserver downstream;
 
         Disposable upstream;
@@ -47,34 +47,32 @@ public final class ObservableIgnoreElementsCompletable<T> extends Completable im
 
         @Override
         public void onSubscribe(Disposable d) {
-            this.upstream = d;
-            downstream.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T v) {
-            // deliberately ignored
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            downstream.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            upstream.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 }

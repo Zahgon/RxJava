@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.exceptions;
 
 /**
@@ -44,13 +43,7 @@ public final class MissingBackpressureException extends RuntimeException {
         super(message);
     }
 
-    /**
-     * Constructs a new {@code MissingBackpressureException} with the
-     * default message {@value #DEFAULT_MESSAGE}.
-     * @return the new {@code MissingBackpressureException} instance.
-     * @since 3.1.6
-     */
     public static MissingBackpressureException createDefault() {
-        return new MissingBackpressureException(DEFAULT_MESSAGE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.maybe;
 
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
@@ -39,14 +37,13 @@ public final class MaybeTimer extends Maybe<Long> {
 
     @Override
     protected void subscribeActual(final MaybeObserver<? super Long> observer) {
-        TimerDisposable parent = new TimerDisposable(observer);
-        observer.onSubscribe(parent);
-        parent.setFuture(scheduler.scheduleDirect(parent, delay, unit));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class TimerDisposable extends AtomicReference<Disposable> implements Disposable, Runnable {
 
         private static final long serialVersionUID = 2875964065294031672L;
+
         final MaybeObserver<? super Long> downstream;
 
         TimerDisposable(final MaybeObserver<? super Long> downstream) {
@@ -55,21 +52,21 @@ public final class MaybeTimer extends Maybe<Long> {
 
         @Override
         public void run() {
-            downstream.onSuccess(0L);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return DisposableHelper.isDisposed(get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void setFuture(Disposable d) {
-            DisposableHelper.replace(this, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

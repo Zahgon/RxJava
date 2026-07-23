@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.single;
 
 import io.reactivex.rxjava3.core.*;
@@ -19,14 +18,14 @@ import io.reactivex.rxjava3.exceptions.*;
 import io.reactivex.rxjava3.functions.Function;
 
 public final class SingleOnErrorReturn<T> extends Single<T> {
+
     final SingleSource<? extends T> source;
 
     final Function<? super Throwable, ? extends T> valueSupplier;
 
     final T value;
 
-    public SingleOnErrorReturn(SingleSource<? extends T> source,
-            Function<? super Throwable, ? extends T> valueSupplier, T value) {
+    public SingleOnErrorReturn(SingleSource<? extends T> source, Function<? super Throwable, ? extends T> valueSupplier, T value) {
         this.source = source;
         this.valueSupplier = valueSupplier;
         this.value = value;
@@ -34,8 +33,7 @@ public final class SingleOnErrorReturn<T> extends Single<T> {
 
     @Override
     protected void subscribeActual(final SingleObserver<? super T> observer) {
-
-        source.subscribe(new OnErrorReturn(observer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final class OnErrorReturn implements SingleObserver<T> {
@@ -48,39 +46,17 @@ public final class SingleOnErrorReturn<T> extends Single<T> {
 
         @Override
         public void onError(Throwable e) {
-            T v;
-
-            if (valueSupplier != null) {
-                try {
-                    v = valueSupplier.apply(e);
-                } catch (Throwable ex) {
-                    Exceptions.throwIfFatal(ex);
-                    observer.onError(new CompositeException(e, ex));
-                    return;
-                }
-            } else {
-                v = value;
-            }
-
-            if (v == null) {
-                NullPointerException npe = new NullPointerException("Value supplied was null");
-                npe.initCause(e);
-                observer.onError(npe);
-                return;
-            }
-
-            observer.onSuccess(v);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            observer.onSubscribe(d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            observer.onSuccess(value);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 }

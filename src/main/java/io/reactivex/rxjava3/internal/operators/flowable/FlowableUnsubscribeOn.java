@@ -10,19 +10,18 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.concurrent.atomic.AtomicBoolean;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
 public final class FlowableUnsubscribeOn<T> extends AbstractFlowableWithUpstream<T, T> {
+
     final Scheduler scheduler;
+
     public FlowableUnsubscribeOn(Flowable<T> source, Scheduler scheduler) {
         super(source);
         this.scheduler = scheduler;
@@ -30,7 +29,7 @@ public final class FlowableUnsubscribeOn<T> extends AbstractFlowableWithUpstream
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        source.subscribe(new UnsubscribeSubscriber<>(s, scheduler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class UnsubscribeSubscriber<T> extends AtomicBoolean implements FlowableSubscriber<T>, Subscription {
@@ -38,6 +37,7 @@ public final class FlowableUnsubscribeOn<T> extends AbstractFlowableWithUpstream
         private static final long serialVersionUID = 1015244841293359600L;
 
         final Subscriber<? super T> downstream;
+
         final Scheduler scheduler;
 
         Subscription upstream;
@@ -49,51 +49,39 @@ public final class FlowableUnsubscribeOn<T> extends AbstractFlowableWithUpstream
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (!get()) {
-                downstream.onNext(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (get()) {
-                RxJavaPlugins.onError(t);
-                return;
-            }
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (!get()) {
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            upstream.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            if (compareAndSet(false, true)) {
-                scheduler.scheduleDirect(new Cancellation());
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final class Cancellation implements Runnable {
+
             @Override
             public void run() {
-                upstream.cancel();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

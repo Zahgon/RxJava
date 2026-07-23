@@ -10,17 +10,14 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import org.reactivestreams.Subscriber;
-
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.functions.Supplier;
 import io.reactivex.rxjava3.internal.subscriptions.DeferredScalarSubscription;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
-
 import java.util.Objects;
 
 /**
@@ -38,27 +35,11 @@ public final class FlowableFromSupplier<T> extends Flowable<T> implements Suppli
 
     @Override
     public void subscribeActual(Subscriber<? super T> s) {
-        DeferredScalarSubscription<T> deferred = new DeferredScalarSubscription<>(s);
-        s.onSubscribe(deferred);
-
-        T t;
-        try {
-            t = Objects.requireNonNull(supplier.get(), "The supplier returned a null value");
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-            if (deferred.isCancelled()) {
-                RxJavaPlugins.onError(ex);
-            } else {
-                s.onError(ex);
-            }
-            return;
-        }
-
-        deferred.complete(t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T get() throws Throwable {
-        return Objects.requireNonNull(supplier.get(), "The supplier returned a null value");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

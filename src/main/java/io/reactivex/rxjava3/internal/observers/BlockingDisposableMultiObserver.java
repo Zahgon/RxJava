@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.observers;
 
 import java.util.concurrent.CountDownLatch;
-
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -28,11 +26,10 @@ import io.reactivex.rxjava3.internal.util.BlockingHelper;
  * @param <T> the element type of the source
  * @since 3.0.0
  */
-public final class BlockingDisposableMultiObserver<T>
-extends CountDownLatch
-implements MaybeObserver<T>, SingleObserver<T>, CompletableObserver, Disposable {
+public final class BlockingDisposableMultiObserver<T> extends CountDownLatch implements MaybeObserver<T>, SingleObserver<T>, CompletableObserver, Disposable {
 
     T value;
+
     Throwable error;
 
     final SequentialDisposable upstream;
@@ -44,111 +41,43 @@ implements MaybeObserver<T>, SingleObserver<T>, CompletableObserver, Disposable 
 
     @Override
     public void dispose() {
-        upstream.dispose();
-        countDown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isDisposed() {
-        return upstream.isDisposed();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSubscribe(@NonNull Disposable d) {
-        DisposableHelper.setOnce(upstream, d);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSuccess(@NonNull T t) {
-        this.value = t;
-        upstream.lazySet(Disposable.disposed());
-        countDown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(@NonNull Throwable e) {
-        this.error = e;
-        upstream.lazySet(Disposable.disposed());
-        countDown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        upstream.lazySet(Disposable.disposed());
-        countDown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void blockingConsume(CompletableObserver observer) {
-        if (getCount() != 0) {
-            try {
-                BlockingHelper.verifyNonBlocking();
-                await();
-            } catch (InterruptedException ex) {
-                dispose();
-                observer.onError(ex);
-                return;
-            }
-        }
-        if (isDisposed()) {
-            return;
-        }
-
-        Throwable ex = error;
-        if (ex != null) {
-            observer.onError(ex);
-        } else {
-            observer.onComplete();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void blockingConsume(SingleObserver<? super T> observer) {
-        if (getCount() != 0) {
-            try {
-                BlockingHelper.verifyNonBlocking();
-                await();
-            } catch (InterruptedException ex) {
-                dispose();
-                observer.onError(ex);
-                return;
-            }
-        }
-        if (isDisposed()) {
-            return;
-        }
-
-        Throwable ex = error;
-        if (ex != null) {
-            observer.onError(ex);
-        } else {
-            observer.onSuccess(value);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void blockingConsume(MaybeObserver<? super T> observer) {
-        if (getCount() != 0) {
-            try {
-                BlockingHelper.verifyNonBlocking();
-                await();
-            } catch (InterruptedException ex) {
-                dispose();
-                observer.onError(ex);
-                return;
-            }
-        }
-        if (isDisposed()) {
-            return;
-        }
-
-        Throwable ex = error;
-        if (ex != null) {
-            observer.onError(ex);
-        } else {
-            T v = value;
-            if (v == null) {
-                observer.onComplete();
-            } else {
-                observer.onSuccess(v);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

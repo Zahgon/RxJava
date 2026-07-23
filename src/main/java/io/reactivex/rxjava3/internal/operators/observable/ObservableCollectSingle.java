@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.core.*;
@@ -20,7 +19,6 @@ import io.reactivex.rxjava3.functions.*;
 import io.reactivex.rxjava3.internal.disposables.*;
 import io.reactivex.rxjava3.internal.fuseable.FuseToObservable;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
-
 import java.util.Objects;
 
 public final class ObservableCollectSingle<T, U> extends Single<U> implements FuseToObservable<U> {
@@ -28,10 +26,10 @@ public final class ObservableCollectSingle<T, U> extends Single<U> implements Fu
     final ObservableSource<T> source;
 
     final Supplier<? extends U> initialSupplier;
+
     final BiConsumer<? super U, ? super T> collector;
 
-    public ObservableCollectSingle(ObservableSource<T> source,
-            Supplier<? extends U> initialSupplier, BiConsumer<? super U, ? super T> collector) {
+    public ObservableCollectSingle(ObservableSource<T> source, Supplier<? extends U> initialSupplier, BiConsumer<? super U, ? super T> collector) {
         this.source = source;
         this.initialSupplier = initialSupplier;
         this.collector = collector;
@@ -39,26 +37,20 @@ public final class ObservableCollectSingle<T, U> extends Single<U> implements Fu
 
     @Override
     protected void subscribeActual(SingleObserver<? super U> t) {
-        U u;
-        try {
-            u = Objects.requireNonNull(initialSupplier.get(), "The initialSupplier returned a null value");
-        } catch (Throwable e) {
-            Exceptions.throwIfFatal(e);
-            EmptyDisposable.error(e, t);
-            return;
-        }
-
-        source.subscribe(new CollectObserver<>(t, u, collector));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Observable<U> fuseToObservable() {
-        return RxJavaPlugins.onAssembly(new ObservableCollect<>(source, initialSupplier, collector));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class CollectObserver<T, U> implements Observer<T>, Disposable {
+
         final SingleObserver<? super U> downstream;
+
         final BiConsumer<? super U, ? super T> collector;
+
         final U u;
 
         Disposable upstream;
@@ -73,53 +65,32 @@ public final class ObservableCollectSingle<T, U> extends Single<U> implements Fu
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            upstream.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (done) {
-                return;
-            }
-            try {
-                collector.accept(u, t);
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                upstream.dispose();
-                onError(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                RxJavaPlugins.onError(t);
-                return;
-            }
-            done = true;
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-            downstream.onSuccess(u);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

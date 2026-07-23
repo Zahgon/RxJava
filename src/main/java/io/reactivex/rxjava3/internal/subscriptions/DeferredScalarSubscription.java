@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.subscriptions;
 
 import org.reactivestreams.Subscriber;
-
 import io.reactivex.rxjava3.annotations.*;
 
 /**
@@ -37,29 +35,54 @@ public class DeferredScalarSubscription<@NonNull T> extends BasicIntQueueSubscri
 
     private static final long serialVersionUID = -2151279923272604993L;
 
-    /** The Subscriber to emit the value to. */
+    /**
+     * The Subscriber to emit the value to.
+     */
     protected final Subscriber<? super T> downstream;
 
-    /** The value is stored here if there is no request yet or in fusion mode. */
+    /**
+     * The value is stored here if there is no request yet or in fusion mode.
+     */
     protected T value;
 
-    /** Indicates this Subscription has no value and not requested yet. */
+    /**
+     * Indicates this Subscription has no value and not requested yet.
+     */
     static final int NO_REQUEST_NO_VALUE = 0;
-    /** Indicates this Subscription has a value but not requested yet. */
+
+    /**
+     * Indicates this Subscription has a value but not requested yet.
+     */
     static final int NO_REQUEST_HAS_VALUE = 1;
-    /** Indicates this Subscription has been requested but there is no value yet. */
+
+    /**
+     * Indicates this Subscription has been requested but there is no value yet.
+     */
     static final int HAS_REQUEST_NO_VALUE = 2;
-    /** Indicates this Subscription has both request and value. */
+
+    /**
+     * Indicates this Subscription has both request and value.
+     */
     static final int HAS_REQUEST_HAS_VALUE = 3;
 
-    /** Indicates the Subscription has been cancelled. */
+    /**
+     * Indicates the Subscription has been cancelled.
+     */
     static final int CANCELLED = 4;
 
-    /** Indicates this Subscription is in fusion mode and is currently empty. */
+    /**
+     * Indicates this Subscription is in fusion mode and is currently empty.
+     */
     static final int FUSED_EMPTY = 8;
-    /** Indicates this Subscription is in fusion mode and has a value. */
+
+    /**
+     * Indicates this Subscription is in fusion mode and has a value.
+     */
     static final int FUSED_READY = 16;
-    /** Indicates this Subscription is in fusion mode and its value has been consumed. */
+
+    /**
+     * Indicates this Subscription is in fusion mode and its value has been consumed.
+     */
     static final int FUSED_CONSUMED = 32;
 
     /**
@@ -72,134 +95,44 @@ public class DeferredScalarSubscription<@NonNull T> extends BasicIntQueueSubscri
 
     @Override
     public final void request(long n) {
-        if (SubscriptionHelper.validate(n)) {
-            for (;;) {
-                int state = get();
-                // if the any bits 1-31 are set, we are either in fusion mode (FUSED_*)
-                // or request has been called (HAS_REQUEST_*)
-                if ((state & ~NO_REQUEST_HAS_VALUE) != 0) {
-                    return;
-                }
-                if (state == NO_REQUEST_HAS_VALUE) {
-                    if (compareAndSet(NO_REQUEST_HAS_VALUE, HAS_REQUEST_HAS_VALUE)) {
-                        T v = value;
-                        if (v != null) {
-                            value = null;
-                            Subscriber<? super T> a = downstream;
-                            a.onNext(v);
-                            if (get() != CANCELLED) {
-                                a.onComplete();
-                            }
-                        }
-                    }
-                    return;
-                }
-                if (compareAndSet(NO_REQUEST_NO_VALUE, HAS_REQUEST_NO_VALUE)) {
-                    return;
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Completes this subscription by indicating the given value should
-     * be emitted when the first request arrives.
-     * <p>Make sure this is called exactly once.
-     * @param v the value to signal, not null (not validated)
-     */
     public final void complete(T v) {
-        int state = get();
-        for (;;) {
-            if (state == FUSED_EMPTY) {
-                value = v;
-                lazySet(FUSED_READY);
-
-                Subscriber<? super T> a = downstream;
-                a.onNext(null);
-                if (get() != CANCELLED) {
-                    a.onComplete();
-                }
-                return;
-            }
-
-            // if state is >= CANCELLED or bit zero is set (*_HAS_VALUE) case, return
-            if ((state & ~HAS_REQUEST_NO_VALUE) != 0) {
-                return;
-            }
-
-            if (state == HAS_REQUEST_NO_VALUE) {
-                lazySet(HAS_REQUEST_HAS_VALUE);
-                Subscriber<? super T> a = downstream;
-                a.onNext(v);
-                if (get() != CANCELLED) {
-                    a.onComplete();
-                }
-                return;
-            }
-            value = v;
-            if (compareAndSet(NO_REQUEST_NO_VALUE, NO_REQUEST_HAS_VALUE)) {
-                return;
-            }
-            state = get();
-            if (state == CANCELLED) {
-                value = null;
-                return;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final int requestFusion(int mode) {
-        if ((mode & ASYNC) != 0) {
-            lazySet(FUSED_EMPTY);
-            return ASYNC;
-        }
-        return NONE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public final T poll() {
-        if (get() == FUSED_READY) {
-            lazySet(FUSED_CONSUMED);
-            T v = value;
-            value = null;
-            return v;
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final boolean isEmpty() {
-        return get() != FUSED_READY;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final void clear() {
-        lazySet(FUSED_CONSUMED);
-        value = null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void cancel() {
-        set(CANCELLED);
-        value = null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this Subscription has been cancelled.
-     * @return true if this Subscription has been cancelled
-     */
     public final boolean isCancelled() {
-        return get() == CANCELLED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Atomically sets a cancelled state and returns true if
-     * the current thread did it successfully.
-     * @return true if the current thread cancelled
-     */
     public final boolean tryCancel() {
-        return getAndSet(CANCELLED) != CANCELLED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

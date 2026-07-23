@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.single;
 
 import java.util.Objects;
 import java.util.concurrent.Callable;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.*;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -31,28 +29,6 @@ public final class SingleFromCallable<T> extends Single<T> {
 
     @Override
     protected void subscribeActual(SingleObserver<? super T> observer) {
-        Disposable d = Disposable.empty();
-        observer.onSubscribe(d);
-
-        if (d.isDisposed()) {
-            return;
-        }
-        T value;
-
-        try {
-            value = Objects.requireNonNull(callable.call(), "The callable returned a null value");
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-            if (!d.isDisposed()) {
-                observer.onError(ex);
-            } else {
-                RxJavaPlugins.onError(ex);
-            }
-            return;
-        }
-
-        if (!d.isDisposed()) {
-            observer.onSuccess(value);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

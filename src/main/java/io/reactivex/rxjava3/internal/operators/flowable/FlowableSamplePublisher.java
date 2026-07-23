@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.MissingBackpressureException;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
@@ -24,7 +21,9 @@ import io.reactivex.rxjava3.internal.util.BackpressureHelper;
 import io.reactivex.rxjava3.subscribers.SerializedSubscriber;
 
 public final class FlowableSamplePublisher<T> extends Flowable<T> {
+
     final Publisher<T> source;
+
     final Publisher<?> other;
 
     final boolean emitLast;
@@ -37,12 +36,7 @@ public final class FlowableSamplePublisher<T> extends Flowable<T> {
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        SerializedSubscriber<T> serial = new SerializedSubscriber<>(s);
-        if (emitLast) {
-            source.subscribe(new SampleMainEmitLast<>(serial, other));
-        } else {
-            source.subscribe(new SampleMainNoLast<>(serial, other));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     abstract static class SamplePublisherSubscriber<T> extends AtomicReference<T> implements FlowableSubscriber<T>, Subscription {
@@ -50,6 +44,7 @@ public final class FlowableSamplePublisher<T> extends Flowable<T> {
         private static final long serialVersionUID = -3517602651313910099L;
 
         final Subscriber<? super T> downstream;
+
         final Publisher<?> sampler;
 
         final AtomicLong requested = new AtomicLong();
@@ -65,73 +60,48 @@ public final class FlowableSamplePublisher<T> extends Flowable<T> {
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-                downstream.onSubscribe(this);
-                if (other.get() == null) {
-                    sampler.subscribe(new SamplerSubscriber<>(this));
-                    s.request(Long.MAX_VALUE);
-                }
-            }
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            lazySet(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            SubscriptionHelper.cancel(other);
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            SubscriptionHelper.cancel(other);
-            completion();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void setOther(Subscription o) {
-            SubscriptionHelper.setOnce(other, o, Long.MAX_VALUE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                BackpressureHelper.add(requested, n);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            SubscriptionHelper.cancel(other);
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void error(Throwable e) {
-            upstream.cancel();
-            downstream.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void complete() {
-            upstream.cancel();
-            completion();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void emit() {
-            T value = getAndSet(null);
-            if (value != null) {
-                long r = requested.get();
-                if (r != 0L) {
-                    downstream.onNext(value);
-                    BackpressureHelper.produced(requested, 1);
-                } else {
-                    cancel();
-                    downstream.onError(MissingBackpressureException.createDefault());
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void completion();
@@ -140,30 +110,31 @@ public final class FlowableSamplePublisher<T> extends Flowable<T> {
     }
 
     static final class SamplerSubscriber<T> implements FlowableSubscriber<Object> {
+
         final SamplePublisherSubscriber<T> parent;
+
         SamplerSubscriber(SamplePublisherSubscriber<T> parent) {
             this.parent = parent;
-
         }
 
         @Override
         public void onSubscribe(Subscription s) {
-            parent.setOther(s);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(Object t) {
-            parent.run();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            parent.error(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            parent.complete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -177,12 +148,12 @@ public final class FlowableSamplePublisher<T> extends Flowable<T> {
 
         @Override
         void completion() {
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void run() {
-            emit();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -201,25 +172,12 @@ public final class FlowableSamplePublisher<T> extends Flowable<T> {
 
         @Override
         void completion() {
-            done = true;
-            if (wip.getAndIncrement() == 0) {
-                emit();
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void run() {
-            if (wip.getAndIncrement() == 0) {
-                do {
-                    boolean d = done;
-                    emit();
-                    if (d) {
-                        downstream.onComplete();
-                        return;
-                    }
-                } while (wip.decrementAndGet() != 0);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

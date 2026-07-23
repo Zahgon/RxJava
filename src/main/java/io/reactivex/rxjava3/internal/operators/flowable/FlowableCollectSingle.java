@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import org.reactivestreams.Subscription;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -23,7 +21,6 @@ import io.reactivex.rxjava3.internal.disposables.EmptyDisposable;
 import io.reactivex.rxjava3.internal.fuseable.FuseToFlowable;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
-
 import java.util.Objects;
 
 public final class FlowableCollectSingle<T, U> extends Single<U> implements FuseToFlowable<U> {
@@ -31,6 +28,7 @@ public final class FlowableCollectSingle<T, U> extends Single<U> implements Fuse
     final Flowable<T> source;
 
     final Supplier<? extends U> initialSupplier;
+
     final BiConsumer<? super U, ? super T> collector;
 
     public FlowableCollectSingle(Flowable<T> source, Supplier<? extends U> initialSupplier, BiConsumer<? super U, ? super T> collector) {
@@ -41,21 +39,12 @@ public final class FlowableCollectSingle<T, U> extends Single<U> implements Fuse
 
     @Override
     protected void subscribeActual(SingleObserver<? super U> observer) {
-        U u;
-        try {
-            u = Objects.requireNonNull(initialSupplier.get(), "The initialSupplier returned a null value");
-        } catch (Throwable e) {
-            Exceptions.throwIfFatal(e);
-            EmptyDisposable.error(e, observer);
-            return;
-        }
-
-        source.subscribe(new CollectSubscriber<>(observer, u, collector));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Flowable<U> fuseToFlowable() {
-        return RxJavaPlugins.onAssembly(new FlowableCollect<>(source, initialSupplier, collector));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class CollectSubscriber<T, U> implements FlowableSubscriber<T>, Disposable {
@@ -78,57 +67,32 @@ public final class FlowableCollectSingle<T, U> extends Single<U> implements Fuse
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-                downstream.onSubscribe(this);
-                s.request(Long.MAX_VALUE);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (done) {
-                return;
-            }
-            try {
-                collector.accept(u, t);
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                upstream.cancel();
-                onError(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                RxJavaPlugins.onError(t);
-                return;
-            }
-            done = true;
-            upstream = SubscriptionHelper.CANCELLED;
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-            upstream = SubscriptionHelper.CANCELLED;
-            downstream.onSuccess(u);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            upstream.cancel();
-            upstream = SubscriptionHelper.CANCELLED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream == SubscriptionHelper.CANCELLED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

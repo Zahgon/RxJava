@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.schedulers;
 
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.functions.Functions;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
@@ -47,60 +45,24 @@ final class InstantPeriodicTask implements Callable<Void>, Disposable {
 
     @Override
     public Void call() {
-        runner = Thread.currentThread();
-        try {
-            task.run();
-            runner = null;
-            setRest(executor.submit(this));
-        } catch (Throwable ex) {
-            // Exceptions.throwIfFatal(ex); nowhere to go
-            runner = null;
-            RxJavaPlugins.onError(ex);
-            throw ex;
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void dispose() {
-        Future<?> current = first.getAndSet(CANCELLED);
-        if (current != null && current != CANCELLED) {
-            current.cancel(runner != Thread.currentThread());
-        }
-        current = rest.getAndSet(CANCELLED);
-        if (current != null && current != CANCELLED) {
-            current.cancel(runner != Thread.currentThread());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isDisposed() {
-        return first.get() == CANCELLED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void setFirst(Future<?> f) {
-        for (;;) {
-            Future<?> current = first.get();
-            if (current == CANCELLED) {
-                f.cancel(runner != Thread.currentThread());
-                return;
-            }
-            if (first.compareAndSet(current, f)) {
-                return;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void setRest(Future<?> f) {
-        for (;;) {
-            Future<?> current = rest.get();
-            if (current == CANCELLED) {
-                f.cancel(runner != Thread.currentThread());
-                return;
-            }
-            if (rest.compareAndSet(current, f)) {
-                return;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

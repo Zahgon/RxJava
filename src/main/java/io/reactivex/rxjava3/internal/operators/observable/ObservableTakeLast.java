@@ -10,16 +10,15 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.ArrayDeque;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
 
 public final class ObservableTakeLast<T> extends AbstractObservableWithUpstream<T, T> {
+
     final int count;
 
     public ObservableTakeLast(ObservableSource<T> source, int count) {
@@ -29,13 +28,15 @@ public final class ObservableTakeLast<T> extends AbstractObservableWithUpstream<
 
     @Override
     public void subscribeActual(Observer<? super T> t) {
-        source.subscribe(new TakeLastObserver<>(t, count));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class TakeLastObserver<T> extends ArrayDeque<T> implements Observer<T>, Disposable {
 
         private static final long serialVersionUID = 7240042530241604978L;
+
         final Observer<? super T> downstream;
+
         final int count;
 
         Disposable upstream;
@@ -49,52 +50,32 @@ public final class ObservableTakeLast<T> extends AbstractObservableWithUpstream<
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (count == size()) {
-                poll();
-            }
-            offer(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            Observer<? super T> a = downstream;
-            for (;;) {
-                if (cancelled) {
-                    return;
-                }
-                T v = poll();
-                if (v == null) {
-                    a.onComplete();
-                    return;
-                }
-                a.onNext(v);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            if (!cancelled) {
-                cancelled = true;
-                upstream.dispose();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return cancelled;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

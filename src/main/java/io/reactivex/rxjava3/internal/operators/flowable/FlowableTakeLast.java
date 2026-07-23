@@ -10,19 +10,17 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.ArrayDeque;
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
 import io.reactivex.rxjava3.internal.util.BackpressureHelper;
 
 public final class FlowableTakeLast<T> extends AbstractFlowableWithUpstream<T, T> {
+
     final int count;
 
     public FlowableTakeLast(Flowable<T> source, int count) {
@@ -32,17 +30,21 @@ public final class FlowableTakeLast<T> extends AbstractFlowableWithUpstream<T, T
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        source.subscribe(new TakeLastSubscriber<>(s, count));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class TakeLastSubscriber<T> extends ArrayDeque<T> implements FlowableSubscriber<T>, Subscription {
 
         private static final long serialVersionUID = 7240042530241604978L;
+
         final Subscriber<? super T> downstream;
+
         final int count;
 
         Subscription upstream;
+
         volatile boolean done;
+
         volatile boolean cancelled;
 
         final AtomicLong requested = new AtomicLong();
@@ -56,79 +58,36 @@ public final class FlowableTakeLast<T> extends AbstractFlowableWithUpstream<T, T
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-                downstream.onSubscribe(this);
-                s.request(Long.MAX_VALUE);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (count == size()) {
-                poll();
-            }
-            offer(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            done = true;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                BackpressureHelper.add(requested, n);
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            cancelled = true;
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if (wip.getAndIncrement() == 0) {
-                Subscriber<? super T> a = downstream;
-                long r = requested.get();
-                do {
-                    if (cancelled) {
-                        return;
-                    }
-                    if (done) {
-                        long e = 0L;
-
-                        while (e != r) {
-                            if (cancelled) {
-                                return;
-                            }
-                            T v = poll();
-                            if (v == null) {
-                                a.onComplete();
-                                return;
-                            }
-                            a.onNext(v);
-                            e++;
-                        }
-                        if (isEmpty()) {
-                            a.onComplete();
-                            return;
-                        }
-                        if (e != 0L) {
-                            r = BackpressureHelper.produced(requested, e);
-                        }
-                    }
-                } while (wip.decrementAndGet() != 0);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

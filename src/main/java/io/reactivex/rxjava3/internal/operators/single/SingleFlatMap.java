@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.single;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -23,6 +21,7 @@ import io.reactivex.rxjava3.functions.Function;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
 
 public final class SingleFlatMap<T, R> extends Single<R> {
+
     final SingleSource<? extends T> source;
 
     final Function<? super T, ? extends SingleSource<? extends R>> mapper;
@@ -34,61 +33,45 @@ public final class SingleFlatMap<T, R> extends Single<R> {
 
     @Override
     protected void subscribeActual(SingleObserver<? super R> downstream) {
-        source.subscribe(new SingleFlatMapCallback<T, R>(downstream, mapper));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class SingleFlatMapCallback<T, R>
-    extends AtomicReference<Disposable>
-    implements SingleObserver<T>, Disposable {
+    static final class SingleFlatMapCallback<T, R> extends AtomicReference<Disposable> implements SingleObserver<T>, Disposable {
+
         private static final long serialVersionUID = 3258103020495908596L;
 
         final SingleObserver<? super R> downstream;
 
         final Function<? super T, ? extends SingleSource<? extends R>> mapper;
 
-        SingleFlatMapCallback(SingleObserver<? super R> actual,
-                Function<? super T, ? extends SingleSource<? extends R>> mapper) {
+        SingleFlatMapCallback(SingleObserver<? super R> actual, Function<? super T, ? extends SingleSource<? extends R>> mapper) {
             this.downstream = actual;
             this.mapper = mapper;
         }
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return DisposableHelper.isDisposed(get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.setOnce(this, d)) {
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            SingleSource<? extends R> o;
-
-            try {
-                o = Objects.requireNonNull(mapper.apply(value), "The single returned by the mapper is null");
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                downstream.onError(e);
-                return;
-            }
-
-            if (!isDisposed()) {
-                o.subscribe(new FlatMapSingleObserver<R>(this, downstream));
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            downstream.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         static final class FlatMapSingleObserver<R> implements SingleObserver<R> {
@@ -104,17 +87,17 @@ public final class SingleFlatMap<T, R> extends Single<R> {
 
             @Override
             public void onSubscribe(final Disposable d) {
-                DisposableHelper.replace(parent, d);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onSuccess(final R value) {
-                downstream.onSuccess(value);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(final Throwable e) {
-                downstream.onError(e);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

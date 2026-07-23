@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.Collection;
 import java.util.Objects;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -26,9 +24,10 @@ import io.reactivex.rxjava3.internal.queue.MpscLinkedQueue;
 import io.reactivex.rxjava3.internal.util.QueueDrainHelper;
 import io.reactivex.rxjava3.observers.*;
 
-public final class ObservableBufferExactBoundary<T, U extends Collection<? super T>, B>
-extends AbstractObservableWithUpstream<T, U> {
+public final class ObservableBufferExactBoundary<T, U extends Collection<? super T>, B> extends AbstractObservableWithUpstream<T, U> {
+
     final ObservableSource<B> boundary;
+
     final Supplier<U> bufferSupplier;
 
     public ObservableBufferExactBoundary(ObservableSource<T> source, ObservableSource<B> boundary, Supplier<U> bufferSupplier) {
@@ -39,13 +38,13 @@ extends AbstractObservableWithUpstream<T, U> {
 
     @Override
     protected void subscribeActual(Observer<? super U> t) {
-        source.subscribe(new BufferExactBoundaryObserver<>(new SerializedObserver<>(t), bufferSupplier, boundary));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class BufferExactBoundaryObserver<T, U extends Collection<? super T>, B>
-    extends QueueDrainObserver<T, U, U> implements Disposable {
+    static final class BufferExactBoundaryObserver<T, U extends Collection<? super T>, B> extends QueueDrainObserver<T, U, U> implements Disposable {
 
         final Supplier<U> bufferSupplier;
+
         final ObservableSource<B> boundary;
 
         Disposable upstream;
@@ -54,8 +53,7 @@ extends AbstractObservableWithUpstream<T, U> {
 
         U buffer;
 
-        BufferExactBoundaryObserver(Observer<? super U> actual, Supplier<U> bufferSupplier,
-                                             ObservableSource<B> boundary) {
+        BufferExactBoundaryObserver(Observer<? super U> actual, Supplier<U> bufferSupplier, ObservableSource<B> boundary) {
             super(actual, new MpscLinkedQueue<>());
             this.bufferSupplier = bufferSupplier;
             this.boundary = boundary;
@@ -63,120 +61,46 @@ extends AbstractObservableWithUpstream<T, U> {
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-
-                U b;
-
-                try {
-                    b = Objects.requireNonNull(bufferSupplier.get(), "The buffer supplied is null");
-                } catch (Throwable e) {
-                    Exceptions.throwIfFatal(e);
-                    cancelled = true;
-                    d.dispose();
-                    EmptyDisposable.error(e, downstream);
-                    return;
-                }
-
-                buffer = b;
-
-                BufferBoundaryObserver<T, U, B> bs = new BufferBoundaryObserver<>(this);
-                other = bs;
-
-                downstream.onSubscribe(this);
-
-                if (!cancelled) {
-                    boundary.subscribe(bs);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            synchronized (this) {
-                U b = buffer;
-                if (b == null) {
-                    return;
-                }
-                b.add(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            dispose();
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            U b;
-            synchronized (this) {
-                b = buffer;
-                if (b == null) {
-                    return;
-                }
-                buffer = null;
-            }
-            queue.offer(b);
-            done = true;
-            if (enter()) {
-                QueueDrainHelper.drainLoop(queue, downstream, false, this, this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            if (!cancelled) {
-                cancelled = true;
-                other.dispose();
-                upstream.dispose();
-
-                if (enter()) {
-                    queue.clear();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return cancelled;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void next() {
-
-            U next;
-
-            try {
-                next = Objects.requireNonNull(bufferSupplier.get(), "The buffer supplied is null");
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                dispose();
-                downstream.onError(e);
-                return;
-            }
-
-            U b;
-            synchronized (this) {
-                b = buffer;
-                if (b == null) {
-                    return;
-                }
-                buffer = next;
-            }
-
-            fastPathEmit(b, false, this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void accept(Observer<? super U> a, U v) {
-            downstream.onNext(v);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
-    static final class BufferBoundaryObserver<T, U extends Collection<? super T>, B>
-    extends DisposableObserver<B> {
+    static final class BufferBoundaryObserver<T, U extends Collection<? super T>, B> extends DisposableObserver<B> {
+
         final BufferExactBoundaryObserver<T, U, B> parent;
 
         BufferBoundaryObserver(BufferExactBoundaryObserver<T, U, B> parent) {
@@ -185,17 +109,17 @@ extends AbstractObservableWithUpstream<T, U> {
 
         @Override
         public void onNext(B t) {
-            parent.next();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            parent.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            parent.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

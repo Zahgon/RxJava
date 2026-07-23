@@ -10,17 +10,13 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.subscribers;
 
 import static io.reactivex.rxjava3.internal.util.ExceptionHelper.timeoutMessage;
-
 import java.util.NoSuchElementException;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicReference;
-
 import org.reactivestreams.Subscription;
-
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.FlowableSubscriber;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
@@ -33,10 +29,10 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  *
  * @param <T> the value type
  */
-public final class FutureSubscriber<T> extends CountDownLatch
-implements FlowableSubscriber<T>, Future<T>, Subscription {
+public final class FutureSubscriber<T> extends CountDownLatch implements FlowableSubscriber<T>, Future<T>, Subscription {
 
     T value;
+
     Throwable error;
 
     final AtomicReference<Subscription> upstream;
@@ -48,120 +44,56 @@ implements FlowableSubscriber<T>, Future<T>, Subscription {
 
     @Override
     public boolean cancel(boolean mayInterruptIfRunning) {
-        for (;;) {
-            Subscription a = upstream.get();
-            if (a == this || a == SubscriptionHelper.CANCELLED) {
-                return false;
-            }
-
-            if (upstream.compareAndSet(a, SubscriptionHelper.CANCELLED)) {
-                if (a != null) {
-                    a.cancel();
-                }
-                countDown();
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isCancelled() {
-        return upstream.get() == SubscriptionHelper.CANCELLED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isDone() {
-        return getCount() == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T get() throws InterruptedException, ExecutionException {
-        if (getCount() != 0) {
-            BlockingHelper.verifyNonBlocking();
-            await();
-        }
-
-        if (isCancelled()) {
-            throw new CancellationException();
-        }
-        Throwable ex = error;
-        if (ex != null) {
-            throw new ExecutionException(ex);
-        }
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T get(long timeout, @NonNull TimeUnit unit) throws InterruptedException, ExecutionException, TimeoutException {
-        if (getCount() != 0) {
-            BlockingHelper.verifyNonBlocking();
-            if (!await(timeout, unit)) {
-                throw new TimeoutException(timeoutMessage(timeout, unit));
-            }
-        }
-
-        if (isCancelled()) {
-            throw new CancellationException();
-        }
-
-        Throwable ex = error;
-        if (ex != null) {
-            throw new ExecutionException(ex);
-        }
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSubscribe(Subscription s) {
-        SubscriptionHelper.setOnce(this.upstream, s, Long.MAX_VALUE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(T t) {
-        if (value != null) {
-            upstream.get().cancel();
-            onError(new IndexOutOfBoundsException("More than one element received"));
-            return;
-        }
-        value = t;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable t) {
-        if (error == null) {
-            Subscription a = upstream.get();
-            if (a != this && a != SubscriptionHelper.CANCELLED
-                    && upstream.compareAndSet(a, this)) {
-                error = t;
-                countDown();
-                return;
-            }
-        }
-        RxJavaPlugins.onError(t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        if (value == null) {
-            onError(new NoSuchElementException("The source is empty"));
-            return;
-        }
-        Subscription a = upstream.get();
-        if (a == this || a == SubscriptionHelper.CANCELLED) {
-            return;
-        }
-        if (upstream.compareAndSet(a, this)) {
-            countDown();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void cancel() {
-        // ignoring as `this` means a finished Subscription only
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void request(long n) {
-        // ignoring as `this` means a finished Subscription only
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

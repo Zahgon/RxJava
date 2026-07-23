@@ -10,18 +10,15 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.parallel;
 
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.functions.*;
 import io.reactivex.rxjava3.internal.subscribers.DeferredScalarSubscriber;
 import io.reactivex.rxjava3.internal.subscriptions.*;
 import io.reactivex.rxjava3.parallel.ParallelFlowable;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
-
 import java.util.Objects;
 
 /**
@@ -38,8 +35,7 @@ public final class ParallelCollect<T, C> extends ParallelFlowable<C> {
 
     final BiConsumer<? super C, ? super T> collector;
 
-    public ParallelCollect(ParallelFlowable<? extends T> source,
-            Supplier<? extends C> initialCollection, BiConsumer<? super C, ? super T> collector) {
+    public ParallelCollect(ParallelFlowable<? extends T> source, Supplier<? extends C> initialCollection, BiConsumer<? super C, ? super T> collector) {
         this.source = source;
         this.initialCollection = initialCollection;
         this.collector = collector;
@@ -47,43 +43,16 @@ public final class ParallelCollect<T, C> extends ParallelFlowable<C> {
 
     @Override
     public void subscribe(Subscriber<? super C>[] subscribers) {
-        subscribers = RxJavaPlugins.onSubscribe(this, subscribers);
-
-        if (!validate(subscribers)) {
-            return;
-        }
-
-        int n = subscribers.length;
-        @SuppressWarnings("unchecked")
-        Subscriber<T>[] parents = new Subscriber[n];
-
-        for (int i = 0; i < n; i++) {
-
-            C initialValue;
-
-            try {
-                initialValue = Objects.requireNonNull(initialCollection.get(), "The initialSupplier returned a null value");
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                reportError(subscribers, ex);
-                return;
-            }
-
-            parents[i] = new ParallelCollectSubscriber<>(subscribers[i], initialValue, collector);
-        }
-
-        source.subscribe(parents);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void reportError(Subscriber<?>[] subscribers, Throwable ex) {
-        for (Subscriber<?> s : subscribers) {
-            EmptySubscription.error(ex, s);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int parallelism() {
-        return source.parallelism();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class ParallelCollectSubscriber<T, C> extends DeferredScalarSubscriber<T, C> {
@@ -96,8 +65,7 @@ public final class ParallelCollect<T, C> extends ParallelFlowable<C> {
 
         boolean done;
 
-        ParallelCollectSubscriber(Subscriber<? super C> subscriber,
-                C initialValue, BiConsumer<? super C, ? super T> collector) {
+        ParallelCollectSubscriber(Subscriber<? super C> subscriber, C initialValue, BiConsumer<? super C, ? super T> collector) {
             super(subscriber);
             this.collection = initialValue;
             this.collector = collector;
@@ -105,56 +73,27 @@ public final class ParallelCollect<T, C> extends ParallelFlowable<C> {
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-
-                downstream.onSubscribe(this);
-
-                s.request(Long.MAX_VALUE);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (done) {
-                return;
-            }
-
-            try {
-                collector.accept(collection, t);
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                cancel();
-                onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                RxJavaPlugins.onError(t);
-                return;
-            }
-            done = true;
-            collection = null;
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-            C c = collection;
-            collection = null;
-            complete(c);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            super.cancel();
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

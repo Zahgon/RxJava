@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import org.reactivestreams.Subscriber;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.internal.subscribers.SinglePostCompleteSubscriber;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
@@ -27,7 +25,7 @@ public final class FlowableMaterialize<T> extends AbstractFlowableWithUpstream<T
 
     @Override
     protected void subscribeActual(Subscriber<? super Notification<T>> s) {
-        source.subscribe(new MaterializeSubscriber<>(s));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class MaterializeSubscriber<T> extends SinglePostCompleteSubscriber<T, Notification<T>> {
@@ -40,25 +38,22 @@ public final class FlowableMaterialize<T> extends AbstractFlowableWithUpstream<T
 
         @Override
         public void onNext(T t) {
-            produced++;
-            downstream.onNext(Notification.createOnNext(t));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            complete(Notification.createOnError(t));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            complete(Notification.createOnComplete());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         protected void onDrop(Notification<T> n) {
-            if (n.isOnError()) {
-                RxJavaPlugins.onError(n.getError());
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

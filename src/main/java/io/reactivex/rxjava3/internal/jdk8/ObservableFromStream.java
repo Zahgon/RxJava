@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.jdk8;
 
 import java.util.*;
 import java.util.stream.Stream;
-
 import io.reactivex.rxjava3.annotations.*;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.core.Observer;
@@ -39,44 +37,15 @@ public final class ObservableFromStream<T> extends Observable<T> {
 
     @Override
     protected void subscribeActual(Observer<? super T> observer) {
-        subscribeStream(observer, stream);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Subscribes to the Stream.
-     * @param <T> the element type of the flow
-     * @param observer the observer to drive
-     * @param stream the sequence to consume
-     */
     public static <T> void subscribeStream(Observer<? super T> observer, Stream<T> stream) {
-        Iterator<T> iterator;
-        try {
-            iterator = stream.iterator();
-
-            if (!iterator.hasNext()) {
-                EmptyDisposable.complete(observer);
-                closeSafely(stream);
-                return;
-            }
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-            EmptyDisposable.error(ex, observer);
-            closeSafely(stream);
-            return;
-        }
-
-        StreamDisposable<T> disposable = new StreamDisposable<>(observer, iterator, stream);
-        observer.onSubscribe(disposable);
-        disposable.run();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static void closeSafely(AutoCloseable c) {
-        try {
-            c.close();
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-            RxJavaPlugins.onError(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class StreamDisposable<T> implements QueueDisposable<T> {
@@ -101,120 +70,47 @@ public final class ObservableFromStream<T> extends Observable<T> {
 
         @Override
         public void dispose() {
-            disposed = true;
-            run();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return disposed;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int mode) {
-            if ((mode & SYNC) != 0) {
-                outputFused = true;
-                return SYNC;
-            }
-            return NONE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean offer(@NonNull T value) {
-            throw new UnsupportedOperationException();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean offer(@NonNull T v1, @NonNull T v2) {
-            throw new UnsupportedOperationException();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Nullable
         @Override
         public T poll() {
-            if (iterator == null) {
-                return null;
-            }
-            if (!once) {
-                once = true;
-            } else {
-                if (!iterator.hasNext()) {
-                    clear();
-                    return null;
-                }
-            }
-            return Objects.requireNonNull(iterator.next(), "The Stream's Iterator.next() returned a null value");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isEmpty() {
-            Iterator<T> it = iterator;
-            if (it != null) {
-                if (!once || it.hasNext()) {
-                    return false;
-                }
-                clear();
-            }
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void clear() {
-            iterator = null;
-            AutoCloseable c = closeable;
-            closeable = null;
-            if (c != null) {
-                closeSafely(c);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void run() {
-            if (outputFused) {
-                return;
-            }
-            Iterator<T> iterator = this.iterator;
-            Observer<? super T> downstream = this.downstream;
-
-            for (;;) {
-                if (disposed) {
-                    clear();
-                    break;
-                }
-
-                T next;
-                try {
-                    next = Objects.requireNonNull(iterator.next(), "The Stream's Iterator.next returned a null value");
-                } catch (Throwable ex) {
-                    Exceptions.throwIfFatal(ex);
-                    downstream.onError(ex);
-                    disposed = true;
-                    continue;
-                }
-
-                if (disposed) {
-                    continue;
-                }
-
-                downstream.onNext(next);
-
-                if (disposed) {
-                    continue;
-                }
-
-                try {
-                    if (iterator.hasNext()) {
-                        continue;
-                    }
-                } catch (Throwable ex) {
-                    Exceptions.throwIfFatal(ex);
-                    downstream.onError(ex);
-                    disposed = true;
-                    continue;
-                }
-
-                downstream.onComplete();
-                disposed = true;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

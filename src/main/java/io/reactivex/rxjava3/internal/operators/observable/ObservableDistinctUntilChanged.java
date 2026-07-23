@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.annotations.Nullable;
@@ -32,7 +31,7 @@ public final class ObservableDistinctUntilChanged<T, K> extends AbstractObservab
 
     @Override
     protected void subscribeActual(Observer<? super T> observer) {
-        source.subscribe(new DistinctUntilChangedObserver<>(observer, keySelector, comparer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class DistinctUntilChangedObserver<T, K> extends BasicFuseableObserver<T, T> {
@@ -45,9 +44,7 @@ public final class ObservableDistinctUntilChanged<T, K> extends AbstractObservab
 
         boolean hasValue;
 
-        DistinctUntilChangedObserver(Observer<? super T> actual,
-                Function<? super T, K> keySelector,
-                BiPredicate<? super K, ? super K> comparer) {
+        DistinctUntilChangedObserver(Observer<? super T> actual, Function<? super T, K> keySelector, BiPredicate<? super K, ? super K> comparer) {
             super(actual);
             this.keySelector = keySelector;
             this.comparer = comparer;
@@ -55,63 +52,18 @@ public final class ObservableDistinctUntilChanged<T, K> extends AbstractObservab
 
         @Override
         public void onNext(T t) {
-            if (done) {
-                return;
-            }
-            if (sourceMode != NONE) {
-                downstream.onNext(t);
-                return;
-            }
-
-            K key;
-
-            try {
-                key = keySelector.apply(t);
-                if (hasValue) {
-                    boolean equal = comparer.test(last, key);
-                    last = key;
-                    if (equal) {
-                        return;
-                    }
-                } else {
-                    hasValue = true;
-                    last = key;
-                }
-            } catch (Throwable ex) {
-               fail(ex);
-               return;
-            }
-
-            downstream.onNext(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int mode) {
-            return transitiveBoundaryFusion(mode);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Nullable
         @Override
         public T poll() throws Throwable {
-            for (;;) {
-                T v = qd.poll();
-                if (v == null) {
-                    return null;
-                }
-                K key = keySelector.apply(v);
-                if (!hasValue) {
-                    hasValue = true;
-                    last = key;
-                    return v;
-                }
-
-                if (!comparer.test(last, key)) {
-                    last = key;
-                    return v;
-                }
-                last = key;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 }

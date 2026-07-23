@@ -10,15 +10,12 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.maybe;
 
 import java.util.Objects;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.Subscriber;
-
 import io.reactivex.rxjava3.annotations.Nullable;
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.*;
@@ -41,33 +38,10 @@ public final class MaybeMergeArray<T> extends Flowable<T> {
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        MaybeSource<? extends T>[] maybes = sources;
-        int n = maybes.length;
-
-        SimpleQueueWithConsumerIndex<Object> queue;
-
-        if (n <= bufferSize()) {
-            queue = new MpscFillOnceSimpleQueue<>(n);
-        } else {
-            queue = new ClqSimpleQueue<>();
-        }
-        MergeMaybeObserver<T> parent = new MergeMaybeObserver<>(s, n, queue);
-
-        s.onSubscribe(parent);
-
-        AtomicThrowable e = parent.errors;
-
-        for (MaybeSource<? extends T> source : maybes) {
-            if (parent.isCancelled() || e.get() != null) {
-                return;
-            }
-
-            source.subscribe(parent);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class MergeMaybeObserver<T>
-    extends BasicIntQueueSubscription<T> implements MaybeObserver<T> {
+    static final class MergeMaybeObserver<T> extends BasicIntQueueSubscription<T> implements MaybeObserver<T> {
 
         private static final long serialVersionUID = -660395290758764731L;
 
@@ -100,199 +74,71 @@ public final class MaybeMergeArray<T> extends Flowable<T> {
 
         @Override
         public int requestFusion(int mode) {
-            if ((mode & ASYNC) != 0) {
-                outputFused = true;
-                return ASYNC;
-            }
-            return NONE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Nullable
         @SuppressWarnings("unchecked")
         @Override
         public T poll() {
-            for (;;) {
-                Object o = queue.poll();
-                if (o != NotificationLite.COMPLETE) {
-                    return (T)o;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isEmpty() {
-            return queue.isEmpty();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void clear() {
-            queue.clear();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                BackpressureHelper.add(requested, n);
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            if (!cancelled) {
-                cancelled = true;
-                set.dispose();
-                if (getAndIncrement() == 0) {
-                    queue.clear();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            set.add(d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            queue.offer(value);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            if (errors.tryAddThrowableOrReport(e)) {
-                set.dispose();
-                queue.offer(NotificationLite.COMPLETE);
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            queue.offer(NotificationLite.COMPLETE);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         boolean isCancelled() {
-            return cancelled;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @SuppressWarnings("unchecked")
         void drainNormal() {
-            int missed = 1;
-            Subscriber<? super T> a = downstream;
-            SimpleQueueWithConsumerIndex<Object> q = queue;
-            long e = consumed;
-
-            for (;;) {
-
-                long r = requested.get();
-
-                while (e != r) {
-                    if (cancelled) {
-                        q.clear();
-                        return;
-                    }
-
-                    Throwable ex = errors.get();
-                    if (ex != null) {
-                        q.clear();
-                        errors.tryTerminateConsumer(downstream);
-                        return;
-                    }
-
-                    if (q.consumerIndex() == sourceCount) {
-                        a.onComplete();
-                        return;
-                    }
-
-                    Object v = q.poll();
-
-                    if (v == null) {
-                        break;
-                    }
-
-                    if (v != NotificationLite.COMPLETE) {
-                        a.onNext((T)v);
-
-                        e++;
-                    }
-                }
-
-                if (e == r) {
-                    Throwable ex = errors.get();
-                    if (ex != null) {
-                        q.clear();
-                        errors.tryTerminateConsumer(downstream);
-                        return;
-                    }
-
-                    while (q.peek() == NotificationLite.COMPLETE) {
-                        q.drop();
-                    }
-
-                    if (q.consumerIndex() == sourceCount) {
-                        a.onComplete();
-                        return;
-                    }
-                }
-
-                consumed = e;
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drainFused() {
-            int missed = 1;
-            Subscriber<? super T> a = downstream;
-            SimpleQueueWithConsumerIndex<Object> q = queue;
-
-            for (;;) {
-                if (cancelled) {
-                    q.clear();
-                    return;
-                }
-                Throwable ex = errors.get();
-                if (ex != null) {
-                    q.clear();
-                    a.onError(ex);
-                    return;
-                }
-
-                boolean d = q.producerIndex() == sourceCount;
-
-                if (!q.isEmpty()) {
-                    a.onNext(null);
-                }
-
-                if (d) {
-                    a.onComplete();
-                    return;
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            if (outputFused) {
-                drainFused();
-            } else {
-                drainNormal();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -311,11 +157,10 @@ public final class MaybeMergeArray<T> extends Flowable<T> {
         int producerIndex();
     }
 
-    static final class MpscFillOnceSimpleQueue<T>
-    extends AtomicReferenceArray<T>
-    implements SimpleQueueWithConsumerIndex<T> {
+    static final class MpscFillOnceSimpleQueue<T> extends AtomicReferenceArray<T> implements SimpleQueueWithConsumerIndex<T> {
 
         private static final long serialVersionUID = -7969063454040569579L;
+
         final AtomicInteger producerIndex;
 
         int consumerIndex;
@@ -327,75 +172,48 @@ public final class MaybeMergeArray<T> extends Flowable<T> {
 
         @Override
         public boolean offer(T value) {
-            Objects.requireNonNull(value, "value is null");
-            int idx = producerIndex.getAndIncrement();
-            if (idx < length()) {
-                lazySet(idx, value);
-                return true;
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean offer(T v1, T v2) {
-            throw new UnsupportedOperationException();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Nullable
         @Override
         public T poll() {
-            int ci = consumerIndex;
-            if (ci == length()) {
-                return null;
-            }
-            AtomicInteger pi = producerIndex;
-            for (;;) {
-                T v = get(ci);
-                if (v != null) {
-                    consumerIndex = ci + 1;
-                    lazySet(ci, null);
-                    return v;
-                }
-                if (pi.get() == ci) {
-                    return null;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public T peek() {
-            int ci = consumerIndex;
-            if (ci == length()) {
-                return null;
-            }
-            return get(ci);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void drop() {
-            int ci = consumerIndex;
-            lazySet(ci, null);
-            consumerIndex = ci + 1;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isEmpty() {
-            return consumerIndex == producerIndex();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void clear() {
-            while (poll() != null && !isEmpty()) { }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int consumerIndex() {
-            return consumerIndex;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int producerIndex() {
-            return producerIndex.get();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -413,38 +231,33 @@ public final class MaybeMergeArray<T> extends Flowable<T> {
 
         @Override
         public boolean offer(T v1, T v2) {
-            throw new UnsupportedOperationException();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean offer(T e) {
-            producerIndex.getAndIncrement();
-            return super.offer(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Nullable
         @Override
         public T poll() {
-            T v = super.poll();
-            if (v != null) {
-                consumerIndex++;
-            }
-            return v;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int consumerIndex() {
-            return consumerIndex;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int producerIndex() {
-            return producerIndex.get();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void drop() {
-            poll();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.mixed;
 
 import java.util.concurrent.atomic.AtomicInteger;
-
 import org.reactivestreams.Subscription;
-
 import io.reactivex.rxjava3.core.FlowableSubscriber;
 import io.reactivex.rxjava3.exceptions.*;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
@@ -32,8 +29,7 @@ import io.reactivex.rxjava3.operators.SpscArrayQueue;
  * @param <T> the upstream value type
  * @since 3.0.10
  */
-public abstract class ConcatMapXMainSubscriber<T> extends AtomicInteger
-implements FlowableSubscriber<T> {
+public abstract class ConcatMapXMainSubscriber<T> extends AtomicInteger implements FlowableSubscriber<T> {
 
     private static final long serialVersionUID = -3214213361171757852L;
 
@@ -61,83 +57,30 @@ implements FlowableSubscriber<T> {
 
     @Override
     public final void onSubscribe(Subscription s) {
-        if (SubscriptionHelper.validate(upstream, s)) {
-            upstream = s;
-            if (s instanceof QueueSubscription) {
-                @SuppressWarnings("unchecked")
-                QueueSubscription<T> qs = (QueueSubscription<T>)s;
-                int mode = qs.requestFusion(QueueFuseable.ANY | QueueFuseable.BOUNDARY);
-                if (mode == QueueFuseable.SYNC) {
-                    queue = qs;
-                    syncFused = true;
-                    done = true;
-
-                    onSubscribeDownstream();
-
-                    drain();
-                    return;
-                }
-                else if (mode == QueueFuseable.ASYNC) {
-                    queue = qs;
-
-                    onSubscribeDownstream();
-
-                    upstream.request(prefetch);
-                    return;
-                }
-            }
-
-            queue = new SpscArrayQueue<>(prefetch);
-            onSubscribeDownstream();
-            upstream.request(prefetch);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final void onNext(T t) {
-        // In async fusion mode, t is a drain indicator
-        if (t != null) {
-            if (!queue.offer(t)) {
-                upstream.cancel();
-                onError(new QueueOverflowException());
-                return;
-            }
-        }
-        drain();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final void onError(Throwable t) {
-        if (errors.tryAddThrowableOrReport(t)) {
-            if (errorMode == ErrorMode.IMMEDIATE) {
-                disposeInner();
-            }
-            done = true;
-            drain();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final void onComplete() {
-        done = true;
-        drain();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final void stop() {
-        cancelled = true;
-        upstream.cancel();
-        disposeInner();
-        errors.tryTerminateAndReport();
-        if (getAndIncrement() == 0) {
-            queue.clear();
-            clearValue();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Override this to clear values when the downstream disposes.
-     */
     void clearValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

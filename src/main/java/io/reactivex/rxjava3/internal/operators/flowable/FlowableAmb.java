@@ -10,20 +10,19 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.internal.subscriptions.*;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
 public final class FlowableAmb<T> extends Flowable<T> {
+
     final Publisher<? extends T>[] sources;
+
     final Iterable<? extends Publisher<? extends T>> sourcesIterable;
 
     public FlowableAmb(Publisher<? extends T>[] sources, Iterable<? extends Publisher<? extends T>> sourcesIterable) {
@@ -34,47 +33,13 @@ public final class FlowableAmb<T> extends Flowable<T> {
     @Override
     @SuppressWarnings("unchecked")
     public void subscribeActual(Subscriber<? super T> s) {
-        Publisher<? extends T>[] sources = this.sources;
-        int count = 0;
-        if (sources == null) {
-            sources = new Publisher[8];
-            try {
-                for (Publisher<? extends T> p : sourcesIterable) {
-                    if (p == null) {
-                        EmptySubscription.error(new NullPointerException("One of the sources is null"), s);
-                        return;
-                    }
-                    if (count == sources.length) {
-                        Publisher<? extends T>[] b = new Publisher[count + (count >> 2)];
-                        System.arraycopy(sources, 0, b, 0, count);
-                        sources = b;
-                    }
-                    sources[count++] = p;
-                }
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                EmptySubscription.error(e, s);
-                return;
-            }
-        } else {
-            count = sources.length;
-        }
-
-        if (count == 0) {
-            EmptySubscription.complete(s);
-            return;
-        } else
-        if (count == 1) {
-            sources[0].subscribe(s);
-            return;
-        }
-
-        AmbCoordinator<T> ac = new AmbCoordinator<>(s, count);
-        ac.subscribe(sources);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class AmbCoordinator<T> implements Subscription {
+
         final Subscriber<? super T> downstream;
+
         final AmbInnerSubscriber<T>[] subscribers;
 
         final AtomicInteger winner = new AtomicInteger();
@@ -86,72 +51,32 @@ public final class FlowableAmb<T> extends Flowable<T> {
         }
 
         public void subscribe(Publisher<? extends T>[] sources) {
-            AmbInnerSubscriber<T>[] as = subscribers;
-            int len = as.length;
-            for (int i = 0; i < len; i++) {
-                as[i] = new AmbInnerSubscriber<>(this, i + 1, downstream);
-            }
-            winner.lazySet(0); // release the contents of 'as'
-            downstream.onSubscribe(this);
-
-            for (int i = 0; i < len; i++) {
-                if (winner.get() != 0) {
-                    return;
-                }
-
-                sources[i].subscribe(as[i]);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                int w = winner.get();
-                if (w > 0) {
-                    subscribers[w - 1].request(n);
-                } else
-                if (w == 0) {
-                    for (AmbInnerSubscriber<T> a : subscribers) {
-                        a.request(n);
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public boolean win(int index) {
-            int w = winner.get();
-            if (w == 0) {
-                if (winner.compareAndSet(0, index)) {
-                    AmbInnerSubscriber<T>[] a = subscribers;
-                    int n = a.length;
-                    for (int i = 0; i < n; i++) {
-                        if (i + 1 != index) {
-                            a[i].cancel();
-                        }
-                    }
-                    return true;
-                }
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            if (winner.get() != -1) {
-                winner.lazySet(-1);
-
-                for (AmbInnerSubscriber<T> a : subscribers) {
-                    a.cancel();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static final class AmbInnerSubscriber<T> extends AtomicReference<Subscription> implements FlowableSubscriber<T>, Subscription {
 
         private static final long serialVersionUID = -1185974347409665484L;
+
         final AmbCoordinator<T> parent;
+
         final int index;
+
         final Subscriber<? super T> downstream;
 
         boolean won;
@@ -166,61 +91,32 @@ public final class FlowableAmb<T> extends Flowable<T> {
 
         @Override
         public void onSubscribe(Subscription s) {
-            SubscriptionHelper.deferredSetOnce(this, missedRequested, s);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            SubscriptionHelper.deferredRequest(this, missedRequested, n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (won) {
-                downstream.onNext(t);
-            } else {
-                if (parent.win(index)) {
-                    won = true;
-                    downstream.onNext(t);
-                } else {
-                    get().cancel();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (won) {
-                downstream.onError(t);
-            } else {
-                if (parent.win(index)) {
-                    won = true;
-                    downstream.onError(t);
-                } else {
-                    get().cancel();
-                    RxJavaPlugins.onError(t);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (won) {
-                downstream.onComplete();
-            } else {
-                if (parent.win(index)) {
-                    won = true;
-                    downstream.onComplete();
-                } else {
-                    get().cancel();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            SubscriptionHelper.cancel(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 }

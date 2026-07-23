@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import org.reactivestreams.Subscriber;
-
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.internal.subscriptions.EmptySubscription;
 import io.reactivex.rxjava3.operators.ScalarSupplier;
@@ -31,11 +29,11 @@ public final class FlowableEmpty extends Flowable<Object> implements ScalarSuppl
 
     @Override
     public void subscribeActual(Subscriber<? super Object> s) {
-        EmptySubscription.complete(s);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Object get() {
-        return null; // null scalar is interpreted as being empty
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

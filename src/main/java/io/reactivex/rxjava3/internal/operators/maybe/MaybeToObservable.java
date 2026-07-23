@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.maybe;
 
 import io.reactivex.rxjava3.core.*;
@@ -35,28 +34,19 @@ public final class MaybeToObservable<T> extends Observable<T> implements HasUpst
 
     @Override
     public MaybeSource<T> source() {
-        return source;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void subscribeActual(Observer<? super T> observer) {
-        source.subscribe(create(observer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a {@link MaybeObserver} wrapper around a {@link Observer}.
-     * <p>History: 2.1.11 - experimental
-     * @param <T> the value type
-     * @param downstream the downstream {@code Observer} to talk to
-     * @return the new MaybeObserver instance
-     * @since 2.2
-     */
     public static <T> MaybeObserver<T> create(Observer<? super T> downstream) {
-        return new MaybeToObservableObserver<>(downstream);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class MaybeToObservableObserver<T> extends DeferredScalarDisposable<T>
-    implements MaybeObserver<T> {
+    static final class MaybeToObservableObserver<T> extends DeferredScalarDisposable<T> implements MaybeObserver<T> {
 
         private static final long serialVersionUID = 7603343402964826922L;
 
@@ -68,32 +58,27 @@ public final class MaybeToObservable<T> extends Observable<T> implements HasUpst
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            complete(value);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            error(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            complete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            super.dispose();
-            upstream.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

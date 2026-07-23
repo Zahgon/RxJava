@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.mixed;
 
 import org.reactivestreams.Publisher;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.functions.Function;
 
@@ -32,8 +30,7 @@ public final class FlowableSwitchMapCompletablePublisher<T> extends Completable 
 
     final boolean delayErrors;
 
-    public FlowableSwitchMapCompletablePublisher(Publisher<T> source,
-            Function<? super T, ? extends CompletableSource> mapper, boolean delayErrors) {
+    public FlowableSwitchMapCompletablePublisher(Publisher<T> source, Function<? super T, ? extends CompletableSource> mapper, boolean delayErrors) {
         this.source = source;
         this.mapper = mapper;
         this.delayErrors = delayErrors;
@@ -41,6 +38,6 @@ public final class FlowableSwitchMapCompletablePublisher<T> extends Completable 
 
     @Override
     protected void subscribeActual(CompletableObserver observer) {
-        source.subscribe(new FlowableSwitchMapCompletable.SwitchMapCompletableObserver<>(observer, mapper, delayErrors));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

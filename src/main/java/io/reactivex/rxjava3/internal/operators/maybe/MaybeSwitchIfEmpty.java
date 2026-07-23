@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.maybe;
 
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
@@ -35,12 +33,10 @@ public final class MaybeSwitchIfEmpty<T> extends AbstractMaybeWithUpstream<T, T>
 
     @Override
     protected void subscribeActual(MaybeObserver<? super T> observer) {
-        source.subscribe(new SwitchIfEmptyMaybeObserver<>(observer, other));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class SwitchIfEmptyMaybeObserver<T>
-    extends AtomicReference<Disposable>
-    implements MaybeObserver<T>, Disposable {
+    static final class SwitchIfEmptyMaybeObserver<T> extends AtomicReference<Disposable> implements MaybeObserver<T>, Disposable {
 
         private static final long serialVersionUID = -2223459372976438024L;
 
@@ -55,39 +51,32 @@ public final class MaybeSwitchIfEmpty<T> extends AbstractMaybeWithUpstream<T, T>
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return DisposableHelper.isDisposed(get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.setOnce(this, d)) {
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            downstream.onSuccess(value);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            downstream.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            Disposable d = get();
-            if (d != DisposableHelper.DISPOSED) {
-                if (compareAndSet(d, null)) {
-                    other.subscribe(new OtherMaybeObserver<T>(downstream, this));
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         static final class OtherMaybeObserver<T> implements MaybeObserver<T> {
@@ -95,6 +84,7 @@ public final class MaybeSwitchIfEmpty<T> extends AbstractMaybeWithUpstream<T, T>
             final MaybeObserver<? super T> downstream;
 
             final AtomicReference<Disposable> parent;
+
             OtherMaybeObserver(MaybeObserver<? super T> actual, AtomicReference<Disposable> parent) {
                 this.downstream = actual;
                 this.parent = parent;
@@ -102,24 +92,23 @@ public final class MaybeSwitchIfEmpty<T> extends AbstractMaybeWithUpstream<T, T>
 
             @Override
             public void onSubscribe(Disposable d) {
-                DisposableHelper.setOnce(parent, d);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onSuccess(T value) {
-                downstream.onSuccess(value);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable e) {
-                downstream.onError(e);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                downstream.onComplete();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
-
     }
 }

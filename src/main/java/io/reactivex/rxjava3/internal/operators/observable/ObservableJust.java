@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.core.*;
@@ -24,19 +23,18 @@ import io.reactivex.rxjava3.operators.ScalarSupplier;
 public final class ObservableJust<T> extends Observable<T> implements ScalarSupplier<T> {
 
     private final T value;
+
     public ObservableJust(final T value) {
         this.value = value;
     }
 
     @Override
     protected void subscribeActual(Observer<? super T> observer) {
-        ScalarDisposable<T> sd = new ScalarDisposable<>(observer, value);
-        observer.onSubscribe(sd);
-        sd.run();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T get() {
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

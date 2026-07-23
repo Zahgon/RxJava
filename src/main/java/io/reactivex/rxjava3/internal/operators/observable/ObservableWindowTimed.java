@@ -10,13 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.core.Observer;
 import io.reactivex.rxjava3.core.Scheduler;
@@ -28,17 +26,22 @@ import io.reactivex.rxjava3.operators.SimplePlainQueue;
 import io.reactivex.rxjava3.subjects.UnicastSubject;
 
 public final class ObservableWindowTimed<T> extends AbstractObservableWithUpstream<T, Observable<T>> {
+
     final long timespan;
+
     final long timeskip;
+
     final TimeUnit unit;
+
     final Scheduler scheduler;
+
     final long maxSize;
+
     final int bufferSize;
+
     final boolean restartTimerOnMaxSize;
 
-    public ObservableWindowTimed(Observable<T> source,
-            long timespan, long timeskip, TimeUnit unit, Scheduler scheduler, long maxSize,
-            int bufferSize, boolean restartTimerOnMaxSize) {
+    public ObservableWindowTimed(Observable<T> source, long timespan, long timeskip, TimeUnit unit, Scheduler scheduler, long maxSize, int bufferSize, boolean restartTimerOnMaxSize) {
         super(source);
         this.timespan = timespan;
         this.timeskip = timeskip;
@@ -51,26 +54,11 @@ public final class ObservableWindowTimed<T> extends AbstractObservableWithUpstre
 
     @Override
     protected void subscribeActual(Observer<? super Observable<T>> downstream) {
-        if (timespan == timeskip) {
-            if (maxSize == Long.MAX_VALUE) {
-                source.subscribe(new WindowExactUnboundedObserver<>(
-                        downstream,
-                        timespan, unit, scheduler, bufferSize));
-                return;
-            }
-            source.subscribe(new WindowExactBoundedObserver<>(
-                        downstream,
-                        timespan, unit, scheduler,
-                        bufferSize, maxSize, restartTimerOnMaxSize));
-            return;
-        }
-        source.subscribe(new WindowSkipObserver<>(downstream,
-                timespan, timeskip, unit, scheduler.createWorker(), bufferSize));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    abstract static class AbstractWindowObserver<T>
-    extends AtomicInteger
-    implements Observer<T>, Disposable {
+    abstract static class AbstractWindowObserver<T> extends AtomicInteger implements Observer<T>, Disposable {
+
         private static final long serialVersionUID = 5724293814035355511L;
 
         final Observer<? super Observable<T>> downstream;
@@ -78,12 +66,15 @@ public final class ObservableWindowTimed<T> extends AbstractObservableWithUpstre
         final SimplePlainQueue<Object> queue;
 
         final long timespan;
+
         final TimeUnit unit;
+
         final int bufferSize;
 
         long emitted;
 
         volatile boolean done;
+
         Throwable error;
 
         Disposable upstream;
@@ -106,55 +97,38 @@ public final class ObservableWindowTimed<T> extends AbstractObservableWithUpstre
 
         @Override
         public final void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-
-                downstream.onSubscribe(this);
-
-                createFirstWindow();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void createFirstWindow();
 
         @Override
         public final void onNext(T t) {
-            queue.offer(t);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onError(Throwable t) {
-            error = t;
-            done = true;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onComplete() {
-            done = true;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void dispose() {
-            if (downstreamCancelled.compareAndSet(false, true)) {
-                windowDone();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final boolean isDisposed() {
-            return downstreamCancelled.get();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final void windowDone() {
-            if (windowCount.decrementAndGet() == 0) {
-                cleanupResources();
-                upstream.dispose();
-                upstreamCancelled = true;
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void cleanupResources();
@@ -162,9 +136,7 @@ public final class ObservableWindowTimed<T> extends AbstractObservableWithUpstre
         abstract void drain();
     }
 
-    static final class WindowExactUnboundedObserver<T>
-            extends AbstractWindowObserver<T>
-            implements Runnable {
+    static final class WindowExactUnboundedObserver<T> extends AbstractWindowObserver<T> implements Runnable {
 
         private static final long serialVersionUID = 1155822639622580836L;
 
@@ -178,8 +150,7 @@ public final class ObservableWindowTimed<T> extends AbstractObservableWithUpstre
 
         final Runnable windowRunnable;
 
-        WindowExactUnboundedObserver(Observer<? super Observable<T>> actual, long timespan, TimeUnit unit,
-                Scheduler scheduler, int bufferSize) {
+        WindowExactUnboundedObserver(Observer<? super Observable<T>> actual, long timespan, TimeUnit unit, Scheduler scheduler, int bufferSize) {
             super(actual, timespan, unit, bufferSize);
             this.scheduler = scheduler;
             this.timer = new SequentialDisposable();
@@ -188,130 +159,43 @@ public final class ObservableWindowTimed<T> extends AbstractObservableWithUpstre
 
         @Override
         void createFirstWindow() {
-            if (!downstreamCancelled.get()) {
-                windowCount.getAndIncrement();
-                window = UnicastSubject.create(bufferSize, windowRunnable);
-
-                emitted = 1;
-
-                ObservableWindowSubscribeIntercept<T> intercept = new ObservableWindowSubscribeIntercept<>(window);
-                downstream.onNext(intercept);
-
-                timer.replace(scheduler.schedulePeriodicallyDirect(this, timespan, timespan, unit));
-
-                if (intercept.tryAbandon()) {
-                    window.onComplete();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            queue.offer(NEXT_WINDOW);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            final SimplePlainQueue<Object> queue = this.queue;
-            final Observer<? super Observable<T>> downstream = this.downstream;
-            UnicastSubject<T> window = this.window;
-
-            int missed = 1;
-            for (;;) {
-
-                if (upstreamCancelled) {
-                    queue.clear();
-                    window = null;
-                    this.window = null;
-                } else {
-                    boolean isDone = done;
-                    Object o = queue.poll();
-                    boolean isEmpty = o == null;
-
-                    if (isDone && isEmpty) {
-                        Throwable ex = error;
-                        if (ex != null) {
-                            if (window != null) {
-                                window.onError(ex);
-                            }
-                            downstream.onError(ex);
-                        } else {
-                            if (window != null) {
-                                window.onComplete();
-                            }
-                            downstream.onComplete();
-                        }
-                        cleanupResources();
-                        upstreamCancelled = true;
-                        continue;
-                    }
-                    else if (!isEmpty) {
-
-                        if (o == NEXT_WINDOW) {
-                            if (window != null) {
-                                window.onComplete();
-                                window = null;
-                                this.window = null;
-                            }
-                            if (downstreamCancelled.get()) {
-                                timer.dispose();
-                            } else {
-                                emitted++;
-
-                                windowCount.getAndIncrement();
-                                window = UnicastSubject.create(bufferSize, windowRunnable);
-                                this.window = window;
-
-                                ObservableWindowSubscribeIntercept<T> intercept = new ObservableWindowSubscribeIntercept<>(window);
-                                downstream.onNext(intercept);
-
-                                if (intercept.tryAbandon()) {
-                                    window.onComplete();
-                                }
-                            }
-                        } else if (window != null) {
-                            @SuppressWarnings("unchecked")
-                            T item = (T)o;
-                            window.onNext(item);
-                        }
-
-                        continue;
-                    }
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void cleanupResources() {
-            timer.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final class WindowRunnable implements Runnable {
+
             @Override
             public void run() {
-                windowDone();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }
 
-    static final class WindowExactBoundedObserver<T>
-    extends AbstractWindowObserver<T>
-    implements Runnable {
+    static final class WindowExactBoundedObserver<T> extends AbstractWindowObserver<T> implements Runnable {
+
         private static final long serialVersionUID = -6130475889925953722L;
 
         final Scheduler scheduler;
+
         final boolean restartTimerOnMaxSize;
+
         final long maxSize;
+
         final Scheduler.Worker worker;
 
         long count;
@@ -320,10 +204,7 @@ public final class ObservableWindowTimed<T> extends AbstractObservableWithUpstre
 
         final SequentialDisposable timer;
 
-        WindowExactBoundedObserver(
-                Observer<? super Observable<T>> actual,
-                long timespan, TimeUnit unit, Scheduler scheduler,
-                int bufferSize, long maxSize, boolean restartTimerOnMaxSize) {
+        WindowExactBoundedObserver(Observer<? super Observable<T>> actual, long timespan, TimeUnit unit, Scheduler scheduler, int bufferSize, long maxSize, boolean restartTimerOnMaxSize) {
             super(actual, timespan, unit, bufferSize);
             this.scheduler = scheduler;
             this.maxSize = maxSize;
@@ -338,147 +219,30 @@ public final class ObservableWindowTimed<T> extends AbstractObservableWithUpstre
 
         @Override
         void createFirstWindow() {
-            if (!downstreamCancelled.get()) {
-                emitted = 1;
-
-                windowCount.getAndIncrement();
-                window = UnicastSubject.create(bufferSize, this);
-
-                ObservableWindowSubscribeIntercept<T> intercept = new ObservableWindowSubscribeIntercept<>(window);
-                downstream.onNext(intercept);
-
-                Runnable boundaryTask = new WindowBoundaryRunnable(this, 1L);
-                if (restartTimerOnMaxSize) {
-                    timer.replace(worker.schedulePeriodically(boundaryTask, timespan, timespan, unit));
-                } else {
-                    timer.replace(scheduler.schedulePeriodicallyDirect(boundaryTask, timespan, timespan, unit));
-                }
-
-                if (intercept.tryAbandon()) {
-                    window.onComplete();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            windowDone();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void cleanupResources() {
-            timer.dispose();
-            Worker w = worker;
-            if (w != null) {
-                w.dispose();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void boundary(WindowBoundaryRunnable sender) {
-            queue.offer(sender);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-            final SimplePlainQueue<Object> queue = this.queue;
-            final Observer<? super Observable<T>> downstream = this.downstream;
-            UnicastSubject<T> window = this.window;
-
-            for (;;) {
-
-                if (upstreamCancelled) {
-                    queue.clear();
-                    window = null;
-                    this.window = null;
-                } else {
-
-                    boolean isDone = done;
-                    Object o = queue.poll();
-                    boolean isEmpty = o == null;
-
-                    if (isDone && isEmpty) {
-                        Throwable ex = error;
-                        if (ex != null) {
-                            if (window != null) {
-                                window.onError(ex);
-                            }
-                            downstream.onError(ex);
-                        } else {
-                            if (window != null) {
-                                window.onComplete();
-                            }
-                            downstream.onComplete();
-                        }
-                        cleanupResources();
-                        upstreamCancelled = true;
-                        continue;
-                    } else if (!isEmpty) {
-                        if (o instanceof WindowBoundaryRunnable) {
-                            WindowBoundaryRunnable boundary = (WindowBoundaryRunnable) o;
-                            if (boundary.index == emitted || !restartTimerOnMaxSize) {
-                                this.count = 0;
-                                window = createNewWindow(window);
-                            }
-                        } else if (window != null) {
-                            @SuppressWarnings("unchecked")
-                            T item = (T)o;
-                            window.onNext(item);
-
-                            long count = this.count + 1;
-                            if (count == maxSize) {
-                                this.count = 0;
-                                window = createNewWindow(window);
-                            } else {
-                                this.count = count;
-                            }
-                        }
-
-                        continue;
-                    }
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         UnicastSubject<T> createNewWindow(UnicastSubject<T> window) {
-            if (window != null) {
-                window.onComplete();
-                window = null;
-            }
-
-            if (downstreamCancelled.get()) {
-                cleanupResources();
-            } else {
-                long emitted = this.emitted;
-                this.emitted = ++emitted;
-
-                windowCount.getAndIncrement();
-                window = UnicastSubject.create(bufferSize, this);
-                this.window = window;
-
-                ObservableWindowSubscribeIntercept<T> intercept = new ObservableWindowSubscribeIntercept<>(window);
-                downstream.onNext(intercept);
-
-                if (restartTimerOnMaxSize) {
-                    timer.update(worker.schedulePeriodically(new WindowBoundaryRunnable(this, emitted), timespan, timespan, unit));
-                }
-
-                if (intercept.tryAbandon()) {
-                    window.onComplete();
-                }
-            }
-
-            return window;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         static final class WindowBoundaryRunnable implements Runnable {
@@ -494,24 +258,22 @@ public final class ObservableWindowTimed<T> extends AbstractObservableWithUpstre
 
             @Override
             public void run() {
-                parent.boundary(this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }
 
-    static final class WindowSkipObserver<T>
-    extends AbstractWindowObserver<T>
-    implements Runnable {
+    static final class WindowSkipObserver<T> extends AbstractWindowObserver<T> implements Runnable {
+
         private static final long serialVersionUID = -7852870764194095894L;
 
         final long timeskip;
+
         final Scheduler.Worker worker;
 
         final List<UnicastSubject<T>> windows;
 
-        WindowSkipObserver(Observer<? super Observable<T>> actual,
-                long timespan, long timeskip, TimeUnit unit,
-                Worker worker, int bufferSize) {
+        WindowSkipObserver(Observer<? super Observable<T>> actual, long timespan, long timeskip, TimeUnit unit, Worker worker, int bufferSize) {
             super(actual, timespan, unit, bufferSize);
             this.timeskip = timeskip;
             this.worker = worker;
@@ -520,118 +282,30 @@ public final class ObservableWindowTimed<T> extends AbstractObservableWithUpstre
 
         @Override
         void createFirstWindow() {
-            if (!downstreamCancelled.get()) {
-                emitted = 1;
-
-                windowCount.getAndIncrement();
-                UnicastSubject<T> window = UnicastSubject.create(bufferSize, this);
-                windows.add(window);
-
-                ObservableWindowSubscribeIntercept<T> intercept = new ObservableWindowSubscribeIntercept<>(window);
-                downstream.onNext(intercept);
-
-                worker.schedule(new WindowBoundaryRunnable(this, false), timespan, unit);
-                worker.schedulePeriodically(new WindowBoundaryRunnable(this, true), timeskip, timeskip, unit);
-
-                if (intercept.tryAbandon()) {
-                    window.onComplete();
-                    windows.remove(window);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void cleanupResources() {
-            worker.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-            final SimplePlainQueue<Object> queue = this.queue;
-            final Observer<? super Observable<T>> downstream = this.downstream;
-            final List<UnicastSubject<T>> windows = this.windows;
-
-            for (;;) {
-                if (upstreamCancelled) {
-                    queue.clear();
-                    windows.clear();
-                } else {
-                    boolean isDone = done;
-                    Object o = queue.poll();
-                    boolean isEmpty = o == null;
-
-                    if (isDone && isEmpty) {
-                        Throwable ex = error;
-                        if (ex != null) {
-                            for (UnicastSubject<T> window : windows) {
-                                window.onError(ex);
-                            }
-                            downstream.onError(ex);
-                        } else {
-                            for (UnicastSubject<T> window : windows) {
-                                window.onComplete();
-                            }
-                            downstream.onComplete();
-                        }
-                        cleanupResources();
-                        upstreamCancelled = true;
-                        continue;
-                    } else if (!isEmpty) {
-                        if (o == WINDOW_OPEN) {
-                            if (!downstreamCancelled.get()) {
-                                long emitted = this.emitted;
-                                this.emitted = ++emitted;
-
-                                windowCount.getAndIncrement();
-                                UnicastSubject<T> window = UnicastSubject.create(bufferSize, this);
-                                windows.add(window);
-
-                                ObservableWindowSubscribeIntercept<T> intercept = new ObservableWindowSubscribeIntercept<>(window);
-                                downstream.onNext(intercept);
-
-                                worker.schedule(new WindowBoundaryRunnable(this, false), timespan, unit);
-
-                                if (intercept.tryAbandon()) {
-                                    window.onComplete();
-                                }
-                            }
-                        } else if (o == WINDOW_CLOSE) {
-                            if (!windows.isEmpty()) {
-                                windows.remove(0).onComplete();
-                            }
-                        } else {
-                            @SuppressWarnings("unchecked")
-                            T item = (T)o;
-                            for (UnicastSubject<T> window : windows) {
-                                window.onNext(item);
-                            }
-                        }
-                        continue;
-                    }
-                }
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            windowDone();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void boundary(boolean isOpen) {
-            queue.offer(isOpen ? WINDOW_OPEN : WINDOW_CLOSE);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         static final Object WINDOW_OPEN = new Object();
+
         static final Object WINDOW_CLOSE = new Object();
 
         static final class WindowBoundaryRunnable implements Runnable {
@@ -647,9 +321,8 @@ public final class ObservableWindowTimed<T> extends AbstractObservableWithUpstre
 
             @Override
             public void run() {
-                parent.boundary(isOpen);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }
-
 }

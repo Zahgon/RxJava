@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.Collection;
-
 import org.reactivestreams.Subscription;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -35,7 +32,7 @@ public final class FlowableToListSingle<T, U extends Collection<? super T>> exte
 
     @SuppressWarnings("unchecked")
     public FlowableToListSingle(Flowable<T> source) {
-        this(source, (Supplier<U>)ArrayListSupplier.asSupplier());
+        this(source, (Supplier<U>) ArrayListSupplier.asSupplier());
     }
 
     public FlowableToListSingle(Flowable<T> source, Supplier<U> collectionSupplier) {
@@ -45,24 +42,15 @@ public final class FlowableToListSingle<T, U extends Collection<? super T>> exte
 
     @Override
     protected void subscribeActual(SingleObserver<? super U> observer) {
-        U coll;
-        try {
-            coll = ExceptionHelper.nullCheck(collectionSupplier.get(), "The collectionSupplier returned a null Collection.");
-        } catch (Throwable e) {
-            Exceptions.throwIfFatal(e);
-            EmptyDisposable.error(e, observer);
-            return;
-        }
-        source.subscribe(new ToListSubscriber<>(observer, coll));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Flowable<U> fuseToFlowable() {
-        return RxJavaPlugins.onAssembly(new FlowableToList<>(source, collectionSupplier));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class ToListSubscriber<T, U extends Collection<? super T>>
-    implements FlowableSubscriber<T>, Disposable {
+    static final class ToListSubscriber<T, U extends Collection<? super T>> implements FlowableSubscriber<T>, Disposable {
 
         final SingleObserver<? super U> downstream;
 
@@ -77,40 +65,32 @@ public final class FlowableToListSingle<T, U extends Collection<? super T>> exte
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-                downstream.onSubscribe(this);
-                s.request(Long.MAX_VALUE);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            value.add(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            value = null;
-            upstream = SubscriptionHelper.CANCELLED;
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            upstream = SubscriptionHelper.CANCELLED;
-            downstream.onSuccess(value);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            upstream.cancel();
-            upstream = SubscriptionHelper.CANCELLED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream == SubscriptionHelper.CANCELLED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

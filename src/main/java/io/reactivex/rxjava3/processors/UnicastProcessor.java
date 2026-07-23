@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.processors;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.annotations.*;
 import io.reactivex.rxjava3.internal.functions.*;
 import io.reactivex.rxjava3.internal.subscriptions.*;
@@ -171,89 +168,34 @@ public final class UnicastProcessor<@NonNull T> extends FlowableProcessor<T> {
 
     boolean enableOperatorFusion;
 
-    /**
-     * Creates an UnicastSubject with an internal buffer capacity hint 16.
-     * @param <T> the value type
-     * @return an UnicastSubject instance
-     */
     @CheckReturnValue
     @NonNull
     public static <T> UnicastProcessor<T> create() {
-        return new UnicastProcessor<>(bufferSize(), null, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates an UnicastProcessor with the given internal buffer capacity hint.
-     * @param <T> the value type
-     * @param capacityHint the hint to size the internal unbounded buffer
-     * @return an UnicastProcessor instance
-     * @throws IllegalArgumentException if {@code capacityHint} is non-positive
-     */
     @CheckReturnValue
     @NonNull
     public static <T> UnicastProcessor<T> create(int capacityHint) {
-        ObjectHelper.verifyPositive(capacityHint, "capacityHint");
-        return new UnicastProcessor<>(capacityHint, null, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates an UnicastProcessor with default internal buffer capacity hint and delay error flag.
-     * <p>History: 2.0.8 - experimental
-     * @param <T> the value type
-     * @param delayError deliver pending onNext events before onError
-     * @return an UnicastProcessor instance
-     * @since 2.2
-     */
     @CheckReturnValue
     @NonNull
     public static <T> UnicastProcessor<T> create(boolean delayError) {
-        return new UnicastProcessor<>(bufferSize(), null, delayError);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates an UnicastProcessor with the given internal buffer capacity hint and a callback for
-     * the case when the single Subscriber cancels its subscription or the
-     * processor is terminated.
-     *
-     * <p>The callback, if not null, is called exactly once and
-     * non-overlapped with any active replay.
-     *
-     * @param <T> the value type
-     * @param capacityHint the hint to size the internal unbounded buffer
-     * @param onTerminate the non null callback
-     * @return an UnicastProcessor instance
-     * @throws NullPointerException if {@code onTerminate} is {@code null}
-     * @throws IllegalArgumentException if {@code capacityHint} is non-positive
-     */
     @CheckReturnValue
     @NonNull
     public static <T> UnicastProcessor<T> create(int capacityHint, @NonNull Runnable onTerminate) {
-        return create(capacityHint, onTerminate, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates an UnicastProcessor with the given internal buffer capacity hint, delay error flag and a callback for
-     * the case when the single Subscriber cancels its subscription or
-     * the processor is terminated.
-     *
-     * <p>The callback, if not null, is called exactly once and
-     * non-overlapped with any active replay.
-     * <p>History: 2.0.8 - experimental
-     * @param <T> the value type
-     * @param capacityHint the hint to size the internal unbounded buffer
-     * @param onTerminate the non null callback
-     * @param delayError deliver pending onNext events before onError
-     * @return an UnicastProcessor instance
-     * @throws NullPointerException if {@code onTerminate} is {@code null}
-     * @throws IllegalArgumentException if {@code capacityHint} is non-positive
-     * @since 2.2
-     */
     @CheckReturnValue
     @NonNull
     public static <T> UnicastProcessor<T> create(int capacityHint, @NonNull Runnable onTerminate, boolean delayError) {
-        Objects.requireNonNull(onTerminate, "onTerminate");
-        ObjectHelper.verifyPositive(capacityHint, "capacityHint");
-        return new UnicastProcessor<>(capacityHint, onTerminate, delayError);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -276,218 +218,48 @@ public final class UnicastProcessor<@NonNull T> extends FlowableProcessor<T> {
     }
 
     void doTerminate() {
-        Runnable r = onTerminate.getAndSet(null);
-        if (r != null) {
-            r.run();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void drainRegular(Subscriber<? super T> a) {
-        int missed = 1;
-
-        final SpscLinkedArrayQueue<T> q = queue;
-        final boolean failFast = !delayError;
-        for (;;) {
-
-            long r = requested.get();
-            long e = 0L;
-
-            while (r != e) {
-                boolean d = done;
-
-                T t = q.poll();
-                boolean empty = t == null;
-
-                if (checkTerminated(failFast, d, empty, a, q)) {
-                    return;
-                }
-
-                if (empty) {
-                    break;
-                }
-
-                a.onNext(t);
-
-                e++;
-            }
-
-            if (r == e && checkTerminated(failFast, done, q.isEmpty(), a, q)) {
-                return;
-            }
-
-            if (e != 0 && r != Long.MAX_VALUE) {
-                requested.addAndGet(-e);
-            }
-
-            missed = wip.addAndGet(-missed);
-            if (missed == 0) {
-                break;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void drainFused(Subscriber<? super T> a) {
-        int missed = 1;
-
-        final SpscLinkedArrayQueue<T> q = queue;
-        final boolean failFast = !delayError;
-        for (;;) {
-
-            if (cancelled) {
-                downstream.lazySet(null);
-                return;
-            }
-
-            boolean d = done;
-
-            if (failFast && d && error != null) {
-                q.clear();
-                downstream.lazySet(null);
-                a.onError(error);
-                return;
-            }
-            a.onNext(null);
-
-            if (d) {
-                downstream.lazySet(null);
-
-                Throwable ex = error;
-                if (ex != null) {
-                    a.onError(ex);
-                } else {
-                    a.onComplete();
-                }
-                return;
-            }
-
-            missed = wip.addAndGet(-missed);
-            if (missed == 0) {
-                break;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void drain() {
-        if (wip.getAndIncrement() != 0) {
-            return;
-        }
-
-        int missed = 1;
-
-        Subscriber<? super T> a = downstream.get();
-        for (;;) {
-            if (a != null) {
-
-                if (enableOperatorFusion) {
-                    drainFused(a);
-                } else {
-                    drainRegular(a);
-                }
-                return;
-            }
-
-            missed = wip.addAndGet(-missed);
-            if (missed == 0) {
-                break;
-            }
-            a = downstream.get();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean checkTerminated(boolean failFast, boolean d, boolean empty, Subscriber<? super T> a, SpscLinkedArrayQueue<T> q) {
-        if (cancelled) {
-            q.clear();
-            downstream.lazySet(null);
-            return true;
-        }
-
-        if (d) {
-            if (failFast && error != null) {
-                q.clear();
-                downstream.lazySet(null);
-                a.onError(error);
-                return true;
-            }
-            if (empty) {
-                Throwable e = error;
-                downstream.lazySet(null);
-                if (e != null) {
-                    a.onError(e);
-                } else {
-                    a.onComplete();
-                }
-                return true;
-            }
-        }
-
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSubscribe(Subscription s) {
-        if (done || cancelled) {
-            s.cancel();
-        } else {
-            s.request(Long.MAX_VALUE);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(T t) {
-        ExceptionHelper.nullCheck(t, "onNext called with a null value.");
-
-        if (done || cancelled) {
-            return;
-        }
-
-        queue.offer(t);
-        drain();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable t) {
-        ExceptionHelper.nullCheck(t, "onError called with a null Throwable.");
-
-        if (done || cancelled) {
-            RxJavaPlugins.onError(t);
-            return;
-        }
-
-        error = t;
-        done = true;
-
-        doTerminate();
-
-        drain();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        if (done || cancelled) {
-            return;
-        }
-
-        done = true;
-
-        doTerminate();
-
-        drain();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        if (!once.get() && once.compareAndSet(false, true)) {
-
-            s.onSubscribe(wip);
-            downstream.set(s);
-            if (cancelled) {
-                downstream.lazySet(null);
-            } else {
-                drain();
-            }
-        } else {
-            EmptySubscription.error(new IllegalStateException("This processor allows only a single Subscriber"), s);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final class UnicastQueueSubscription extends BasicIntQueueSubscription<T> {
@@ -497,80 +269,57 @@ public final class UnicastProcessor<@NonNull T> extends FlowableProcessor<T> {
         @Nullable
         @Override
         public T poll() {
-            return queue.poll();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isEmpty() {
-            return queue.isEmpty();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void clear() {
-            queue.clear();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int requestedMode) {
-            if ((requestedMode & QueueSubscription.ASYNC) != 0) {
-                enableOperatorFusion = true;
-                return QueueSubscription.ASYNC;
-            }
-            return QueueSubscription.NONE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                BackpressureHelper.add(requested, n);
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            if (cancelled) {
-                return;
-            }
-            cancelled = true;
-
-            doTerminate();
-
-            downstream.lazySet(null);
-            if (wip.getAndIncrement() == 0) {
-                downstream.lazySet(null);
-                if (!enableOperatorFusion) {
-                    queue.clear();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Override
     @CheckReturnValue
     public boolean hasSubscribers() {
-        return downstream.get() != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @Nullable
     @CheckReturnValue
     public Throwable getThrowable() {
-        if (done) {
-            return error;
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasComplete() {
-        return done && error == null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasThrowable() {
-        return done && error != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.observers;
 
 import io.reactivex.rxjava3.annotations.NonNull;
@@ -28,11 +27,20 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * @param <T> the value type
  */
 public final class SafeObserver<T> implements Observer<T>, Disposable {
-    /** The actual Subscriber. */
+
+    /**
+     * The actual Subscriber.
+     */
     final Observer<? super T> downstream;
-    /** The subscription. */
+
+    /**
+     * The subscription.
+     */
     Disposable upstream;
-    /** Indicates a terminal state. */
+
+    /**
+     * Indicates a terminal state.
+     */
     boolean done;
 
     /**
@@ -45,178 +53,39 @@ public final class SafeObserver<T> implements Observer<T>, Disposable {
 
     @Override
     public void onSubscribe(@NonNull Disposable d) {
-        if (DisposableHelper.validate(this.upstream, d)) {
-            this.upstream = d;
-            try {
-                downstream.onSubscribe(this);
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                done = true;
-                // can't call onError because the actual's state may be corrupt at this point
-                try {
-                    d.dispose();
-                } catch (Throwable e1) {
-                    Exceptions.throwIfFatal(e1);
-                    RxJavaPlugins.onError(new CompositeException(e, e1));
-                    return;
-                }
-                RxJavaPlugins.onError(e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void dispose() {
-        upstream.dispose();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isDisposed() {
-        return upstream.isDisposed();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(@NonNull T t) {
-        if (done) {
-            return;
-        }
-        if (upstream == null) {
-            onNextNoSubscription();
-            return;
-        }
-
-        if (t == null) {
-            Throwable ex = ExceptionHelper.createNullPointerException("onNext called with a null value.");
-            try {
-                upstream.dispose();
-            } catch (Throwable e1) {
-                Exceptions.throwIfFatal(e1);
-                onError(new CompositeException(ex, e1));
-                return;
-            }
-            onError(ex);
-            return;
-        }
-
-        try {
-            downstream.onNext(t);
-        } catch (Throwable e) {
-            Exceptions.throwIfFatal(e);
-            try {
-                upstream.dispose();
-            } catch (Throwable e1) {
-                Exceptions.throwIfFatal(e1);
-                onError(new CompositeException(e, e1));
-                return;
-            }
-            onError(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void onNextNoSubscription() {
-        done = true;
-
-        Throwable ex = new NullPointerException("Subscription not set!");
-
-        try {
-            downstream.onSubscribe(EmptyDisposable.INSTANCE);
-        } catch (Throwable e) {
-            Exceptions.throwIfFatal(e);
-            // can't call onError because the actual's state may be corrupt at this point
-            RxJavaPlugins.onError(new CompositeException(ex, e));
-            return;
-        }
-        try {
-            downstream.onError(ex);
-        } catch (Throwable e) {
-            Exceptions.throwIfFatal(e);
-            // if onError failed, all that's left is to report the error to plugins
-            RxJavaPlugins.onError(new CompositeException(ex, e));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(@NonNull Throwable t) {
-        if (done) {
-            RxJavaPlugins.onError(t);
-            return;
-        }
-        done = true;
-
-        if (upstream == null) {
-            Throwable npe = new NullPointerException("Subscription not set!");
-
-            try {
-                downstream.onSubscribe(EmptyDisposable.INSTANCE);
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                // can't call onError because the actual's state may be corrupt at this point
-                RxJavaPlugins.onError(new CompositeException(t, npe, e));
-                return;
-            }
-            try {
-                downstream.onError(new CompositeException(t, npe));
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                // if onError failed, all that's left is to report the error to plugins
-                RxJavaPlugins.onError(new CompositeException(t, npe, e));
-            }
-            return;
-        }
-
-        if (t == null) {
-            t = ExceptionHelper.createNullPointerException("onError called with a null Throwable.");
-        }
-
-        try {
-            downstream.onError(t);
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-
-            RxJavaPlugins.onError(new CompositeException(t, ex));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        if (done) {
-            return;
-        }
-
-        done = true;
-
-        if (upstream == null) {
-            onCompleteNoSubscription();
-            return;
-        }
-
-        try {
-            downstream.onComplete();
-        } catch (Throwable e) {
-            Exceptions.throwIfFatal(e);
-            RxJavaPlugins.onError(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void onCompleteNoSubscription() {
-
-        Throwable ex = new NullPointerException("Subscription not set!");
-
-        try {
-            downstream.onSubscribe(EmptyDisposable.INSTANCE);
-        } catch (Throwable e) {
-            Exceptions.throwIfFatal(e);
-            // can't call onError because the actual's state may be corrupt at this point
-            RxJavaPlugins.onError(new CompositeException(ex, e));
-            return;
-        }
-        try {
-            downstream.onError(ex);
-        } catch (Throwable e) {
-            Exceptions.throwIfFatal(e);
-            // if onError failed, all that's left is to report the error to plugins
-            RxJavaPlugins.onError(new CompositeException(ex, e));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

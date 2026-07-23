@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -25,16 +23,18 @@ import io.reactivex.rxjava3.internal.util.AtomicThrowable;
 import io.reactivex.rxjava3.operators.SpscLinkedArrayQueue;
 
 public final class ObservableCombineLatest<T, R> extends Observable<R> {
+
     final ObservableSource<? extends T>[] sources;
+
     final Iterable<? extends ObservableSource<? extends T>> sourcesIterable;
+
     final Function<? super Object[], ? extends R> combiner;
+
     final int bufferSize;
+
     final boolean delayError;
 
-    public ObservableCombineLatest(ObservableSource<? extends T>[] sources,
-            Iterable<? extends ObservableSource<? extends T>> sourcesIterable,
-            Function<? super Object[], ? extends R> combiner, int bufferSize,
-            boolean delayError) {
+    public ObservableCombineLatest(ObservableSource<? extends T>[] sources, Iterable<? extends ObservableSource<? extends T>> sourcesIterable, Function<? super Object[], ? extends R> combiner, int bufferSize, boolean delayError) {
         this.sources = sources;
         this.sourcesIterable = sourcesIterable;
         this.combiner = combiner;
@@ -45,45 +45,23 @@ public final class ObservableCombineLatest<T, R> extends Observable<R> {
     @Override
     @SuppressWarnings("unchecked")
     public void subscribeActual(Observer<? super R> observer) {
-        ObservableSource<? extends T>[] sources = this.sources;
-        int count = 0;
-        if (sources == null) {
-            sources = new ObservableSource[8];
-            try {
-                for (ObservableSource<? extends T> p : sourcesIterable) {
-                    if (count == sources.length) {
-                        ObservableSource<? extends T>[] b = new ObservableSource[count + (count >> 2)];
-                        System.arraycopy(sources, 0, b, 0, count);
-                        sources = b;
-                    }
-                    sources[count++] = Objects.requireNonNull(p, "The Iterator returned a null ObservableSource");
-                }
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                EmptyDisposable.error(ex, observer);
-                return;
-            }
-        } else {
-            count = sources.length;
-        }
-
-        if (count == 0) {
-            EmptyDisposable.complete(observer);
-            return;
-        }
-
-        LatestCoordinator<T, R> lc = new LatestCoordinator<>(observer, combiner, count, bufferSize, delayError);
-        lc.subscribe(sources);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class LatestCoordinator<T, R> extends AtomicInteger implements Disposable {
 
         private static final long serialVersionUID = 8567835998786448817L;
+
         final Observer<? super R> downstream;
+
         final Function<? super Object[], ? extends R> combiner;
+
         final CombinerObserver<T, R>[] observers;
+
         Object[] latest;
+
         final SpscLinkedArrayQueue<Object[]> queue;
+
         final boolean delayError;
 
         volatile boolean cancelled;
@@ -93,12 +71,11 @@ public final class ObservableCombineLatest<T, R> extends Observable<R> {
         final AtomicThrowable errors = new AtomicThrowable();
 
         int active;
+
         int complete;
 
         @SuppressWarnings("unchecked")
-        LatestCoordinator(Observer<? super R> actual,
-                Function<? super Object[], ? extends R> combiner,
-                int count, int bufferSize, boolean delayError) {
+        LatestCoordinator(Observer<? super R> actual, Function<? super Object[], ? extends R> combiner, int count, int bufferSize, boolean delayError) {
             this.downstream = actual;
             this.combiner = combiner;
             this.delayError = delayError;
@@ -112,174 +89,46 @@ public final class ObservableCombineLatest<T, R> extends Observable<R> {
         }
 
         public void subscribe(ObservableSource<? extends T>[] sources) {
-            Observer<T>[] as = observers;
-            int len = as.length;
-            downstream.onSubscribe(this);
-            for (int i = 0; i < len; i++) {
-                if (done || cancelled) {
-                    return;
-                }
-                sources[i].subscribe(as[i]);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            if (!cancelled) {
-                cancelled = true;
-                cancelSources();
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return cancelled;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cancelSources() {
-            for (CombinerObserver<T, R> observer : observers) {
-                observer.dispose();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void clear(SpscLinkedArrayQueue<?> q) {
-            synchronized (this) {
-                latest = null;
-            }
-            q.clear();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            final SpscLinkedArrayQueue<Object[]> q = queue;
-            final Observer<? super R> a = downstream;
-            final boolean delayError = this.delayError;
-
-            int missed = 1;
-            for (;;) {
-
-                for (;;) {
-                    if (cancelled) {
-                        clear(q);
-                        errors.tryTerminateAndReport();
-                        return;
-                    }
-
-                    if (!delayError && errors.get() != null) {
-                        cancelSources();
-                        clear(q);
-                        errors.tryTerminateConsumer(a);
-                        return;
-                    }
-
-                    boolean d = done;
-                    Object[] s = q.poll();
-                    boolean empty = s == null;
-
-                    if (d && empty) {
-                        clear(q);
-                        errors.tryTerminateConsumer(a);
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    R v;
-
-                    try {
-                        v = Objects.requireNonNull(combiner.apply(s), "The combiner returned a null value");
-                    } catch (Throwable ex) {
-                        Exceptions.throwIfFatal(ex);
-                        errors.tryAddThrowableOrReport(ex);
-                        cancelSources();
-                        clear(q);
-                        errors.tryTerminateConsumer(a);
-                        return;
-                    }
-
-                    a.onNext(v);
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerNext(int index, T item) {
-            boolean shouldDrain = false;
-            synchronized (this) {
-                Object[] latest = this.latest;
-                if (latest == null) {
-                    return;
-                }
-                Object o = latest[index];
-                int a = active;
-                if (o == null) {
-                    active = ++a;
-                }
-                latest[index] = item;
-                if (a == latest.length) {
-                    queue.offer(latest.clone());
-                    shouldDrain = true;
-                }
-            }
-            if (shouldDrain) {
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerError(int index, Throwable ex) {
-            if (errors.tryAddThrowableOrReport(ex)) {
-                boolean cancelOthers = true;
-                if (delayError) {
-                    synchronized (this) {
-                        Object[] latest = this.latest;
-                        if (latest == null) {
-                            return;
-                        }
-                        cancelOthers = latest[index] == null;
-                        if (cancelOthers || ++complete == latest.length) {
-                            done = true;
-                        }
-                    }
-                }
-                if (cancelOthers) {
-                    cancelSources();
-                }
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerComplete(int index) {
-            boolean cancelOthers = false;
-            synchronized (this) {
-                Object[] latest = this.latest;
-                if (latest == null) {
-                    return;
-                }
-
-                cancelOthers = latest[index] == null;
-                if (cancelOthers || ++complete == latest.length) {
-                    done = true;
-                }
-            }
-            if (cancelOthers) {
-                cancelSources();
-            }
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     static final class CombinerObserver<T, R> extends AtomicReference<Disposable> implements Observer<T> {
+
         private static final long serialVersionUID = -4823716997131257941L;
 
         final LatestCoordinator<T, R> parent;
@@ -293,26 +142,26 @@ public final class ObservableCombineLatest<T, R> extends Observable<R> {
 
         @Override
         public void onSubscribe(Disposable d) {
-            DisposableHelper.setOnce(this, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            parent.innerNext(index, t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            parent.innerError(index, t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            parent.innerComplete(index);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void dispose() {
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.subjects;
 
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.annotations.*;
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -93,16 +91,13 @@ public final class CompletableSubject extends Completable implements Completable
     static final CompletableDisposable[] TERMINATED = new CompletableDisposable[0];
 
     final AtomicBoolean once;
+
     Throwable error;
 
-    /**
-     * Creates a fresh CompletableSubject.
-     * @return the new CompletableSubject instance
-     */
     @CheckReturnValue
     @NonNull
     public static CompletableSubject create() {
-        return new CompletableSubject();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     CompletableSubject() {
@@ -112,150 +107,60 @@ public final class CompletableSubject extends Completable implements Completable
 
     @Override
     public void onSubscribe(Disposable d) {
-        if (observers.get() == TERMINATED) {
-            d.dispose();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable e) {
-        ExceptionHelper.nullCheck(e, "onError called with a null Throwable.");
-        if (once.compareAndSet(false, true)) {
-            this.error = e;
-            for (CompletableDisposable md : observers.getAndSet(TERMINATED)) {
-                md.downstream.onError(e);
-            }
-        } else {
-            RxJavaPlugins.onError(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        if (once.compareAndSet(false, true)) {
-            for (CompletableDisposable md : observers.getAndSet(TERMINATED)) {
-                md.downstream.onComplete();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void subscribeActual(CompletableObserver observer) {
-        CompletableDisposable md = new CompletableDisposable(observer, this);
-        observer.onSubscribe(md);
-        if (add(md)) {
-            if (md.isDisposed()) {
-                remove(md);
-            }
-        } else {
-            Throwable ex = error;
-            if (ex != null) {
-                observer.onError(ex);
-            } else {
-                observer.onComplete();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean add(CompletableDisposable inner) {
-        for (;;) {
-            CompletableDisposable[] a = observers.get();
-            if (a == TERMINATED) {
-                return false;
-            }
-
-            int n = a.length;
-
-            CompletableDisposable[] b = new CompletableDisposable[n + 1];
-            System.arraycopy(a, 0, b, 0, n);
-            b[n] = inner;
-            if (observers.compareAndSet(a, b)) {
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void remove(CompletableDisposable inner) {
-        for (;;) {
-            CompletableDisposable[] a = observers.get();
-            int n = a.length;
-            if (n == 0) {
-                return;
-            }
-
-            int j = -1;
-
-            for (int i = 0; i < n; i++) {
-                if (a[i] == inner) {
-                    j = i;
-                    break;
-                }
-            }
-
-            if (j < 0) {
-                return;
-            }
-            CompletableDisposable[] b;
-            if (n == 1) {
-                b = EMPTY;
-            } else {
-                b = new CompletableDisposable[n - 1];
-                System.arraycopy(a, 0, b, 0, j);
-                System.arraycopy(a, j + 1, b, j, n - j - 1);
-            }
-
-            if (observers.compareAndSet(a, b)) {
-                return;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the terminal error if this CompletableSubject has been terminated with an error, null otherwise.
-     * @return the terminal error or null if not terminated or not with an error
-     */
     @Nullable
     public Throwable getThrowable() {
-        if (observers.get() == TERMINATED) {
-            return error;
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this CompletableSubject has been terminated with an error.
-     * @return true if this CompletableSubject has been terminated with an error
-     */
     public boolean hasThrowable() {
-        return observers.get() == TERMINATED && error != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this CompletableSubject has been completed.
-     * @return true if this CompletableSubject has been completed
-     */
     public boolean hasComplete() {
-        return observers.get() == TERMINATED && error == null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this CompletableSubject has observers.
-     * @return true if this CompletableSubject has observers
-     */
     public boolean hasObservers() {
-        return observers.get().length != 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Returns the number of current observers.
      * @return the number of current observers
      */
-    /* test */ int observerCount() {
-        return observers.get().length;
+    /* test */
+    int observerCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class CompletableDisposable
-    extends AtomicReference<CompletableSubject> implements Disposable {
+    static final class CompletableDisposable extends AtomicReference<CompletableSubject> implements Disposable {
+
         private static final long serialVersionUID = -7650903191002190468L;
 
         final CompletableObserver downstream;
@@ -267,15 +172,12 @@ public final class CompletableSubject extends Completable implements Completable
 
         @Override
         public void dispose() {
-            CompletableSubject parent = getAndSet(null);
-            if (parent != null) {
-                parent.remove(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return get() == null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

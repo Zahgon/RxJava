@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 /*
  * Copyright 2016-2019 David Karnok
  *
@@ -26,11 +25,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.observers;
 
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.disposables.*;
 import io.reactivex.rxjava3.exceptions.*;
 import io.reactivex.rxjava3.functions.*;
@@ -45,9 +42,7 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * <p>History: 0.18.0 @ RxJavaExtensions
  * @since 3.1.0
  */
-abstract class AbstractDisposableAutoRelease
-extends AtomicReference<Disposable>
-implements Disposable, LambdaConsumerIntrospection {
+abstract class AbstractDisposableAutoRelease extends AtomicReference<Disposable> implements Disposable, LambdaConsumerIntrospection {
 
     private static final long serialVersionUID = 8924480688481408726L;
 
@@ -57,69 +52,40 @@ implements Disposable, LambdaConsumerIntrospection {
 
     final Action onComplete;
 
-    AbstractDisposableAutoRelease(
-            DisposableContainer composite,
-            Consumer<? super Throwable> onError,
-            Action onComplete
-    ) {
+    AbstractDisposableAutoRelease(DisposableContainer composite, Consumer<? super Throwable> onError, Action onComplete) {
         this.onError = onError;
         this.onComplete = onComplete;
         this.composite = new AtomicReference<>(composite);
     }
 
     public final void onError(Throwable t) {
-        if (get() != DisposableHelper.DISPOSED) {
-            lazySet(DisposableHelper.DISPOSED);
-            try {
-                onError.accept(t);
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                RxJavaPlugins.onError(new CompositeException(t, e));
-            }
-        } else {
-            RxJavaPlugins.onError(t);
-        }
-        removeSelf();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final void onComplete() {
-        if (get() != DisposableHelper.DISPOSED) {
-            lazySet(DisposableHelper.DISPOSED);
-            try {
-                onComplete.run();
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                RxJavaPlugins.onError(e);
-            }
-        }
-        removeSelf();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final void dispose() {
-        DisposableHelper.dispose(this);
-        removeSelf();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final void removeSelf() {
-        DisposableContainer c = composite.getAndSet(null);
-        if (c != null) {
-            c.delete(this);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final boolean isDisposed() {
-        return DisposableHelper.isDisposed(get());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final void onSubscribe(Disposable d) {
-        DisposableHelper.setOnce(this, d);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final boolean hasCustomOnError() {
-        return onError != Functions.ON_ERROR_MISSING;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

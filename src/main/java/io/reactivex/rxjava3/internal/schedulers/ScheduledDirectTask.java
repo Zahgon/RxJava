@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.schedulers;
 
 import java.util.concurrent.Callable;
-
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
 /**
@@ -32,19 +30,6 @@ public final class ScheduledDirectTask extends AbstractDirectTask implements Cal
 
     @Override
     public Void call() {
-        runner = Thread.currentThread();
-        try {
-            try {
-                runnable.run();
-            } finally {
-                lazySet(FINISHED);
-                runner = null;
-            }
-        } catch (Throwable ex) {
-            // Exceptions.throwIfFatal(e); nowhere to go
-            RxJavaPlugins.onError(ex);
-            throw ex;
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

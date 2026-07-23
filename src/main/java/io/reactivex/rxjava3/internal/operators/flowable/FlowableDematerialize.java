@@ -10,17 +10,14 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.functions.Function;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
-
 import java.util.Objects;
 
 public final class FlowableDematerialize<T, R> extends AbstractFlowableWithUpstream<T, R> {
@@ -34,7 +31,7 @@ public final class FlowableDematerialize<T, R> extends AbstractFlowableWithUpstr
 
     @Override
     protected void subscribeActual(Subscriber<? super R> subscriber) {
-        source.subscribe(new DematerializeSubscriber<>(subscriber, selector));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class DematerializeSubscriber<T, R> implements FlowableSubscriber<T>, Subscription {
@@ -54,74 +51,32 @@ public final class FlowableDematerialize<T, R> extends AbstractFlowableWithUpstr
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            if (done) {
-                if (item instanceof Notification) {
-                    Notification<?> notification = (Notification<?>)item;
-                    if (notification.isOnError()) {
-                        RxJavaPlugins.onError(notification.getError());
-                    }
-                }
-                return;
-            }
-
-            Notification<R> notification;
-
-            try {
-                notification = Objects.requireNonNull(selector.apply(item), "The selector returned a null Notification");
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                upstream.cancel();
-                onError(ex);
-                return;
-            }
-            if (notification.isOnError()) {
-                upstream.cancel();
-                onError(notification.getError());
-            } else if (notification.isOnComplete()) {
-                upstream.cancel();
-                onComplete();
-            } else {
-                downstream.onNext(notification.getValue());
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                RxJavaPlugins.onError(t);
-                return;
-            }
-            done = true;
-
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            upstream.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

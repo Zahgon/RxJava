@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.mixed;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -41,10 +39,7 @@ public final class ObservableConcatMapCompletable<T> extends Completable {
 
     final int prefetch;
 
-    public ObservableConcatMapCompletable(Observable<T> source,
-            Function<? super T, ? extends CompletableSource> mapper,
-            ErrorMode errorMode,
-            int prefetch) {
+    public ObservableConcatMapCompletable(Observable<T> source, Function<? super T, ? extends CompletableSource> mapper, ErrorMode errorMode, int prefetch) {
         this.source = source;
         this.mapper = mapper;
         this.errorMode = errorMode;
@@ -53,13 +48,10 @@ public final class ObservableConcatMapCompletable<T> extends Completable {
 
     @Override
     protected void subscribeActual(CompletableObserver observer) {
-        if (!ScalarXMapZHelper.tryAsCompletable(source, mapper, observer)) {
-            source.subscribe(new ConcatMapCompletableObserver<>(observer, mapper, errorMode, prefetch));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class ConcatMapCompletableObserver<T>
-    extends ConcatMapXMainObserver<T> {
+    static final class ConcatMapCompletableObserver<T> extends ConcatMapXMainObserver<T> {
 
         private static final long serialVersionUID = 3610901111000061034L;
 
@@ -71,9 +63,7 @@ public final class ObservableConcatMapCompletable<T> extends Completable {
 
         volatile boolean active;
 
-        ConcatMapCompletableObserver(CompletableObserver downstream,
-                Function<? super T, ? extends CompletableSource> mapper,
-                ErrorMode errorMode, int prefetch) {
+        ConcatMapCompletableObserver(CompletableObserver downstream, Function<? super T, ? extends CompletableSource> mapper, ErrorMode errorMode, int prefetch) {
             super(prefetch, errorMode);
             this.downstream = downstream;
             this.mapper = mapper;
@@ -82,92 +72,28 @@ public final class ObservableConcatMapCompletable<T> extends Completable {
 
         @Override
         void onSubscribeDownstream() {
-            downstream.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void disposeInner() {
-            inner.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerError(Throwable ex) {
-            if (errors.tryAddThrowableOrReport(ex)) {
-                if (errorMode != ErrorMode.END) {
-                    upstream.dispose();
-                }
-                active = false;
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerComplete() {
-            active = false;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            AtomicThrowable errors = this.errors;
-            ErrorMode errorMode = this.errorMode;
-            SimpleQueue<T> queue = this.queue;
-
-            do {
-                if (disposed) {
-                    queue.clear();
-                    return;
-                }
-
-                if (errors.get() != null) {
-                    if (errorMode == ErrorMode.IMMEDIATE
-                            || (errorMode == ErrorMode.BOUNDARY && !active)) {
-                        disposed = true;
-                        queue.clear();
-                        errors.tryTerminateConsumer(downstream);
-                        return;
-                    }
-                }
-
-                if (!active) {
-
-                    boolean d = done;
-                    boolean empty = true;
-                    CompletableSource cs = null;
-                    try {
-                        T v = queue.poll();
-                        if (v != null) {
-                            cs = Objects.requireNonNull(mapper.apply(v), "The mapper returned a null CompletableSource");
-                            empty = false;
-                        }
-                    } catch (Throwable ex) {
-                        Exceptions.throwIfFatal(ex);
-                        disposed = true;
-                        queue.clear();
-                        upstream.dispose();
-                        errors.tryAddThrowableOrReport(ex);
-                        errors.tryTerminateConsumer(downstream);
-                        return;
-                    }
-
-                    if (d && empty) {
-                        disposed = true;
-                        errors.tryTerminateConsumer(downstream);
-                        return;
-                    }
-
-                    if (!empty) {
-                        active = true;
-                        cs.subscribe(inner);
-                    }
-                }
-            } while (decrementAndGet() != 0);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        static final class ConcatMapInnerObserver extends AtomicReference<Disposable>
-        implements CompletableObserver {
+        static final class ConcatMapInnerObserver extends AtomicReference<Disposable> implements CompletableObserver {
 
             private static final long serialVersionUID = 5638352172918776687L;
 
@@ -179,21 +105,21 @@ public final class ObservableConcatMapCompletable<T> extends Completable {
 
             @Override
             public void onSubscribe(Disposable d) {
-                DisposableHelper.replace(this, d);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable e) {
-                parent.innerError(e);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                parent.innerComplete();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             void dispose() {
-                DisposableHelper.dispose(this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.maybe;
 
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
@@ -28,6 +26,7 @@ import io.reactivex.rxjava3.internal.fuseable.HasUpstreamMaybeSource;
 public final class MaybeSwitchIfEmptySingle<T> extends Single<T> implements HasUpstreamMaybeSource<T> {
 
     final MaybeSource<T> source;
+
     final SingleSource<? extends T> other;
 
     public MaybeSwitchIfEmptySingle(MaybeSource<T> source, SingleSource<? extends T> other) {
@@ -37,17 +36,15 @@ public final class MaybeSwitchIfEmptySingle<T> extends Single<T> implements HasU
 
     @Override
     public MaybeSource<T> source() {
-        return source;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void subscribeActual(SingleObserver<? super T> observer) {
-        source.subscribe(new SwitchIfEmptyMaybeObserver<>(observer, other));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class SwitchIfEmptyMaybeObserver<T>
-    extends AtomicReference<Disposable>
-    implements MaybeObserver<T>, Disposable {
+    static final class SwitchIfEmptyMaybeObserver<T> extends AtomicReference<Disposable> implements MaybeObserver<T>, Disposable {
 
         private static final long serialVersionUID = 4603919676453758899L;
 
@@ -62,39 +59,32 @@ public final class MaybeSwitchIfEmptySingle<T> extends Single<T> implements HasU
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return DisposableHelper.isDisposed(get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.setOnce(this, d)) {
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            downstream.onSuccess(value);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            downstream.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            Disposable d = get();
-            if (d != DisposableHelper.DISPOSED) {
-                if (compareAndSet(d, null)) {
-                    other.subscribe(new OtherSingleObserver<T>(downstream, this));
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         static final class OtherSingleObserver<T> implements SingleObserver<T> {
@@ -102,6 +92,7 @@ public final class MaybeSwitchIfEmptySingle<T> extends Single<T> implements HasU
             final SingleObserver<? super T> downstream;
 
             final AtomicReference<Disposable> parent;
+
             OtherSingleObserver(SingleObserver<? super T> actual, AtomicReference<Disposable> parent) {
                 this.downstream = actual;
                 this.parent = parent;
@@ -109,19 +100,18 @@ public final class MaybeSwitchIfEmptySingle<T> extends Single<T> implements HasU
 
             @Override
             public void onSubscribe(Disposable d) {
-                DisposableHelper.setOnce(parent, d);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onSuccess(T value) {
-                downstream.onSuccess(value);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable e) {
-                downstream.onError(e);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
-
     }
 }

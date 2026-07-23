@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.functions.Predicate;
@@ -22,7 +20,9 @@ import io.reactivex.rxjava3.internal.subscriptions.*;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
 public final class FlowableAny<T> extends AbstractFlowableWithUpstream<T, Boolean> {
+
     final Predicate<? super T> predicate;
+
     public FlowableAny(Flowable<T> source, Predicate<? super T> predicate) {
         super(source);
         this.predicate = predicate;
@@ -30,7 +30,7 @@ public final class FlowableAny<T> extends AbstractFlowableWithUpstream<T, Boolea
 
     @Override
     protected void subscribeActual(Subscriber<? super Boolean> s) {
-        source.subscribe(new AnySubscriber<>(s, predicate));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class AnySubscriber<T> extends DeferredScalarSubscription<Boolean> implements FlowableSubscriber<T> {
@@ -50,57 +50,27 @@ public final class FlowableAny<T> extends AbstractFlowableWithUpstream<T, Boolea
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-                downstream.onSubscribe(this);
-                s.request(Long.MAX_VALUE);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (done) {
-                return;
-            }
-            boolean b;
-            try {
-                b = predicate.test(t);
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                upstream.cancel();
-                onError(e);
-                return;
-            }
-            if (b) {
-                done = true;
-                upstream.cancel();
-                complete(true);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                RxJavaPlugins.onError(t);
-                return;
-            }
-
-            done = true;
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (!done) {
-                done = true;
-                complete(false);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            super.cancel();
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

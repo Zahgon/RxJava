@@ -10,13 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.completable;
 
 import java.util.Iterator;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -33,68 +31,6 @@ public final class CompletableMergeDelayErrorIterable extends Completable {
 
     @Override
     public void subscribeActual(final CompletableObserver observer) {
-        final CompositeDisposable set = new CompositeDisposable();
-
-        observer.onSubscribe(set);
-
-        Iterator<? extends CompletableSource> iterator;
-
-        try {
-            iterator = Objects.requireNonNull(sources.iterator(), "The source iterator returned is null");
-        } catch (Throwable e) {
-            Exceptions.throwIfFatal(e);
-            observer.onError(e);
-            return;
-        }
-
-        final AtomicInteger wip = new AtomicInteger(1);
-
-        final AtomicThrowable errors = new AtomicThrowable();
-        set.add(new TryTerminateAndReportDisposable(errors));
-
-        for (;;) {
-            if (set.isDisposed()) {
-                return;
-            }
-
-            boolean b;
-            try {
-                b = iterator.hasNext();
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                errors.tryAddThrowableOrReport(e);
-                break;
-            }
-
-            if (!b) {
-                break;
-            }
-
-            if (set.isDisposed()) {
-                return;
-            }
-
-            CompletableSource c;
-
-            try {
-                c = Objects.requireNonNull(iterator.next(), "The iterator returned a null CompletableSource");
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                errors.tryAddThrowableOrReport(e);
-                break;
-            }
-
-            if (set.isDisposed()) {
-                return;
-            }
-
-            wip.getAndIncrement();
-
-            c.subscribe(new MergeInnerCompletableObserver(observer, set, errors, wip));
-        }
-
-        if (wip.decrementAndGet() == 0) {
-            errors.tryTerminateConsumer(observer);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

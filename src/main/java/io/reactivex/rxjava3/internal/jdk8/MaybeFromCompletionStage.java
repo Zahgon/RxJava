@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.jdk8;
 
 import java.util.concurrent.CompletionStage;
 import java.util.function.BiConsumer;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.jdk8.FlowableFromCompletionStage.BiConsumerAtomicReference;
@@ -35,18 +33,10 @@ public final class MaybeFromCompletionStage<T> extends Maybe<T> {
 
     @Override
     protected void subscribeActual(MaybeObserver<? super T> observer) {
-        // We need an indirection because one can't detach from a whenComplete
-        // and cancellation should not hold onto the stage.
-        BiConsumerAtomicReference<T> whenReference = new BiConsumerAtomicReference<>();
-        CompletionStageHandler<T> handler = new CompletionStageHandler<>(observer, whenReference);
-        whenReference.lazySet(handler);
-
-        observer.onSubscribe(handler);
-        stage.whenComplete(whenReference);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class CompletionStageHandler<T>
-    implements Disposable, BiConsumer<T, Throwable> {
+    static final class CompletionStageHandler<T> implements Disposable, BiConsumer<T, Throwable> {
 
         final MaybeObserver<? super T> downstream;
 
@@ -59,24 +49,17 @@ public final class MaybeFromCompletionStage<T> extends Maybe<T> {
 
         @Override
         public void accept(T item, Throwable error) {
-            if (error != null) {
-                downstream.onError(error);
-            }
-            else if (item != null) {
-                downstream.onSuccess(item);
-            } else {
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            whenReference.set(null);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return whenReference.get() == null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

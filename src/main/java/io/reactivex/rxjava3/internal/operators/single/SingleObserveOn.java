@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.single;
 
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
@@ -32,11 +30,11 @@ public final class SingleObserveOn<T> extends Single<T> {
 
     @Override
     protected void subscribeActual(final SingleObserver<? super T> observer) {
-        source.subscribe(new ObserveOnSingleObserver<>(observer, scheduler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class ObserveOnSingleObserver<T> extends AtomicReference<Disposable>
-    implements SingleObserver<T>, Disposable, Runnable {
+    static final class ObserveOnSingleObserver<T> extends AtomicReference<Disposable> implements SingleObserver<T>, Disposable, Runnable {
+
         private static final long serialVersionUID = 3528003840217436037L;
 
         final SingleObserver<? super T> downstream;
@@ -44,6 +42,7 @@ public final class SingleObserveOn<T> extends Single<T> {
         final Scheduler scheduler;
 
         T value;
+
         Throwable error;
 
         ObserveOnSingleObserver(SingleObserver<? super T> actual, Scheduler scheduler) {
@@ -53,43 +52,32 @@ public final class SingleObserveOn<T> extends Single<T> {
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.setOnce(this, d)) {
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            this.value = value;
-            Disposable d = scheduler.scheduleDirect(this);
-            DisposableHelper.replace(this, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            this.error = e;
-            Disposable d = scheduler.scheduleDirect(this);
-            DisposableHelper.replace(this, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            Throwable ex = error;
-            if (ex != null) {
-                downstream.onError(ex);
-            } else {
-                downstream.onSuccess(value);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return DisposableHelper.isDisposed(get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

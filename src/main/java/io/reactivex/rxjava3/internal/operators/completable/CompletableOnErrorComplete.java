@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.completable;
 
 import io.reactivex.rxjava3.core.*;
@@ -31,49 +30,33 @@ public final class CompletableOnErrorComplete extends Completable {
 
     @Override
     protected void subscribeActual(final CompletableObserver observer) {
-
-        source.subscribe(new OnError(observer, predicate));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class OnError implements CompletableObserver {
 
         private final CompletableObserver downstream;
+
         private final Predicate<? super Throwable> predicate;
 
-        OnError(CompletableObserver observer,
-                Predicate<? super Throwable> predicate) {
+        OnError(CompletableObserver observer, Predicate<? super Throwable> predicate) {
             this.downstream = observer;
             this.predicate = predicate;
         }
 
         @Override
         public void onComplete() {
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            boolean b;
-
-            try {
-                b = predicate.test(e);
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                downstream.onError(new CompositeException(e, ex));
-                return;
-            }
-
-            if (b) {
-                downstream.onComplete();
-            } else {
-                downstream.onError(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            downstream.onSubscribe(d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 }

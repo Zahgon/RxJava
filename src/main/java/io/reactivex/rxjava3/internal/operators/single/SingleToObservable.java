@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.single;
 
 import io.reactivex.rxjava3.core.*;
@@ -33,26 +32,17 @@ public final class SingleToObservable<T> extends Observable<T> {
 
     @Override
     public void subscribeActual(final Observer<? super T> observer) {
-        source.subscribe(create(observer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a {@link SingleObserver} wrapper around a {@link Observer}.
-     * <p>History: 2.0.1 - experimental
-     * @param <T> the value type
-     * @param downstream the downstream {@code Observer} to talk to
-     * @return the new SingleObserver instance
-     * @since 2.2
-     */
     public static <T> SingleObserver<T> create(Observer<? super T> downstream) {
-        return new SingleToObservableObserver<>(downstream);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class SingleToObservableObserver<T>
-    extends DeferredScalarDisposable<T>
-    implements SingleObserver<T> {
+    static final class SingleToObservableObserver<T> extends DeferredScalarDisposable<T> implements SingleObserver<T> {
 
         private static final long serialVersionUID = 3786543492451018833L;
+
         Disposable upstream;
 
         SingleToObservableObserver(Observer<? super T> downstream) {
@@ -61,28 +51,22 @@ public final class SingleToObservable<T> extends Observable<T> {
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            complete(value);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            error(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            super.dispose();
-            upstream.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 }

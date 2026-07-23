@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.disposables;
 
 import io.reactivex.rxjava3.annotations.Nullable;
@@ -26,6 +25,7 @@ import io.reactivex.rxjava3.operators.QueueDisposable;
  * use Disposables.empty() instead.
  */
 public enum EmptyDisposable implements QueueDisposable<Object> {
+
     /**
      * Since EmptyDisposable implements QueueDisposable and is empty,
      * don't use it in tests and then signal onNext with it;
@@ -35,83 +35,74 @@ public enum EmptyDisposable implements QueueDisposable<Object> {
     /**
      * An empty disposable that returns false for isDisposed.
      */
-    NEVER
-    ;
+    NEVER;
 
     @Override
     public void dispose() {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isDisposed() {
-        return this == INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void complete(Observer<?> observer) {
-        observer.onSubscribe(INSTANCE);
-        observer.onComplete();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void complete(MaybeObserver<?> observer) {
-        observer.onSubscribe(INSTANCE);
-        observer.onComplete();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void error(Throwable e, Observer<?> observer) {
-        observer.onSubscribe(INSTANCE);
-        observer.onError(e);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void complete(CompletableObserver observer) {
-        observer.onSubscribe(INSTANCE);
-        observer.onComplete();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void error(Throwable e, CompletableObserver observer) {
-        observer.onSubscribe(INSTANCE);
-        observer.onError(e);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void error(Throwable e, SingleObserver<?> observer) {
-        observer.onSubscribe(INSTANCE);
-        observer.onError(e);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void error(Throwable e, MaybeObserver<?> observer) {
-        observer.onSubscribe(INSTANCE);
-        observer.onError(e);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean offer(Object value) {
-        throw new UnsupportedOperationException("Should not be called!");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean offer(Object v1, Object v2) {
-        throw new UnsupportedOperationException("Should not be called!");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public Object poll() {
-        return null; // always empty
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isEmpty() {
-        return true; // always empty
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clear() {
-        // nothing to do
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int requestFusion(int mode) {
-        return mode & ASYNC;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

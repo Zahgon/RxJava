@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.core.*;
@@ -35,32 +34,11 @@ public final class ObservableFromAction<T> extends Observable<T> implements Supp
 
     @Override
     protected void subscribeActual(Observer<? super T> observer) {
-        CancellableQueueFuseable<T> qs = new CancellableQueueFuseable<>();
-        observer.onSubscribe(qs);
-
-        if (!qs.isDisposed()) {
-
-            try {
-                action.run();
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                if (!qs.isDisposed()) {
-                    observer.onError(ex);
-                } else {
-                    RxJavaPlugins.onError(ex);
-                }
-                return;
-            }
-
-            if (!qs.isDisposed()) {
-                observer.onComplete();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T get() throws Throwable {
-        action.run();
-        return null; // considered as onComplete()
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

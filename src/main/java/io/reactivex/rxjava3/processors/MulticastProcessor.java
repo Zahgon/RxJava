@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.processors;
 
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.annotations.*;
 import io.reactivex.rxjava3.exceptions.*;
 import io.reactivex.rxjava3.internal.functions.ObjectHelper;
@@ -102,26 +99,26 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * <p>
  * Example:
  * <pre><code>
-    MulticastProcessor&lt;Integer&gt; mp = Flowable.range(1, 10)
-    .subscribeWith(MulticastProcessor.create());
-
-    mp.test().assertResult(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
-
-    // --------------------
-
-    MulticastProcessor&lt;Integer&gt; mp2 = MulticastProcessor.create(4);
-    mp2.start();
-
-    assertTrue(mp2.offer(1));
-    assertTrue(mp2.offer(2));
-    assertTrue(mp2.offer(3));
-    assertTrue(mp2.offer(4));
-
-    assertFalse(mp2.offer(5));
-
-    mp2.onComplete();
-
-    mp2.test().assertResult(1, 2, 3, 4);
+ *    MulticastProcessor&lt;Integer&gt; mp = Flowable.range(1, 10)
+ *    .subscribeWith(MulticastProcessor.create());
+ *
+ *    mp.test().assertResult(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+ *
+ *    // --------------------
+ *
+ *    MulticastProcessor&lt;Integer&gt; mp2 = MulticastProcessor.create(4);
+ *    mp2.start();
+ *
+ *    assertTrue(mp2.offer(1));
+ *    assertTrue(mp2.offer(2));
+ *    assertTrue(mp2.offer(3));
+ *    assertTrue(mp2.offer(4));
+ *
+ *    assertFalse(mp2.offer(5));
+ *
+ *    mp2.onComplete();
+ *
+ *    mp2.test().assertResult(1, 2, 3, 4);
  * </code></pre>
  * <p>History: 2.1.14 - experimental
  * @param <T> the input and output value type
@@ -146,6 +143,7 @@ public final class MulticastProcessor<@NonNull T> extends FlowableProcessor<T> {
     volatile SimpleQueue<T> queue;
 
     volatile boolean done;
+
     volatile Throwable error;
 
     int consumed;
@@ -158,61 +156,28 @@ public final class MulticastProcessor<@NonNull T> extends FlowableProcessor<T> {
     @SuppressWarnings("rawtypes")
     static final MulticastSubscription[] TERMINATED = new MulticastSubscription[0];
 
-    /**
-     * Constructs a fresh instance with the default Flowable.bufferSize() prefetch
-     * amount and no refCount-behavior.
-     * @param <T> the input and output value type
-     * @return the new MulticastProcessor instance
-     */
     @CheckReturnValue
     @NonNull
     public static <T> MulticastProcessor<T> create() {
-        return new MulticastProcessor<>(bufferSize(), false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Constructs a fresh instance with the default Flowable.bufferSize() prefetch
-     * amount and the optional refCount-behavior.
-     * @param <T> the input and output value type
-     * @param refCount if true and if all Subscribers have canceled, the upstream
-     * is cancelled
-     * @return the new MulticastProcessor instance
-     */
     @CheckReturnValue
     @NonNull
     public static <T> MulticastProcessor<T> create(boolean refCount) {
-        return new MulticastProcessor<>(bufferSize(), refCount);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Constructs a fresh instance with the given prefetch amount and no refCount behavior.
-     * @param bufferSize the prefetch amount
-     * @param <T> the input and output value type
-     * @return the new MulticastProcessor instance
-     * @throws IllegalArgumentException if {@code bufferSize} is non-positive
-     */
     @CheckReturnValue
     @NonNull
     public static <T> MulticastProcessor<T> create(int bufferSize) {
-        ObjectHelper.verifyPositive(bufferSize, "bufferSize");
-        return new MulticastProcessor<>(bufferSize, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Constructs a fresh instance with the given prefetch amount and the optional
-     * refCount-behavior.
-     * @param bufferSize the prefetch amount
-     * @param refCount if true and if all Subscribers have canceled, the upstream
-     * is cancelled
-     * @param <T> the input and output value type
-     * @return the new MulticastProcessor instance
-     * @throws IllegalArgumentException if {@code bufferSize} is non-positive
-     */
     @CheckReturnValue
     @NonNull
     public static <T> MulticastProcessor<T> create(int bufferSize, boolean refCount) {
-        ObjectHelper.verifyPositive(bufferSize, "bufferSize");
-        return new MulticastProcessor<>(bufferSize, refCount);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -232,355 +197,80 @@ public final class MulticastProcessor<@NonNull T> extends FlowableProcessor<T> {
         this.refcount = refCount;
     }
 
-    /**
-     * Initializes this Processor by setting an upstream Subscription that
-     * ignores request amounts, uses a fixed buffer
-     * and allows using the onXXX and offer methods
-     * afterwards.
-     */
     public void start() {
-        if (SubscriptionHelper.setOnce(upstream, EmptySubscription.INSTANCE)) {
-            queue = new SpscArrayQueue<>(bufferSize);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Initializes this Processor by setting an upstream Subscription that
-     * ignores request amounts, uses an unbounded buffer
-     * and allows using the onXXX and offer methods
-     * afterwards.
-     */
     public void startUnbounded() {
-        if (SubscriptionHelper.setOnce(upstream, EmptySubscription.INSTANCE)) {
-            queue = new SpscLinkedArrayQueue<>(bufferSize);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSubscribe(@NonNull Subscription s) {
-        if (SubscriptionHelper.setOnce(upstream, s)) {
-            if (s instanceof QueueSubscription) {
-                @SuppressWarnings("unchecked")
-                QueueSubscription<T> qs = (QueueSubscription<T>)s;
-
-                int m = qs.requestFusion(QueueSubscription.ANY);
-                if (m == QueueSubscription.SYNC) {
-                    fusionMode = m;
-                    queue = qs;
-                    done = true;
-                    drain();
-                    return;
-                }
-                if (m == QueueSubscription.ASYNC) {
-                    fusionMode = m;
-                    queue = qs;
-
-                    s.request(bufferSize);
-                    return;
-                }
-            }
-
-            queue = new SpscArrayQueue<>(bufferSize);
-
-            s.request(bufferSize);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(@NonNull T t) {
-        if (done) {
-            return;
-        }
-        if (fusionMode == QueueSubscription.NONE) {
-            ExceptionHelper.nullCheck(t, "onNext called with a null value.");
-            if (!queue.offer(t)) {
-                SubscriptionHelper.cancel(upstream);
-                onError(MissingBackpressureException.createDefault());
-                return;
-            }
-        }
-        drain();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Tries to offer an item into the internal queue and returns false
-     * if the queue is full.
-     * @param t the item to offer, not {@code null}
-     * @return true if successful, false if the queue is full
-     * @throws NullPointerException if {@code t} is {@code null}
-     * @throws IllegalStateException if the processor is in fusion mode
-     */
     @CheckReturnValue
     public boolean offer(@NonNull T t) {
-        ExceptionHelper.nullCheck(t, "offer called with a null value.");
-        if (done) {
-            return false;
-        }
-        if (fusionMode == QueueSubscription.NONE) {
-            if (queue.offer(t)) {
-                drain();
-                return true;
-            }
-            return false;
-        }
-        throw new IllegalStateException("offer() should not be called in fusion mode!");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(@NonNull Throwable t) {
-        ExceptionHelper.nullCheck(t, "onError called with a null Throwable.");
-        if (!done) {
-            error = t;
-            done = true;
-            drain();
-            return;
-        }
-        RxJavaPlugins.onError(t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        done = true;
-        drain();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasSubscribers() {
-        return subscribers.get().length != 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasThrowable() {
-        return done && error != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasComplete() {
-        return done && error == null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public Throwable getThrowable() {
-        return done ? error : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void subscribeActual(@NonNull Subscriber<? super T> s) {
-        MulticastSubscription<T> ms = new MulticastSubscription<>(s, this);
-        s.onSubscribe(ms);
-        if (add(ms)) {
-            if (ms.get() == Long.MIN_VALUE) {
-                remove(ms);
-            } else {
-                drain();
-            }
-        } else {
-            if (done) {
-                Throwable ex = error;
-                if (ex != null) {
-                    s.onError(ex);
-                    return;
-                }
-            }
-            s.onComplete();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean add(MulticastSubscription<T> inner) {
-        for (;;) {
-            MulticastSubscription<T>[] a = subscribers.get();
-            if (a == TERMINATED) {
-                return false;
-            }
-            int n = a.length;
-            @SuppressWarnings("unchecked")
-            MulticastSubscription<T>[] b = new MulticastSubscription[n + 1];
-            System.arraycopy(a, 0, b, 0, n);
-            b[n] = inner;
-            if (subscribers.compareAndSet(a, b)) {
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     void remove(MulticastSubscription<T> inner) {
-        for (;;) {
-            MulticastSubscription<T>[] a = subscribers.get();
-            int n = a.length;
-            if (n == 0) {
-                return;
-            }
-
-            int j = -1;
-            for (int i = 0; i < n; i++) {
-                if (a[i] == inner) {
-                    j = i;
-                    break;
-                }
-            }
-
-            if (j < 0) {
-                break;
-            }
-
-            if (n == 1) {
-                if (refcount) {
-                    if (subscribers.compareAndSet(a, TERMINATED)) {
-                        SubscriptionHelper.cancel(upstream);
-                        done = true;
-                        break;
-                    }
-                } else {
-                    if (subscribers.compareAndSet(a, EMPTY)) {
-                        break;
-                    }
-                }
-            } else {
-                MulticastSubscription<T>[] b = new MulticastSubscription[n - 1];
-                System.arraycopy(a, 0, b, 0, j);
-                System.arraycopy(a, j + 1, b, j, n - j - 1);
-                if (subscribers.compareAndSet(a, b)) {
-                    break;
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     void drain() {
-        if (wip.getAndIncrement() != 0) {
-            return;
-        }
-
-        int missed = 1;
-        AtomicReference<MulticastSubscription<T>[]> subs = subscribers;
-        int c = consumed;
-        int lim = limit;
-        int fm = fusionMode;
-
-        outer:
-        for (;;) {
-
-            SimpleQueue<T> q = queue;
-
-            if (q != null) {
-                MulticastSubscription<T>[] as = subs.get();
-                int n = as.length;
-
-                if (n != 0) {
-                    long r = -1L;
-
-                    for (MulticastSubscription<T> a : as) {
-                        long ra = a.get();
-                        if (ra >= 0L) {
-                            if (r == -1L) {
-                                r = ra - a.emitted;
-                            } else {
-                                r = Math.min(r, ra - a.emitted);
-                            }
-                        }
-                    }
-
-                    while (r > 0L) {
-                        MulticastSubscription<T>[] bs = subs.get();
-
-                        if (bs == TERMINATED) {
-                            q.clear();
-                            return;
-                        }
-
-                        if (as != bs) {
-                            continue outer;
-                        }
-
-                        boolean d = done;
-
-                        T v;
-
-                        try {
-                            v = q.poll();
-                        } catch (Throwable ex) {
-                            Exceptions.throwIfFatal(ex);
-                            SubscriptionHelper.cancel(upstream);
-                            d = true;
-                            v = null;
-                            error = ex;
-                            done = true;
-                        }
-                        boolean empty = v == null;
-
-                        if (d && empty) {
-                            Throwable ex = error;
-                            if (ex != null) {
-                                for (MulticastSubscription<T> inner : subs.getAndSet(TERMINATED)) {
-                                    inner.onError(ex);
-                                }
-                            } else {
-                                for (MulticastSubscription<T> inner : subs.getAndSet(TERMINATED)) {
-                                    inner.onComplete();
-                                }
-                            }
-                            return;
-                        }
-
-                        if (empty) {
-                            break;
-                        }
-
-                        for (MulticastSubscription<T> inner : as) {
-                            inner.onNext(v);
-                        }
-
-                        r--;
-
-                        if (fm != QueueSubscription.SYNC) {
-                            if (++c == lim) {
-                                c = 0;
-                                upstream.get().request(lim);
-                            }
-                        }
-                    }
-
-                    if (r == 0) {
-                        MulticastSubscription<T>[] bs = subs.get();
-
-                        if (bs == TERMINATED) {
-                            q.clear();
-                            return;
-                        }
-
-                        if (as != bs) {
-                            continue;
-                        }
-
-                        if (done && q.isEmpty()) {
-                            Throwable ex = error;
-                            if (ex != null) {
-                                for (MulticastSubscription<T> inner : subs.getAndSet(TERMINATED)) {
-                                    inner.onError(ex);
-                                }
-                            } else {
-                                for (MulticastSubscription<T> inner : subs.getAndSet(TERMINATED)) {
-                                    inner.onComplete();
-                                }
-                            }
-                            return;
-                        }
-                    }
-                }
-            }
-
-            consumed = c;
-            missed = wip.addAndGet(-missed);
-            if (missed == 0) {
-                break;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class MulticastSubscription<@NonNull T> extends AtomicLong implements Subscription {
@@ -600,38 +290,24 @@ public final class MulticastProcessor<@NonNull T> extends FlowableProcessor<T> {
 
         @Override
         public void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                long r = BackpressureHelper.addCancel(this, n);
-                if (r != Long.MIN_VALUE && r != Long.MAX_VALUE) {
-                    parent.drain();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            if (getAndSet(Long.MIN_VALUE) != Long.MIN_VALUE) {
-                parent.remove(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void onNext(T t) {
-            if (get() != Long.MIN_VALUE) {
-                emitted++;
-                downstream.onNext(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void onError(Throwable t) {
-            if (get() != Long.MIN_VALUE) {
-                downstream.onError(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void onComplete() {
-            if (get() != Long.MIN_VALUE) {
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

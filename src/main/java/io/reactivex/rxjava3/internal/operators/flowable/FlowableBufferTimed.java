@@ -10,15 +10,12 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.core.Scheduler.Worker;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -34,15 +31,20 @@ import io.reactivex.rxjava3.subscribers.SerializedSubscriber;
 public final class FlowableBufferTimed<T, U extends Collection<? super T>> extends AbstractFlowableWithUpstream<T, U> {
 
     final long timespan;
+
     final long timeskip;
+
     final TimeUnit unit;
+
     final Scheduler scheduler;
+
     final Supplier<U> bufferSupplier;
+
     final int maxSize;
+
     final boolean restartTimerOnMaxSize;
 
-    public FlowableBufferTimed(Flowable<T> source, long timespan, long timeskip, TimeUnit unit, Scheduler scheduler, Supplier<U> bufferSupplier, int maxSize,
-            boolean restartTimerOnMaxSize) {
+    public FlowableBufferTimed(Flowable<T> source, long timespan, long timeskip, TimeUnit unit, Scheduler scheduler, Supplier<U> bufferSupplier, int maxSize, boolean restartTimerOnMaxSize) {
         super(source);
         this.timespan = timespan;
         this.timeskip = timeskip;
@@ -55,34 +57,17 @@ public final class FlowableBufferTimed<T, U extends Collection<? super T>> exten
 
     @Override
     protected void subscribeActual(Subscriber<? super U> s) {
-        if (timespan == timeskip && maxSize == Integer.MAX_VALUE) {
-            source.subscribe(new BufferExactUnboundedSubscriber<>(
-                    new SerializedSubscriber<>(s),
-                    bufferSupplier, timespan, unit, scheduler));
-            return;
-        }
-        Scheduler.Worker w = scheduler.createWorker();
-
-        if (timespan == timeskip) {
-            source.subscribe(new BufferExactBoundedSubscriber<>(
-                    new SerializedSubscriber<>(s),
-                    bufferSupplier,
-                    timespan, unit, maxSize, restartTimerOnMaxSize, w
-            ));
-            return;
-        }
-        // Can't use maxSize because what to do if a buffer is full but its
-        // timespan hasn't been elapsed?
-        source.subscribe(new BufferSkipBoundedSubscriber<>(
-                new SerializedSubscriber<>(s),
-                bufferSupplier, timespan, timeskip, unit, w));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class BufferExactUnboundedSubscriber<T, U extends Collection<? super T>>
-    extends QueueDrainSubscriber<T, U, U> implements Subscription, Runnable, Disposable {
+    static final class BufferExactUnboundedSubscriber<T, U extends Collection<? super T>> extends QueueDrainSubscriber<T, U, U> implements Subscription, Runnable, Disposable {
+
         final Supplier<U> bufferSupplier;
+
         final long timespan;
+
         final TimeUnit unit;
+
         final Scheduler scheduler;
 
         Subscription upstream;
@@ -91,9 +76,7 @@ public final class FlowableBufferTimed<T, U extends Collection<? super T>> exten
 
         final AtomicReference<Disposable> timer = new AtomicReference<>();
 
-        BufferExactUnboundedSubscriber(
-                Subscriber<? super U> actual, Supplier<U> bufferSupplier,
-                long timespan, TimeUnit unit, Scheduler scheduler) {
+        BufferExactUnboundedSubscriber(Subscriber<? super U> actual, Supplier<U> bufferSupplier, long timespan, TimeUnit unit, Scheduler scheduler) {
             super(actual, new MpscLinkedQueue<>());
             this.bufferSupplier = bufferSupplier;
             this.timespan = timespan;
@@ -103,141 +86,72 @@ public final class FlowableBufferTimed<T, U extends Collection<? super T>> exten
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-
-                U b;
-
-                try {
-                    b = Objects.requireNonNull(bufferSupplier.get(), "The supplied buffer is null");
-                } catch (Throwable e) {
-                    Exceptions.throwIfFatal(e);
-                    cancel();
-                    EmptySubscription.error(e, downstream);
-                    return;
-                }
-
-                buffer = b;
-
-                downstream.onSubscribe(this);
-
-                if (!cancelled) {
-                    s.request(Long.MAX_VALUE);
-
-                    Disposable d = scheduler.schedulePeriodicallyDirect(this, timespan, timespan, unit);
-                    if (!timer.compareAndSet(null, d)) {
-                        d.dispose();
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            synchronized (this) {
-                U b = buffer;
-                if (b != null) {
-                    b.add(t);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            DisposableHelper.dispose(timer);
-            synchronized (this) {
-                buffer = null;
-            }
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            DisposableHelper.dispose(timer);
-            U b;
-            synchronized (this) {
-                b = buffer;
-                if (b == null) {
-                    return;
-                }
-                buffer = null;
-            }
-            queue.offer(b);
-            done = true;
-            if (enter()) {
-                QueueDrainHelper.drainMaxLoop(queue, downstream, false, null, this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            requested(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            cancelled = true;
-            upstream.cancel();
-            DisposableHelper.dispose(timer);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            U next;
-
-            try {
-                next = Objects.requireNonNull(bufferSupplier.get(), "The supplied buffer is null");
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                cancel();
-                downstream.onError(e);
-                return;
-            }
-
-            U current;
-
-            synchronized (this) {
-                current = buffer;
-                if (current == null) {
-                    return;
-                }
-                buffer = next;
-            }
-
-            fastPathEmitMax(current, false, this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean accept(Subscriber<? super U> a, U v) {
-            downstream.onNext(v);
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return timer.get() == DisposableHelper.DISPOSED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class BufferSkipBoundedSubscriber<T, U extends Collection<? super T>>
-    extends QueueDrainSubscriber<T, U, U> implements Subscription, Runnable {
+    static final class BufferSkipBoundedSubscriber<T, U extends Collection<? super T>> extends QueueDrainSubscriber<T, U, U> implements Subscription, Runnable {
+
         final Supplier<U> bufferSupplier;
+
         final long timespan;
+
         final long timeskip;
+
         final TimeUnit unit;
+
         final Worker w;
+
         final List<U> buffers;
 
         Subscription upstream;
 
-        BufferSkipBoundedSubscriber(Subscriber<? super U> actual,
-                Supplier<U> bufferSupplier, long timespan,
-                long timeskip, TimeUnit unit, Worker w) {
+        BufferSkipBoundedSubscriber(Subscriber<? super U> actual, Supplier<U> bufferSupplier, long timespan, long timeskip, TimeUnit unit, Worker w) {
             super(actual, new MpscLinkedQueue<>());
             this.bufferSupplier = bufferSupplier;
             this.timespan = timespan;
@@ -249,120 +163,50 @@ public final class FlowableBufferTimed<T, U extends Collection<? super T>> exten
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (!SubscriptionHelper.validate(this.upstream, s)) {
-                return;
-            }
-            this.upstream = s;
-
-            final U b; // NOPMD
-
-            try {
-                b = Objects.requireNonNull(bufferSupplier.get(), "The supplied buffer is null");
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                w.dispose();
-                s.cancel();
-                EmptySubscription.error(e, downstream);
-                return;
-            }
-
-            buffers.add(b);
-
-            downstream.onSubscribe(this);
-
-            s.request(Long.MAX_VALUE);
-
-            w.schedulePeriodically(this, timeskip, timeskip, unit);
-
-            w.schedule(new RemoveFromBuffer(b), timespan, unit);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            synchronized (this) {
-                for (U b : buffers) {
-                    b.add(t);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            done = true;
-            w.dispose();
-            clear();
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            List<U> bs;
-            synchronized (this) {
-                bs = new ArrayList<>(buffers);
-                buffers.clear();
-            }
-
-            for (U b : bs) {
-                queue.offer(b);
-            }
-            done = true;
-            if (enter()) {
-                QueueDrainHelper.drainMaxLoop(queue, downstream, false, w, this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            requested(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            cancelled = true;
-            upstream.cancel();
-            w.dispose();
-            clear();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void clear() {
-            synchronized (this) {
-                buffers.clear();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            if (cancelled) {
-                return;
-            }
-            final U b; // NOPMD
-
-            try {
-                b = Objects.requireNonNull(bufferSupplier.get(), "The supplied buffer is null");
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                cancel();
-                downstream.onError(e);
-                return;
-            }
-
-            synchronized (this) {
-                if (cancelled) {
-                    return;
-                }
-                buffers.add(b);
-            }
-
-            w.schedule(new RemoveFromBuffer(b), timespan, unit);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean accept(Subscriber<? super U> a, U v) {
-            a.onNext(v);
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final class RemoveFromBuffer implements Runnable {
+
             private final U buffer;
 
             RemoveFromBuffer(U buffer) {
@@ -371,22 +215,23 @@ public final class FlowableBufferTimed<T, U extends Collection<? super T>> exten
 
             @Override
             public void run() {
-                synchronized (BufferSkipBoundedSubscriber.this) {
-                    buffers.remove(buffer);
-                }
-
-                fastPathOrderedEmitMax(buffer, false, w);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }
 
-    static final class BufferExactBoundedSubscriber<T, U extends Collection<? super T>>
-    extends QueueDrainSubscriber<T, U, U> implements Subscription, Runnable, Disposable {
+    static final class BufferExactBoundedSubscriber<T, U extends Collection<? super T>> extends QueueDrainSubscriber<T, U, U> implements Subscription, Runnable, Disposable {
+
         final Supplier<U> bufferSupplier;
+
         final long timespan;
+
         final TimeUnit unit;
+
         final int maxSize;
+
         final boolean restartTimerOnMaxSize;
+
         final Worker w;
 
         U buffer;
@@ -399,11 +244,7 @@ public final class FlowableBufferTimed<T, U extends Collection<? super T>> exten
 
         long consumerIndex;
 
-        BufferExactBoundedSubscriber(
-                Subscriber<? super U> actual,
-                Supplier<U> bufferSupplier,
-                long timespan, TimeUnit unit, int maxSize,
-                boolean restartOnMaxSize, Worker w) {
+        BufferExactBoundedSubscriber(Subscriber<? super U> actual, Supplier<U> bufferSupplier, long timespan, TimeUnit unit, int maxSize, boolean restartOnMaxSize, Worker w) {
             super(actual, new MpscLinkedQueue<>());
             this.bufferSupplier = bufferSupplier;
             this.timespan = timespan;
@@ -415,159 +256,52 @@ public final class FlowableBufferTimed<T, U extends Collection<? super T>> exten
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (!SubscriptionHelper.validate(this.upstream, s)) {
-                return;
-            }
-            this.upstream = s;
-
-            U b;
-
-            try {
-                b = Objects.requireNonNull(bufferSupplier.get(), "The supplied buffer is null");
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                w.dispose();
-                s.cancel();
-                EmptySubscription.error(e, downstream);
-                return;
-            }
-
-            buffer = b;
-
-            downstream.onSubscribe(this);
-
-            timer = w.schedulePeriodically(this, timespan, timespan, unit);
-
-            s.request(Long.MAX_VALUE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            U b;
-            synchronized (this) {
-                b = buffer;
-                if (b == null) {
-                    return;
-                }
-
-                b.add(t);
-
-                if (b.size() < maxSize) {
-                    return;
-                }
-
-                buffer = null;
-                producerIndex++;
-            }
-
-            if (restartTimerOnMaxSize) {
-                timer.dispose();
-            }
-
-            fastPathOrderedEmitMax(b, false, this);
-
-            try {
-                b = Objects.requireNonNull(bufferSupplier.get(), "The supplied buffer is null");
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                cancel();
-                downstream.onError(e);
-                return;
-            }
-
-            synchronized (this) {
-                buffer = b;
-                consumerIndex++;
-            }
-            if (restartTimerOnMaxSize) {
-                timer = w.schedulePeriodically(this, timespan, timespan, unit);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            synchronized (this) {
-                buffer = null;
-            }
-            downstream.onError(t);
-            w.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            U b;
-            synchronized (this) {
-                b = buffer;
-                buffer = null;
-            }
-
-            if (b != null) {
-                queue.offer(b);
-                done = true;
-                if (enter()) {
-                    QueueDrainHelper.drainMaxLoop(queue, downstream, false, this, this);
-                }
-                w.dispose();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean accept(Subscriber<? super U> a, U v) {
-            a.onNext(v);
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            requested(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            if (!cancelled) {
-                cancelled = true;
-                dispose();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            synchronized (this) {
-                buffer = null;
-            }
-            upstream.cancel();
-            w.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return w.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            U next;
-
-            try {
-                next = Objects.requireNonNull(bufferSupplier.get(), "The supplied buffer is null");
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                cancel();
-                downstream.onError(e);
-                return;
-            }
-
-            U current;
-
-            synchronized (this) {
-                current = buffer;
-                if (current == null || producerIndex != consumerIndex) {
-                    return;
-                }
-                buffer = next;
-            }
-
-            fastPathOrderedEmitMax(current, false, this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

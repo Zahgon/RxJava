@@ -10,15 +10,12 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
-
 import org.reactivestreams.Publisher;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.internal.util.*;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
@@ -41,19 +38,24 @@ public final class BlockingFlowableNext<T> implements Iterable<T> {
 
     @Override
     public Iterator<T> iterator() {
-        NextSubscriber<T> nextSubscriber = new NextSubscriber<>();
-        return new NextIterator<>(source, nextSubscriber);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // test needs to access the observer.waiting flag
     static final class NextIterator<T> implements Iterator<T> {
 
         private final NextSubscriber<T> subscriber;
+
         private final Publisher<? extends T> items;
+
         private T next;
+
         private boolean hasNext = true;
+
         private boolean isNextConsumed = true;
+
         private Throwable error;
+
         private boolean started;
 
         NextIterator(Publisher<? extends T> items, NextSubscriber<T> subscriber) {
@@ -63,18 +65,7 @@ public final class BlockingFlowableNext<T> implements Iterable<T> {
 
         @Override
         public boolean hasNext() {
-            if (error != null) {
-                // If any error has already been thrown, throw it again.
-                throw ExceptionHelper.wrapOrThrow(error);
-            }
-            // Since an iterator should not be used in different thread,
-            // so we do not need any synchronization.
-            if (!hasNext) {
-                // the iterator has reached the end.
-                return false;
-            }
-            // next has not been used yet.
-            return !isNextConsumed || moveToNext();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private boolean moveToNext() {
@@ -83,10 +74,8 @@ public final class BlockingFlowableNext<T> implements Iterable<T> {
                     started = true;
                     // if not started, start now
                     subscriber.setWaiting();
-                    Flowable.<T>fromPublisher(items)
-                    .materialize().subscribe(subscriber);
+                    Flowable.<T>fromPublisher(items).materialize().subscribe(subscriber);
                 }
-
                 Notification<T> nextNotification = subscriber.takeNext();
                 if (nextNotification.isOnNext()) {
                     isNextConsumed = false;
@@ -110,63 +99,42 @@ public final class BlockingFlowableNext<T> implements Iterable<T> {
 
         @Override
         public T next() {
-            if (error != null) {
-                // If any error has already been thrown, throw it again.
-                throw ExceptionHelper.wrapOrThrow(error);
-            }
-            if (hasNext()) {
-                isNextConsumed = true;
-                return next;
-            }
-            else {
-                throw new NoSuchElementException("No more elements");
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void remove() {
-            throw new UnsupportedOperationException("Read only iterator");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static final class NextSubscriber<T> extends DisposableSubscriber<Notification<T>> {
+
         private final BlockingQueue<Notification<T>> buf = new ArrayBlockingQueue<>(1);
+
         final AtomicInteger waiting = new AtomicInteger();
 
         @Override
         public void onComplete() {
-            // ignore
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            RxJavaPlugins.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(Notification<T> args) {
-
-            if (waiting.getAndSet(0) == 1 || !args.isOnNext()) {
-                Notification<T> toOffer = args;
-                while (!buf.offer(toOffer)) {
-                    Notification<T> concurrentItem = buf.poll();
-
-                    // in case if we won race condition with onComplete/onError method
-                    if (concurrentItem != null && !concurrentItem.isOnNext()) {
-                        toOffer = concurrentItem;
-                    }
-                }
-            }
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Notification<T> takeNext() throws InterruptedException {
-            setWaiting();
-            BlockingHelper.verifyNonBlocking();
-            return buf.take();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
+
         void setWaiting() {
-            waiting.set(1);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

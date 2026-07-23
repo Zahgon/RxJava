@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.flowables;
 
 import io.reactivex.rxjava3.annotations.Nullable;
@@ -43,13 +42,8 @@ public abstract class GroupedFlowable<K, T> extends Flowable<T> {
         this.key = key;
     }
 
-    /**
-     * Returns the key that identifies the group of items emitted by this {@code GroupedFlowable}.
-     *
-     * @return the key that the items emitted by this {@code GroupedFlowable} were grouped by
-     */
     @Nullable
     public K getKey() {
-        return key;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

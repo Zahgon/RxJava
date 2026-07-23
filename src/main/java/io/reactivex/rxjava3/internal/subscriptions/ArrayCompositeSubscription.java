@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.subscriptions;
 
 import java.util.concurrent.atomic.AtomicReferenceArray;
-
 import org.reactivestreams.Subscription;
-
 import io.reactivex.rxjava3.disposables.Disposable;
 
 /**
@@ -34,69 +31,21 @@ public final class ArrayCompositeSubscription extends AtomicReferenceArray<Subsc
         super(capacity);
     }
 
-    /**
-     * Sets the resource at the specified index and disposes the old resource.
-     * @param index the index of the resource to set
-     * @param resource the new resource
-     * @return true if the resource has ben set, false if the composite has been disposed
-     */
     public boolean setResource(int index, Subscription resource) {
-        for (;;) {
-            Subscription o = get(index);
-            if (o == SubscriptionHelper.CANCELLED) {
-                if (resource != null) {
-                    resource.cancel();
-                }
-                return false;
-            }
-            if (compareAndSet(index, o, resource)) {
-                if (o != null) {
-                    o.cancel();
-                }
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Replaces the resource at the specified index and returns the old resource.
-     * @param index the index of the resource to replace
-     * @param resource the new resource
-     * @return the old resource, can be null
-     */
     public Subscription replaceResource(int index, Subscription resource) {
-        for (;;) {
-            Subscription o = get(index);
-            if (o == SubscriptionHelper.CANCELLED) {
-                if (resource != null) {
-                    resource.cancel();
-                }
-                return null;
-            }
-            if (compareAndSet(index, o, resource)) {
-                return o;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void dispose() {
-        if (get(0) != SubscriptionHelper.CANCELLED) {
-            int s = length();
-            for (int i = 0; i < s; i++) {
-                Subscription o = get(i);
-                if (o != SubscriptionHelper.CANCELLED) {
-                    o = getAndSet(i, SubscriptionHelper.CANCELLED);
-                    if (o != SubscriptionHelper.CANCELLED && o != null) {
-                        o.cancel();
-                    }
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isDisposed() {
-        return get(0) == SubscriptionHelper.CANCELLED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.jdk8;
 
 import java.util.*;
-
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.core.Observer;
 import io.reactivex.rxjava3.functions.Function;
@@ -39,7 +37,7 @@ public final class ObservableMapOptional<T, R> extends Observable<R> {
 
     @Override
     protected void subscribeActual(Observer<? super R> observer) {
-        source.subscribe(new MapOptionalObserver<>(observer, mapper));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class MapOptionalObserver<T, R> extends BasicFuseableObserver<T, R> {
@@ -53,45 +51,17 @@ public final class ObservableMapOptional<T, R> extends Observable<R> {
 
         @Override
         public void onNext(T t) {
-            if (done) {
-                return;
-            }
-
-            if (sourceMode != NONE) {
-                downstream.onNext(null);
-                return;
-            }
-
-            Optional<? extends R> result;
-            try {
-                result = Objects.requireNonNull(mapper.apply(t), "The mapper returned a null Optional");
-            } catch (Throwable ex) {
-                fail(ex);
-                return;
-            }
-
-            if (result.isPresent()) {
-                downstream.onNext(result.get());
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int mode) {
-            return transitiveBoundaryFusion(mode);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public R poll() throws Throwable {
-            for (;;) {
-                T item = qd.poll();
-                if (item == null) {
-                    return null;
-                }
-                Optional<? extends R> result = Objects.requireNonNull(mapper.apply(item), "The mapper returned a null Optional");
-                if (result.isPresent()) {
-                    return result.get();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

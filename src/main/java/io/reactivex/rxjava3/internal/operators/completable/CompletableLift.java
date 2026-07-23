@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.completable;
 
 import io.reactivex.rxjava3.core.*;
@@ -30,18 +29,6 @@ public final class CompletableLift extends Completable {
 
     @Override
     protected void subscribeActual(CompletableObserver observer) {
-        try {
-            // TODO plugin wrapping
-
-            CompletableObserver sw = onLift.apply(observer);
-
-            source.subscribe(sw);
-        } catch (NullPointerException ex) { // NOPMD
-            throw ex;
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-            RxJavaPlugins.onError(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

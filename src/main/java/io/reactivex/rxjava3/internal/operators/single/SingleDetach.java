@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.single;
 
 import io.reactivex.rxjava3.core.*;
@@ -33,7 +32,7 @@ public final class SingleDetach<T> extends Single<T> {
 
     @Override
     protected void subscribeActual(SingleObserver<? super T> observer) {
-        source.subscribe(new DetachSingleObserver<>(observer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class DetachSingleObserver<T> implements SingleObserver<T>, Disposable {
@@ -48,43 +47,27 @@ public final class SingleDetach<T> extends Single<T> {
 
         @Override
         public void dispose() {
-            downstream = null;
-            upstream.dispose();
-            upstream = DisposableHelper.DISPOSED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            upstream = DisposableHelper.DISPOSED;
-            SingleObserver<? super T> a = downstream;
-            if (a != null) {
-                downstream = null;
-                a.onSuccess(value);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            upstream = DisposableHelper.DISPOSED;
-            SingleObserver<? super T> a = downstream;
-            if (a != null) {
-                downstream = null;
-                a.onError(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.single;
 
 import io.reactivex.rxjava3.core.*;
@@ -18,7 +17,6 @@ import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.functions.Function;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
-
 import java.util.Objects;
 
 /**
@@ -42,7 +40,7 @@ public final class SingleDematerialize<T, R> extends Maybe<R> {
 
     @Override
     protected void subscribeActual(MaybeObserver<? super R> observer) {
-        source.subscribe(new DematerializeObserver<>(observer, selector));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class DematerializeObserver<T, R> implements SingleObserver<T>, Disposable {
@@ -53,53 +51,34 @@ public final class SingleDematerialize<T, R> extends Maybe<R> {
 
         Disposable upstream;
 
-        DematerializeObserver(MaybeObserver<? super R> downstream,
-                Function<? super T, Notification<R>> selector) {
+        DematerializeObserver(MaybeObserver<? super R> downstream, Function<? super T, Notification<R>> selector) {
             this.downstream = downstream;
             this.selector = selector;
         }
 
         @Override
         public void dispose() {
-            upstream.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(upstream, d)) {
-                upstream = d;
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T t) {
-            Notification<R> notification;
-
-            try {
-                notification = Objects.requireNonNull(selector.apply(t), "The selector returned a null Notification");
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                downstream.onError(ex);
-                return;
-            }
-            if (notification.isOnNext()) {
-                downstream.onSuccess(notification.getValue());
-            } else if (notification.isOnComplete()) {
-                downstream.onComplete();
-            } else {
-                downstream.onError(notification.getError());
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            downstream.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

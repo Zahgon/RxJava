@@ -10,20 +10,19 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
 import io.reactivex.rxjava3.internal.util.*;
 import io.reactivex.rxjava3.operators.ConditionalSubscriber;
 
 public final class FlowableSkipUntil<T, U> extends AbstractFlowableWithUpstream<T, T> {
+
     final Publisher<U> other;
+
     public FlowableSkipUntil(Flowable<T> source, Publisher<U> other) {
         super(source);
         this.other = other;
@@ -31,16 +30,11 @@ public final class FlowableSkipUntil<T, U> extends AbstractFlowableWithUpstream<
 
     @Override
     protected void subscribeActual(Subscriber<? super T> child) {
-        SkipUntilMainSubscriber<T> parent = new SkipUntilMainSubscriber<>(child);
-        child.onSubscribe(parent);
-
-        other.subscribe(parent.other);
-
-        source.subscribe(parent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class SkipUntilMainSubscriber<T> extends AtomicInteger
-    implements ConditionalSubscriber<T>, Subscription {
+    static final class SkipUntilMainSubscriber<T> extends AtomicInteger implements ConditionalSubscriber<T>, Subscription {
+
         private static final long serialVersionUID = -6270983465606289181L;
 
         final Subscriber<? super T> downstream;
@@ -65,73 +59,61 @@ public final class FlowableSkipUntil<T, U> extends AbstractFlowableWithUpstream<
 
         @Override
         public void onSubscribe(Subscription s) {
-            SubscriptionHelper.deferredSetOnce(this.upstream, requested, s);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (!tryOnNext(t)) {
-                upstream.get().request(1);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T t) {
-            if (gate) {
-                HalfSerializer.onNext(downstream, t, this, error);
-                return true;
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            SubscriptionHelper.cancel(other);
-            HalfSerializer.onError(downstream, t, SkipUntilMainSubscriber.this, error);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            SubscriptionHelper.cancel(other);
-            HalfSerializer.onComplete(downstream, this, error);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            SubscriptionHelper.deferredRequest(upstream, requested, n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            SubscriptionHelper.cancel(upstream);
-            SubscriptionHelper.cancel(other);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        final class OtherSubscriber extends AtomicReference<Subscription>
-        implements FlowableSubscriber<Object> {
+        final class OtherSubscriber extends AtomicReference<Subscription> implements FlowableSubscriber<Object> {
 
             private static final long serialVersionUID = -5592042965931999169L;
 
             @Override
             public void onSubscribe(Subscription s) {
-                SubscriptionHelper.setOnce(this, s, Long.MAX_VALUE);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onNext(Object t) {
-                gate = true;
-                get().cancel();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable t) {
-                SubscriptionHelper.cancel(upstream);
-                HalfSerializer.onError(downstream, t, SkipUntilMainSubscriber.this, error);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                gate = true;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

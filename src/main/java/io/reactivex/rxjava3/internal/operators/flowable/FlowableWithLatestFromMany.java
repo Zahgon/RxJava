@@ -10,15 +10,12 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.annotations.*;
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -36,6 +33,7 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * @param <R> the output type
  */
 public final class FlowableWithLatestFromMany<T, R> extends AbstractFlowableWithUpstream<T, R> {
+
     @Nullable
     final Publisher<?>[] otherArray;
 
@@ -60,43 +58,10 @@ public final class FlowableWithLatestFromMany<T, R> extends AbstractFlowableWith
 
     @Override
     protected void subscribeActual(Subscriber<? super R> s) {
-        Publisher<?>[] others = otherArray;
-        int n = 0;
-        if (others == null) {
-            others = new Publisher[8];
-
-            try {
-                for (Publisher<?> p : otherIterable) {
-                    if (n == others.length) {
-                        others = Arrays.copyOf(others, n + (n >> 1));
-                    }
-                    others[n++] = p;
-                }
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                EmptySubscription.error(ex, s);
-                return;
-            }
-
-        } else {
-            n = others.length;
-        }
-
-        if (n == 0) {
-            new FlowableMap<>(source, new SingletonArrayFunc()).subscribeActual(s);
-            return;
-        }
-
-        WithLatestFromSubscriber<T, R> parent = new WithLatestFromSubscriber<>(s, combiner, n);
-        s.onSubscribe(parent);
-        parent.subscribe(others, n);
-
-        source.subscribe(parent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class WithLatestFromSubscriber<T, R>
-    extends AtomicInteger
-    implements ConditionalSubscriber<T>, Subscription {
+    static final class WithLatestFromSubscriber<T, R> extends AtomicInteger implements ConditionalSubscriber<T>, Subscription {
 
         private static final long serialVersionUID = 1577321883966341961L;
 
@@ -131,128 +96,62 @@ public final class FlowableWithLatestFromMany<T, R> extends AbstractFlowableWith
         }
 
         void subscribe(Publisher<?>[] others, int n) {
-            WithLatestInnerSubscriber[] subscribers = this.subscribers;
-            AtomicReference<Subscription> upstream = this.upstream;
-            for (int i = 0; i < n; i++) {
-                if (upstream.get() == SubscriptionHelper.CANCELLED) {
-                    return;
-                }
-                others[i].subscribe(subscribers[i]);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Subscription s) {
-            SubscriptionHelper.deferredSetOnce(this.upstream, requested, s);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (!tryOnNext(t) && !done) {
-                upstream.get().request(1);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T t) {
-            if (done) {
-                return false;
-            }
-            AtomicReferenceArray<Object> ara = values;
-            int n = ara.length();
-            Object[] objects = new Object[n + 1];
-            objects[0] = t;
-
-            for (int i = 0; i < n; i++) {
-                Object o = ara.get(i);
-                if (o == null) {
-                    // somebody hasn't signalled yet, skip this T
-                    return false;
-                }
-                objects[i + 1] = o;
-            }
-
-            R v;
-
-            try {
-                v = Objects.requireNonNull(combiner.apply(objects), "The combiner returned a null value");
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                cancel();
-                onError(ex);
-                return false;
-            }
-
-            HalfSerializer.onNext(downstream, v, this, error);
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                RxJavaPlugins.onError(t);
-                return;
-            }
-            done = true;
-            cancelAllBut(-1);
-            HalfSerializer.onError(downstream, t, this, error);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (!done) {
-                done = true;
-                cancelAllBut(-1);
-                HalfSerializer.onComplete(downstream, this, error);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            SubscriptionHelper.deferredRequest(upstream, requested, n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            SubscriptionHelper.cancel(upstream);
-            for (WithLatestInnerSubscriber s : subscribers) {
-                s.dispose();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerNext(int index, Object o) {
-            values.set(index, o);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerError(int index, Throwable t) {
-            done = true;
-            SubscriptionHelper.cancel(upstream);
-            cancelAllBut(index);
-            HalfSerializer.onError(downstream, t, this, error);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerComplete(int index, boolean nonEmpty) {
-            if (!nonEmpty) {
-                done = true;
-                SubscriptionHelper.cancel(upstream);
-                cancelAllBut(index);
-                HalfSerializer.onComplete(downstream, this, error);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cancelAllBut(int index) {
-            WithLatestInnerSubscriber[] subscribers = this.subscribers;
-            for (int i = 0; i < subscribers.length; i++) {
-                if (i != index) {
-                    subscribers[i].dispose();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class WithLatestInnerSubscriber
-    extends AtomicReference<Subscription>
-    implements FlowableSubscriber<Object> {
+    static final class WithLatestInnerSubscriber extends AtomicReference<Subscription> implements FlowableSubscriber<Object> {
 
         private static final long serialVersionUID = 3256684027868224024L;
 
@@ -269,36 +168,34 @@ public final class FlowableWithLatestFromMany<T, R> extends AbstractFlowableWith
 
         @Override
         public void onSubscribe(Subscription s) {
-            SubscriptionHelper.setOnce(this, s, Long.MAX_VALUE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(Object t) {
-            if (!hasValue) {
-                hasValue = true;
-            }
-            parent.innerNext(index, t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            parent.innerError(index, t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            parent.innerComplete(index, hasValue);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void dispose() {
-            SubscriptionHelper.cancel(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     final class SingletonArrayFunc implements Function<T, R> {
+
         @Override
         public R apply(T t) throws Throwable {
-            return Objects.requireNonNull(combiner.apply(new Object[] { t }), "The combiner returned a null value");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

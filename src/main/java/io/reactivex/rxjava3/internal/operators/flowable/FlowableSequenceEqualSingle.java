@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.concurrent.atomic.AtomicInteger;
-
 import org.reactivestreams.Publisher;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -29,13 +26,16 @@ import io.reactivex.rxjava3.operators.SimpleQueue;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
 public final class FlowableSequenceEqualSingle<T> extends Single<Boolean> implements FuseToFlowable<Boolean> {
+
     final Publisher<? extends T> first;
+
     final Publisher<? extends T> second;
+
     final BiPredicate<? super T, ? super T> comparer;
+
     final int prefetch;
 
-    public FlowableSequenceEqualSingle(Publisher<? extends T> first, Publisher<? extends T> second,
-            BiPredicate<? super T, ? super T> comparer, int prefetch) {
+    public FlowableSequenceEqualSingle(Publisher<? extends T> first, Publisher<? extends T> second, BiPredicate<? super T, ? super T> comparer, int prefetch) {
         this.first = first;
         this.second = second;
         this.comparer = comparer;
@@ -44,19 +44,15 @@ public final class FlowableSequenceEqualSingle<T> extends Single<Boolean> implem
 
     @Override
     public void subscribeActual(SingleObserver<? super Boolean> observer) {
-        EqualCoordinator<T> parent = new EqualCoordinator<>(observer, prefetch, comparer);
-        observer.onSubscribe(parent);
-        parent.subscribe(first, second);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Flowable<Boolean> fuseToFlowable() {
-        return RxJavaPlugins.onAssembly(new FlowableSequenceEqual<>(first, second, comparer, prefetch));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class EqualCoordinator<T>
-    extends AtomicInteger
-    implements Disposable, EqualCoordinatorHelper {
+    static final class EqualCoordinator<T> extends AtomicInteger implements Disposable, EqualCoordinatorHelper {
 
         private static final long serialVersionUID = -6178010334400373240L;
 
@@ -83,162 +79,31 @@ public final class FlowableSequenceEqualSingle<T> extends Single<Boolean> implem
         }
 
         void subscribe(Publisher<? extends T> source1, Publisher<? extends T> source2) {
-            source1.subscribe(first);
-            source2.subscribe(second);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            first.cancel();
-            second.cancel();
-            errors.tryTerminateAndReport();
-            if (getAndIncrement() == 0) {
-                first.clear();
-                second.clear();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return first.get() == SubscriptionHelper.CANCELLED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cancelAndClear() {
-            first.cancel();
-            first.clear();
-            second.cancel();
-            second.clear();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-
-            for (;;) {
-                SimpleQueue<T> q1 = first.queue;
-                SimpleQueue<T> q2 = second.queue;
-
-                if (q1 != null && q2 != null) {
-                    for (;;) {
-                        if (isDisposed()) {
-                            first.clear();
-                            second.clear();
-                            return;
-                        }
-
-                        Throwable ex = errors.get();
-                        if (ex != null) {
-                            cancelAndClear();
-
-                            errors.tryTerminateConsumer(downstream);
-                            return;
-                        }
-
-                        boolean d1 = first.done;
-
-                        T a = v1;
-                        if (a == null) {
-                            try {
-                                a = q1.poll();
-                            } catch (Throwable exc) {
-                                Exceptions.throwIfFatal(exc);
-                                cancelAndClear();
-                                errors.tryAddThrowableOrReport(exc);
-                                errors.tryTerminateConsumer(downstream);
-                                return;
-                            }
-                            v1 = a;
-                        }
-                        boolean e1 = a == null;
-
-                        boolean d2 = second.done;
-                        T b = v2;
-                        if (b == null) {
-                            try {
-                                b = q2.poll();
-                            } catch (Throwable exc) {
-                                Exceptions.throwIfFatal(exc);
-                                cancelAndClear();
-                                errors.tryAddThrowableOrReport(exc);
-                                errors.tryTerminateConsumer(downstream);
-                                return;
-                            }
-                            v2 = b;
-                        }
-
-                        boolean e2 = b == null;
-
-                        if (d1 && d2 && e1 && e2) {
-                            downstream.onSuccess(true);
-                            return;
-                        }
-                        if ((d1 && d2) && (e1 != e2)) {
-                            cancelAndClear();
-                            downstream.onSuccess(false);
-                            return;
-                        }
-
-                        if (e1 || e2) {
-                            break;
-                        }
-
-                        boolean c;
-
-                        try {
-                            c = comparer.test(a, b);
-                        } catch (Throwable exc) {
-                            Exceptions.throwIfFatal(exc);
-                            cancelAndClear();
-                            errors.tryAddThrowableOrReport(exc);
-                            errors.tryTerminateConsumer(downstream);
-                            return;
-                        }
-
-                        if (!c) {
-                            cancelAndClear();
-                            downstream.onSuccess(false);
-                            return;
-                        }
-
-                        v1 = null;
-                        v2 = null;
-
-                        first.request();
-                        second.request();
-                    }
-
-                } else {
-                    if (isDisposed()) {
-                        first.clear();
-                        second.clear();
-                        return;
-                    }
-
-                    Throwable ex = errors.get();
-                    if (ex != null) {
-                        cancelAndClear();
-
-                        errors.tryTerminateConsumer(downstream);
-                        return;
-                    }
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void innerError(Throwable t) {
-            if (errors.tryAddThrowableOrReport(t)) {
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

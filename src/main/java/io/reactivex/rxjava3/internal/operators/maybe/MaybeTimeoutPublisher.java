@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.maybe;
 
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicReference;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
@@ -27,7 +24,7 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 /**
  * Switches to the fallback Maybe if the other Publisher signals a success or completes, or
  * signals TimeoutException if fallback is null.
- * 
+ *
  * @param <T> the main value type
  * @param <U> the other value type
  */
@@ -45,17 +42,10 @@ public final class MaybeTimeoutPublisher<T, U> extends AbstractMaybeWithUpstream
 
     @Override
     protected void subscribeActual(MaybeObserver<? super T> observer) {
-        TimeoutMainMaybeObserver<T, U> parent = new TimeoutMainMaybeObserver<>(observer, fallback);
-        observer.onSubscribe(parent);
-
-        other.subscribe(parent.other);
-
-        source.subscribe(parent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class TimeoutMainMaybeObserver<T, U>
-    extends AtomicReference<Disposable>
-    implements MaybeObserver<T>, Disposable {
+    static final class TimeoutMainMaybeObserver<T, U> extends AtomicReference<Disposable> implements MaybeObserver<T>, Disposable {
 
         private static final long serialVersionUID = -5955289211445418871L;
 
@@ -76,72 +66,44 @@ public final class MaybeTimeoutPublisher<T, U> extends AbstractMaybeWithUpstream
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(this);
-            SubscriptionHelper.cancel(other);
-            TimeoutFallbackMaybeObserver<T> oo = otherObserver;
-            if (oo != null) {
-                DisposableHelper.dispose(oo);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return DisposableHelper.isDisposed(get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            DisposableHelper.setOnce(this, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            SubscriptionHelper.cancel(other);
-            if (getAndSet(DisposableHelper.DISPOSED) != DisposableHelper.DISPOSED) {
-                downstream.onSuccess(value);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            SubscriptionHelper.cancel(other);
-            if (getAndSet(DisposableHelper.DISPOSED) != DisposableHelper.DISPOSED) {
-                downstream.onError(e);
-            } else {
-                RxJavaPlugins.onError(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            SubscriptionHelper.cancel(other);
-            if (getAndSet(DisposableHelper.DISPOSED) != DisposableHelper.DISPOSED) {
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void otherError(Throwable e) {
-            if (DisposableHelper.dispose(this)) {
-                downstream.onError(e);
-            } else {
-                RxJavaPlugins.onError(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void otherComplete() {
-            if (DisposableHelper.dispose(this)) {
-                if (fallback == null) {
-                    downstream.onError(new TimeoutException());
-                } else {
-                    fallback.subscribe(otherObserver);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class TimeoutOtherMaybeObserver<T, U>
-    extends AtomicReference<Subscription>
-    implements FlowableSubscriber<Object> {
+    static final class TimeoutOtherMaybeObserver<T, U> extends AtomicReference<Subscription> implements FlowableSubscriber<Object> {
 
         private static final long serialVersionUID = 8663801314800248617L;
 
@@ -153,29 +115,26 @@ public final class MaybeTimeoutPublisher<T, U> extends AbstractMaybeWithUpstream
 
         @Override
         public void onSubscribe(Subscription s) {
-            SubscriptionHelper.setOnce(this, s, Long.MAX_VALUE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(Object value) {
-            get().cancel();
-            parent.otherComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            parent.otherError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            parent.otherComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class TimeoutFallbackMaybeObserver<T>
-    extends AtomicReference<Disposable>
-    implements MaybeObserver<T> {
+    static final class TimeoutFallbackMaybeObserver<T> extends AtomicReference<Disposable> implements MaybeObserver<T> {
 
         private static final long serialVersionUID = 8663801314800248617L;
 
@@ -187,22 +146,22 @@ public final class MaybeTimeoutPublisher<T, U> extends AbstractMaybeWithUpstream
 
         @Override
         public void onSubscribe(Disposable d) {
-            DisposableHelper.setOnce(this, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            downstream.onSuccess(value);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            downstream.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

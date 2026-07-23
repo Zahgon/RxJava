@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -24,18 +22,18 @@ import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
 import io.reactivex.rxjava3.observers.SerializedObserver;
 
 public final class ObservableSampleTimed<T> extends AbstractObservableWithUpstream<T, T> {
+
     final long period;
+
     final TimeUnit unit;
+
     final Scheduler scheduler;
+
     final Consumer<? super T> onDropped;
+
     final boolean emitLast;
 
-    public ObservableSampleTimed(ObservableSource<T> source,
-                                 long period,
-                                 TimeUnit unit,
-                                 Scheduler scheduler,
-                                 boolean emitLast,
-                                 Consumer<? super T> onDropped) {
+    public ObservableSampleTimed(ObservableSource<T> source, long period, TimeUnit unit, Scheduler scheduler, boolean emitLast, Consumer<? super T> onDropped) {
         super(source);
         this.period = period;
         this.unit = unit;
@@ -46,12 +44,7 @@ public final class ObservableSampleTimed<T> extends AbstractObservableWithUpstre
 
     @Override
     public void subscribeActual(Observer<? super T> t) {
-        SerializedObserver<T> serial = new SerializedObserver<>(t);
-        if (emitLast) {
-            source.subscribe(new SampleTimedEmitLast<>(serial, period, unit, scheduler, onDropped));
-        } else {
-            source.subscribe(new SampleTimedNoLast<>(serial, period, unit, scheduler, onDropped));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     abstract static class SampleTimedObserver<T> extends AtomicReference<T> implements Observer<T>, Disposable, Runnable {
@@ -59,9 +52,13 @@ public final class ObservableSampleTimed<T> extends AbstractObservableWithUpstre
         private static final long serialVersionUID = -3517602651313910099L;
 
         final Observer<? super T> downstream;
+
         final long period;
+
         final TimeUnit unit;
+
         final Scheduler scheduler;
+
         final Consumer<? super T> onDropped;
 
         final AtomicReference<Disposable> timer = new AtomicReference<>();
@@ -78,62 +75,40 @@ public final class ObservableSampleTimed<T> extends AbstractObservableWithUpstre
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-                downstream.onSubscribe(this);
-
-                Disposable task = scheduler.schedulePeriodicallyDirect(this, period, period, unit);
-                DisposableHelper.replace(timer, task);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            T oldValue = getAndSet(t);
-            if (oldValue != null && onDropped != null) {
-                try {
-                    onDropped.accept(oldValue);
-                } catch (Throwable throwable) {
-                    Exceptions.throwIfFatal(throwable);
-                    cancelTimer();
-                    upstream.dispose();
-                    downstream.onError(throwable);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            cancelTimer();
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            cancelTimer();
-            complete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cancelTimer() {
-            DisposableHelper.dispose(timer);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            cancelTimer();
-            upstream.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void emit() {
-            T value = getAndSet(null);
-            if (value != null) {
-                downstream.onNext(value);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void complete();
@@ -149,12 +124,12 @@ public final class ObservableSampleTimed<T> extends AbstractObservableWithUpstre
 
         @Override
         void complete() {
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            emit();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -171,20 +146,12 @@ public final class ObservableSampleTimed<T> extends AbstractObservableWithUpstre
 
         @Override
         void complete() {
-            emit();
-            if (wip.decrementAndGet() == 0) {
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            if (wip.incrementAndGet() == 2) {
-                emit();
-                if (wip.decrementAndGet() == 0) {
-                    downstream.onComplete();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.processors;
 
 import org.reactivestreams.Processor;
-
 import io.reactivex.rxjava3.annotations.*;
 import io.reactivex.rxjava3.core.*;
 
@@ -66,18 +64,9 @@ public abstract class FlowableProcessor<@NonNull T> extends Flowable<T> implemen
     @CheckReturnValue
     public abstract Throwable getThrowable();
 
-    /**
-     * Wraps this FlowableProcessor and serializes the calls to the onSubscribe, onNext, onError and
-     * onComplete methods, making them thread-safe.
-     * <p>The method is thread-safe.
-     * @return the wrapped and serialized FlowableProcessor
-     */
     @NonNull
     @CheckReturnValue
     public final FlowableProcessor<T> toSerialized() {
-        if (this instanceof SerializedProcessor) {
-            return this;
-        }
-        return new SerializedProcessor<>(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

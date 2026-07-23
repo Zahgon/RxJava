@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.mixed;
 
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
@@ -22,7 +20,7 @@ import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
 /**
  * After Completable completes, it relays the signals
  * of the ObservableSource to the downstream observer.
- * 
+ *
  * @param <R> the result type of the ObservableSource and this operator
  * @since 2.1.15
  */
@@ -32,22 +30,17 @@ public final class CompletableAndThenObservable<R> extends Observable<R> {
 
     final ObservableSource<? extends R> other;
 
-    public CompletableAndThenObservable(CompletableSource source,
-            ObservableSource<? extends R> other) {
+    public CompletableAndThenObservable(CompletableSource source, ObservableSource<? extends R> other) {
         this.source = source;
         this.other = other;
     }
 
     @Override
     protected void subscribeActual(Observer<? super R> observer) {
-        AndThenObservableObserver<R> parent = new AndThenObservableObserver<>(observer, other);
-        observer.onSubscribe(parent);
-        source.subscribe(parent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class AndThenObservableObserver<R>
-    extends AtomicReference<Disposable>
-    implements Observer<R>, CompletableObserver, Disposable {
+    static final class AndThenObservableObserver<R> extends AtomicReference<Disposable> implements Observer<R>, CompletableObserver, Disposable {
 
         private static final long serialVersionUID = -8948264376121066672L;
 
@@ -62,39 +55,32 @@ public final class CompletableAndThenObservable<R> extends Observable<R> {
 
         @Override
         public void onNext(R t) {
-            downstream.onNext(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            ObservableSource<? extends R> o = other;
-            if (o == null) {
-                downstream.onComplete();
-            } else {
-                other = null;
-                o.subscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return DisposableHelper.isDisposed(get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            DisposableHelper.replace(this, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 }

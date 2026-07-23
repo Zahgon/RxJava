@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.parallel;
 
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.parallel.ParallelFlowable;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
@@ -25,6 +23,7 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * @param <T> the value type
  */
 public final class ParallelFromArray<T> extends ParallelFlowable<T> {
+
     final Publisher<T>[] sources;
 
     public ParallelFromArray(Publisher<T>[] sources) {
@@ -33,21 +32,11 @@ public final class ParallelFromArray<T> extends ParallelFlowable<T> {
 
     @Override
     public int parallelism() {
-        return sources.length;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void subscribe(Subscriber<? super T>[] subscribers) {
-        subscribers = RxJavaPlugins.onSubscribe(this, subscribers);
-
-        if (!validate(subscribers)) {
-            return;
-        }
-
-        int n = subscribers.length;
-
-        for (int i = 0; i < n; i++) {
-            sources[i].subscribe(subscribers[i]);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

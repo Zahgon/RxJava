@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.observers;
 
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -34,34 +32,26 @@ import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
  * @param <T> the value type
  * @see io.reactivex.rxjava3.subscribers.TestSubscriber
  */
-public class TestObserver<T>
-extends BaseTestConsumer<T, TestObserver<T>>
-implements Observer<T>, Disposable, MaybeObserver<T>, SingleObserver<T>, CompletableObserver {
-    /** The actual observer to forward events to. */
+public class TestObserver<T> extends BaseTestConsumer<T, TestObserver<T>> implements Observer<T>, Disposable, MaybeObserver<T>, SingleObserver<T>, CompletableObserver {
+
+    /**
+     * The actual observer to forward events to.
+     */
     private final Observer<? super T> downstream;
 
-    /** Holds the current subscription if any. */
+    /**
+     * Holds the current subscription if any.
+     */
     private final AtomicReference<Disposable> upstream = new AtomicReference<>();
 
-    /**
-     * Constructs a non-forwarding {@code TestObserver}.
-     * @param <T> the value type received
-     * @return the new {@code TestObserver} instance
-     */
     @NonNull
     public static <T> TestObserver<T> create() {
-        return new TestObserver<>();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Constructs a forwarding {@code TestObserver}.
-     * @param <T> the value type received
-     * @param delegate the actual {@link Observer} to forward events to
-     * @return the new {@code TestObserver} instance
-     */
     @NonNull
     public static <T> TestObserver<T> create(@NonNull Observer<? super T> delegate) {
-        return new TestObserver<>(delegate);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -81,143 +71,75 @@ implements Observer<T>, Disposable, MaybeObserver<T>, SingleObserver<T>, Complet
 
     @Override
     public void onSubscribe(@NonNull Disposable d) {
-        lastThread = Thread.currentThread();
-
-        if (d == null) {
-            errors.add(new NullPointerException("onSubscribe received a null Subscription"));
-            return;
-        }
-        if (!upstream.compareAndSet(null, d)) {
-            d.dispose();
-            if (upstream.get() != DisposableHelper.DISPOSED) {
-                errors.add(new IllegalStateException("onSubscribe received multiple subscriptions: " + d));
-            }
-            return;
-        }
-
-        downstream.onSubscribe(d);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(@NonNull T t) {
-        if (!checkSubscriptionOnce) {
-            checkSubscriptionOnce = true;
-            if (upstream.get() == null) {
-                errors.add(new IllegalStateException("onSubscribe not called in proper order"));
-            }
-        }
-
-        lastThread = Thread.currentThread();
-
-        values.add(t);
-
-        if (t == null) {
-            errors.add(new NullPointerException("onNext received a null value"));
-        }
-
-        downstream.onNext(t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(@NonNull Throwable t) {
-        if (!checkSubscriptionOnce) {
-            checkSubscriptionOnce = true;
-            if (upstream.get() == null) {
-                errors.add(new IllegalStateException("onSubscribe not called in proper order"));
-            }
-        }
-
-        try {
-            lastThread = Thread.currentThread();
-            if (t == null) {
-                errors.add(new NullPointerException("onError received a null Throwable"));
-            } else {
-                errors.add(t);
-            }
-
-            downstream.onError(t);
-        } finally {
-            done.countDown();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        if (!checkSubscriptionOnce) {
-            checkSubscriptionOnce = true;
-            if (upstream.get() == null) {
-                errors.add(new IllegalStateException("onSubscribe not called in proper order"));
-            }
-        }
-
-        try {
-            lastThread = Thread.currentThread();
-            completions++;
-
-            downstream.onComplete();
-        } finally {
-            done.countDown();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final void dispose() {
-        DisposableHelper.dispose(upstream);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final boolean isDisposed() {
-        return DisposableHelper.isDisposed(upstream.get());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // state retrieval methods
-    /**
-     * Returns true if this {@code TestObserver} received a subscription.
-     * @return true if this {@code TestObserver} received a subscription
-     */
     public final boolean hasSubscription() {
-        return upstream.get() != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Assert that the {@link #onSubscribe(Disposable)} method was called exactly once.
-     * @return this
-     */
     @Override
     @NonNull
     protected final TestObserver<T> assertSubscribed() {
-        if (upstream.get() == null) {
-            throw fail("Not subscribed!");
-        }
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSuccess(@NonNull T value) {
-        onNext(value);
-        onComplete();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * An observer that ignores all events and does not report errors.
      */
     enum EmptyObserver implements Observer<Object> {
+
         INSTANCE;
 
         @Override
         public void onSubscribe(Disposable d) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(Object t) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

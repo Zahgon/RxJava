@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.jdk8;
 
 import java.util.stream.Stream;
-
 import org.reactivestreams.Subscriber;
-
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.functions.Function;
@@ -42,6 +39,6 @@ public final class SingleFlattenStreamAsFlowable<T, R> extends Flowable<R> {
 
     @Override
     protected void subscribeActual(@NonNull Subscriber<? super R> s) {
-        source.subscribe(new FlattenStreamMultiObserver<>(s, mapper));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

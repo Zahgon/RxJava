@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.annotations.Nullable;
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.*;
@@ -39,9 +36,7 @@ public final class FlowableFlatMapCompletable<T> extends AbstractFlowableWithUps
 
     final boolean delayErrors;
 
-    public FlowableFlatMapCompletable(Flowable<T> source,
-            Function<? super T, ? extends CompletableSource> mapper, boolean delayErrors,
-            int maxConcurrency) {
+    public FlowableFlatMapCompletable(Flowable<T> source, Function<? super T, ? extends CompletableSource> mapper, boolean delayErrors, int maxConcurrency) {
         super(source);
         this.mapper = mapper;
         this.delayErrors = delayErrors;
@@ -50,11 +45,11 @@ public final class FlowableFlatMapCompletable<T> extends AbstractFlowableWithUps
 
     @Override
     protected void subscribeActual(Subscriber<? super T> subscriber) {
-        source.subscribe(new FlatMapCompletableMainSubscriber<>(subscriber, mapper, delayErrors, maxConcurrency));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class FlatMapCompletableMainSubscriber<T> extends BasicIntQueueSubscription<T>
-    implements FlowableSubscriber<T> {
+    static final class FlatMapCompletableMainSubscriber<T> extends BasicIntQueueSubscription<T> implements FlowableSubscriber<T> {
+
         private static final long serialVersionUID = 8443155186132538303L;
 
         final Subscriber<? super T> downstream;
@@ -73,9 +68,7 @@ public final class FlowableFlatMapCompletable<T> extends AbstractFlowableWithUps
 
         volatile boolean cancelled;
 
-        FlatMapCompletableMainSubscriber(Subscriber<? super T> subscriber,
-                Function<? super T, ? extends CompletableSource> mapper, boolean delayErrors,
-                int maxConcurrency) {
+        FlatMapCompletableMainSubscriber(Subscriber<? super T> subscriber, Function<? super T, ? extends CompletableSource> mapper, boolean delayErrors, int maxConcurrency) {
             this.downstream = subscriber;
             this.mapper = mapper;
             this.delayErrors = delayErrors;
@@ -87,143 +80,90 @@ public final class FlowableFlatMapCompletable<T> extends AbstractFlowableWithUps
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-
-                downstream.onSubscribe(this);
-
-                int m = maxConcurrency;
-                if (m == Integer.MAX_VALUE) {
-                    s.request(Long.MAX_VALUE);
-                } else {
-                    s.request(m);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T value) {
-            CompletableSource cs;
-
-            try {
-                cs = Objects.requireNonNull(mapper.apply(value), "The mapper returned a null CompletableSource");
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                upstream.cancel();
-                onError(ex);
-                return;
-            }
-
-            getAndIncrement();
-
-            InnerConsumer inner = new InnerConsumer();
-
-            if (!cancelled && set.add(inner)) {
-                cs.subscribe(inner);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            if (errors.tryAddThrowableOrReport(e)) {
-                if (delayErrors) {
-                    if (decrementAndGet() == 0) {
-                        errors.tryTerminateConsumer(downstream);
-                    } else {
-                        if (maxConcurrency != Integer.MAX_VALUE) {
-                            upstream.request(1);
-                        }
-                    }
-                } else {
-                    cancelled = true;
-                    upstream.cancel();
-                    set.dispose();
-                    errors.tryTerminateConsumer(downstream);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (decrementAndGet() == 0) {
-                errors.tryTerminateConsumer(downstream);
-            } else {
-                if (maxConcurrency != Integer.MAX_VALUE) {
-                    upstream.request(1);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            cancelled = true;
-            upstream.cancel();
-            set.dispose();
-            errors.tryTerminateAndReport();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            // ignored, no values emitted
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Nullable
         @Override
         public T poll() {
-            return null; // always empty
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isEmpty() {
-            return true; // always empty
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void clear() {
-            // nothing to clear
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int mode) {
-            return mode & ASYNC;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerComplete(InnerConsumer inner) {
-            set.delete(inner);
-            onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerError(InnerConsumer inner, Throwable e) {
-            set.delete(inner);
-            onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final class InnerConsumer extends AtomicReference<Disposable> implements CompletableObserver, Disposable {
+
             private static final long serialVersionUID = 8606673141535671828L;
 
             @Override
             public void onSubscribe(Disposable d) {
-                DisposableHelper.setOnce(this, d);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                innerComplete(this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable e) {
-                innerError(this, e);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void dispose() {
-                DisposableHelper.dispose(this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public boolean isDisposed() {
-                return DisposableHelper.isDisposed(get());
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

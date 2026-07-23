@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
@@ -41,14 +38,10 @@ public final class FlowableMergeWithCompletable<T> extends AbstractFlowableWithU
 
     @Override
     protected void subscribeActual(Subscriber<? super T> subscriber) {
-        MergeWithSubscriber<T> parent = new MergeWithSubscriber<>(subscriber);
-        subscriber.onSubscribe(parent);
-        source.subscribe(parent);
-        other.subscribe(parent.otherObserver);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class MergeWithSubscriber<T> extends AtomicInteger
-    implements FlowableSubscriber<T>, Subscription {
+    static final class MergeWithSubscriber<T> extends AtomicInteger implements FlowableSubscriber<T>, Subscription {
 
         private static final long serialVersionUID = -4592979584110982903L;
 
@@ -76,54 +69,43 @@ public final class FlowableMergeWithCompletable<T> extends AbstractFlowableWithU
 
         @Override
         public void onSubscribe(Subscription s) {
-            SubscriptionHelper.deferredSetOnce(mainSubscription, requested, s);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            HalfSerializer.onNext(downstream, t, this, errors);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable ex) {
-            DisposableHelper.dispose(otherObserver);
-            HalfSerializer.onError(downstream, ex, this, errors);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            mainDone = true;
-            if (otherDone) {
-                HalfSerializer.onComplete(downstream, this, errors);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            SubscriptionHelper.deferredRequest(mainSubscription, requested, n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            SubscriptionHelper.cancel(mainSubscription);
-            DisposableHelper.dispose(otherObserver);
-            errors.tryTerminateAndReport();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void otherError(Throwable ex) {
-            SubscriptionHelper.cancel(mainSubscription);
-            HalfSerializer.onError(downstream, ex, this, errors);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void otherComplete() {
-            otherDone = true;
-            if (mainDone) {
-                HalfSerializer.onComplete(downstream, this, errors);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        static final class OtherObserver extends AtomicReference<Disposable>
-        implements CompletableObserver {
+        static final class OtherObserver extends AtomicReference<Disposable> implements CompletableObserver {
 
             private static final long serialVersionUID = -2935427570954647017L;
 
@@ -135,17 +117,17 @@ public final class FlowableMergeWithCompletable<T> extends AbstractFlowableWithU
 
             @Override
             public void onSubscribe(Disposable d) {
-                DisposableHelper.setOnce(this, d);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable e) {
-                parent.otherError(e);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                parent.otherComplete();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

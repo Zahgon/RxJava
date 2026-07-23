@@ -10,13 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.Objects;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -26,15 +24,14 @@ import io.reactivex.rxjava3.internal.operators.observable.ObservableTimeoutTimed
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
 public final class ObservableTimeout<T, U, V> extends AbstractObservableWithUpstream<T, T> {
+
     final ObservableSource<U> firstTimeoutIndicator;
+
     final Function<? super T, ? extends ObservableSource<V>> itemTimeoutIndicator;
+
     final ObservableSource<? extends T> other;
 
-    public ObservableTimeout(
-            Observable<T> source,
-            ObservableSource<U> firstTimeoutIndicator,
-            Function<? super T, ? extends ObservableSource<V>> itemTimeoutIndicator,
-            ObservableSource<? extends T> other) {
+    public ObservableTimeout(Observable<T> source, ObservableSource<U> firstTimeoutIndicator, Function<? super T, ? extends ObservableSource<V>> itemTimeoutIndicator, ObservableSource<? extends T> other) {
         super(source);
         this.firstTimeoutIndicator = firstTimeoutIndicator;
         this.itemTimeoutIndicator = itemTimeoutIndicator;
@@ -43,25 +40,15 @@ public final class ObservableTimeout<T, U, V> extends AbstractObservableWithUpst
 
     @Override
     protected void subscribeActual(Observer<? super T> observer) {
-        if (other == null) {
-            TimeoutObserver<T> parent = new TimeoutObserver<>(observer, itemTimeoutIndicator);
-            observer.onSubscribe(parent);
-            parent.startFirstTimeout(firstTimeoutIndicator);
-            source.subscribe(parent);
-        } else {
-            TimeoutFallbackObserver<T> parent = new TimeoutFallbackObserver<>(observer, itemTimeoutIndicator, other);
-            observer.onSubscribe(parent);
-            parent.startFirstTimeout(firstTimeoutIndicator);
-            source.subscribe(parent);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     interface TimeoutSelectorSupport extends TimeoutSupport {
+
         void onTimeoutError(long idx, Throwable ex);
     }
 
-    static final class TimeoutObserver<T> extends AtomicLong
-    implements Observer<T>, Disposable, TimeoutSelectorSupport {
+    static final class TimeoutObserver<T> extends AtomicLong implements Observer<T>, Disposable, TimeoutSelectorSupport {
 
         private static final long serialVersionUID = 3764492702657003550L;
 
@@ -82,107 +69,50 @@ public final class ObservableTimeout<T, U, V> extends AbstractObservableWithUpst
 
         @Override
         public void onSubscribe(Disposable d) {
-            DisposableHelper.setOnce(upstream, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            long idx = get();
-            if (idx == Long.MAX_VALUE || !compareAndSet(idx, idx + 1)) {
-                return;
-            }
-
-            Disposable d = task.get();
-            if (d != null) {
-                d.dispose();
-            }
-
-            downstream.onNext(t);
-
-            ObservableSource<?> itemTimeoutObservableSource;
-
-            try {
-                itemTimeoutObservableSource = Objects.requireNonNull(
-                        itemTimeoutIndicator.apply(t),
-                        "The itemTimeoutIndicator returned a null ObservableSource.");
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                upstream.get().dispose();
-                getAndSet(Long.MAX_VALUE);
-                downstream.onError(ex);
-                return;
-            }
-
-            TimeoutConsumer consumer = new TimeoutConsumer(idx + 1, this);
-            if (task.replace(consumer)) {
-                itemTimeoutObservableSource.subscribe(consumer);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void startFirstTimeout(ObservableSource<?> firstTimeoutIndicator) {
-            if (firstTimeoutIndicator != null) {
-                TimeoutConsumer consumer = new TimeoutConsumer(0L, this);
-                if (task.replace(consumer)) {
-                    firstTimeoutIndicator.subscribe(consumer);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (getAndSet(Long.MAX_VALUE) != Long.MAX_VALUE) {
-                task.dispose();
-
-                downstream.onError(t);
-            } else {
-                RxJavaPlugins.onError(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (getAndSet(Long.MAX_VALUE) != Long.MAX_VALUE) {
-                task.dispose();
-
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onTimeout(long idx) {
-            if (compareAndSet(idx, Long.MAX_VALUE)) {
-                DisposableHelper.dispose(upstream);
-
-                downstream.onError(new TimeoutException());
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onTimeoutError(long idx, Throwable ex) {
-            if (compareAndSet(idx, Long.MAX_VALUE)) {
-                DisposableHelper.dispose(upstream);
-
-                downstream.onError(ex);
-            } else {
-                RxJavaPlugins.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(upstream);
-            task.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return DisposableHelper.isDisposed(upstream.get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class TimeoutFallbackObserver<T>
-    extends AtomicReference<Disposable>
-    implements Observer<T>, Disposable, TimeoutSelectorSupport {
+    static final class TimeoutFallbackObserver<T> extends AtomicReference<Disposable> implements Observer<T>, Disposable, TimeoutSelectorSupport {
 
         private static final long serialVersionUID = -7508389464265974549L;
 
@@ -198,9 +128,7 @@ public final class ObservableTimeout<T, U, V> extends AbstractObservableWithUpst
 
         ObservableSource<? extends T> fallback;
 
-        TimeoutFallbackObserver(Observer<? super T> actual,
-                Function<? super T, ? extends ObservableSource<?>> itemTimeoutIndicator,
-                        ObservableSource<? extends T> fallback) {
+        TimeoutFallbackObserver(Observer<? super T> actual, Function<? super T, ? extends ObservableSource<?>> itemTimeoutIndicator, ObservableSource<? extends T> fallback) {
             this.downstream = actual;
             this.itemTimeoutIndicator = itemTimeoutIndicator;
             this.task = new SequentialDisposable();
@@ -211,114 +139,50 @@ public final class ObservableTimeout<T, U, V> extends AbstractObservableWithUpst
 
         @Override
         public void onSubscribe(Disposable d) {
-            DisposableHelper.setOnce(upstream, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            long idx = index.get();
-            if (idx == Long.MAX_VALUE || !index.compareAndSet(idx, idx + 1)) {
-                return;
-            }
-
-            Disposable d = task.get();
-            if (d != null) {
-                d.dispose();
-            }
-
-            downstream.onNext(t);
-
-            ObservableSource<?> itemTimeoutObservableSource;
-
-            try {
-                itemTimeoutObservableSource = Objects.requireNonNull(
-                        itemTimeoutIndicator.apply(t),
-                        "The itemTimeoutIndicator returned a null ObservableSource.");
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                upstream.get().dispose();
-                index.getAndSet(Long.MAX_VALUE);
-                downstream.onError(ex);
-                return;
-            }
-
-            TimeoutConsumer consumer = new TimeoutConsumer(idx + 1, this);
-            if (task.replace(consumer)) {
-                itemTimeoutObservableSource.subscribe(consumer);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void startFirstTimeout(ObservableSource<?> firstTimeoutIndicator) {
-            if (firstTimeoutIndicator != null) {
-                TimeoutConsumer consumer = new TimeoutConsumer(0L, this);
-                if (task.replace(consumer)) {
-                    firstTimeoutIndicator.subscribe(consumer);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (index.getAndSet(Long.MAX_VALUE) != Long.MAX_VALUE) {
-                task.dispose();
-
-                downstream.onError(t);
-
-                task.dispose();
-            } else {
-                RxJavaPlugins.onError(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (index.getAndSet(Long.MAX_VALUE) != Long.MAX_VALUE) {
-                task.dispose();
-
-                downstream.onComplete();
-
-                task.dispose();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onTimeout(long idx) {
-            if (index.compareAndSet(idx, Long.MAX_VALUE)) {
-                DisposableHelper.dispose(upstream);
-
-                ObservableSource<? extends T> f = fallback;
-                fallback = null;
-
-                f.subscribe(new ObservableTimeoutTimed.FallbackObserver<T>(downstream, this));
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onTimeoutError(long idx, Throwable ex) {
-            if (index.compareAndSet(idx, Long.MAX_VALUE)) {
-                DisposableHelper.dispose(this);
-
-                downstream.onError(ex);
-            } else {
-                RxJavaPlugins.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(upstream);
-            DisposableHelper.dispose(this);
-            task.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return DisposableHelper.isDisposed(get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class TimeoutConsumer extends AtomicReference<Disposable>
-    implements Observer<Object>, Disposable {
+    static final class TimeoutConsumer extends AtomicReference<Disposable> implements Observer<Object>, Disposable {
 
         private static final long serialVersionUID = 8708641127342403073L;
 
@@ -333,46 +197,32 @@ public final class ObservableTimeout<T, U, V> extends AbstractObservableWithUpst
 
         @Override
         public void onSubscribe(Disposable d) {
-            DisposableHelper.setOnce(this, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(Object t) {
-            Disposable upstream = get();
-            if (upstream != DisposableHelper.DISPOSED) {
-                upstream.dispose();
-                lazySet(DisposableHelper.DISPOSED);
-                parent.onTimeout(idx);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (get() != DisposableHelper.DISPOSED) {
-                lazySet(DisposableHelper.DISPOSED);
-                parent.onTimeoutError(idx, t);
-            } else {
-                RxJavaPlugins.onError(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (get() != DisposableHelper.DISPOSED) {
-                lazySet(DisposableHelper.DISPOSED);
-                parent.onTimeout(idx);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return DisposableHelper.isDisposed(this.get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 }

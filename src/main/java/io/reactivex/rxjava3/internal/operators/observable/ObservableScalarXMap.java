@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
-
 import io.reactivex.rxjava3.annotations.Nullable;
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -29,90 +27,20 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  */
 public final class ObservableScalarXMap {
 
-    /** Utility class. */
+    /**
+     * Utility class.
+     */
     private ObservableScalarXMap() {
         throw new IllegalStateException("No instances!");
     }
 
-    /**
-     * Tries to subscribe to a possibly Supplier source's mapped ObservableSource.
-     * @param <T> the input value type
-     * @param <R> the output value type
-     * @param source the source ObservableSource
-     * @param observer the subscriber
-     * @param mapper the function mapping a scalar value into an ObservableSource
-     * @return true if successful, false if the caller should continue with the regular path.
-     */
     @SuppressWarnings("unchecked")
-    public static <T, R> boolean tryScalarXMapSubscribe(ObservableSource<T> source,
-            Observer<? super R> observer,
-            Function<? super T, ? extends ObservableSource<? extends R>> mapper) {
-        if (source instanceof Supplier) {
-            T t;
-
-            try {
-                t = ((Supplier<T>)source).get();
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                EmptyDisposable.error(ex, observer);
-                return true;
-            }
-
-            if (t == null) {
-                EmptyDisposable.complete(observer);
-                return true;
-            }
-
-            ObservableSource<? extends R> r;
-
-            try {
-                r = Objects.requireNonNull(mapper.apply(t), "The mapper returned a null ObservableSource");
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                EmptyDisposable.error(ex, observer);
-                return true;
-            }
-
-            if (r instanceof Supplier) {
-                R u;
-
-                try {
-                    u = ((Supplier<R>)r).get();
-                } catch (Throwable ex) {
-                    Exceptions.throwIfFatal(ex);
-                    EmptyDisposable.error(ex, observer);
-                    return true;
-                }
-
-                if (u == null) {
-                    EmptyDisposable.complete(observer);
-                    return true;
-                }
-                ScalarDisposable<R> sd = new ScalarDisposable<>(observer, u);
-                observer.onSubscribe(sd);
-                sd.run();
-            } else {
-                r.subscribe(observer);
-            }
-
-            return true;
-        }
-        return false;
+    public static <T, R> boolean tryScalarXMapSubscribe(ObservableSource<T> source, Observer<? super R> observer, Function<? super T, ? extends ObservableSource<? extends R>> mapper) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Maps a scalar value into an Observable and emits its values.
-     *
-     * @param <T> the scalar value type
-     * @param <U> the output value type
-     * @param value the scalar value to map
-     * @param mapper the function that gets the scalar value and should return
-     * an ObservableSource that gets streamed
-     * @return the new Observable instance
-     */
-    public static <T, U> Observable<U> scalarXMap(T value,
-            Function<? super T, ? extends ObservableSource<? extends U>> mapper) {
-        return RxJavaPlugins.onAssembly(new ScalarXMapObservable<>(value, mapper));
+    public static <T, U> Observable<U> scalarXMap(T value, Function<? super T, ? extends ObservableSource<? extends U>> mapper) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -127,8 +55,7 @@ public final class ObservableScalarXMap {
 
         final Function<? super T, ? extends ObservableSource<? extends R>> mapper;
 
-        ScalarXMapObservable(T value,
-                Function<? super T, ? extends ObservableSource<? extends R>> mapper) {
+        ScalarXMapObservable(T value, Function<? super T, ? extends ObservableSource<? extends R>> mapper) {
             this.value = value;
             this.mapper = mapper;
         }
@@ -136,35 +63,7 @@ public final class ObservableScalarXMap {
         @SuppressWarnings("unchecked")
         @Override
         public void subscribeActual(Observer<? super R> observer) {
-            ObservableSource<? extends R> other;
-            try {
-                other = Objects.requireNonNull(mapper.apply(value), "The mapper returned a null ObservableSource");
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                EmptyDisposable.error(e, observer);
-                return;
-            }
-            if (other instanceof Supplier) {
-                R u;
-
-                try {
-                    u = ((Supplier<R>)other).get();
-                } catch (Throwable ex) {
-                    Exceptions.throwIfFatal(ex);
-                    EmptyDisposable.error(ex, observer);
-                    return;
-                }
-
-                if (u == null) {
-                    EmptyDisposable.complete(observer);
-                    return;
-                }
-                ScalarDisposable<R> sd = new ScalarDisposable<>(observer, u);
-                observer.onSubscribe(sd);
-                sd.run();
-            } else {
-                other.subscribe(observer);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -173,9 +72,7 @@ public final class ObservableScalarXMap {
      *
      * @param <T> the value type
      */
-    public static final class ScalarDisposable<T>
-    extends AtomicInteger
-    implements QueueDisposable<T>, Runnable {
+    public static final class ScalarDisposable<T> extends AtomicInteger implements QueueDisposable<T>, Runnable {
 
         private static final long serialVersionUID = 3880992722410194083L;
 
@@ -184,8 +81,11 @@ public final class ObservableScalarXMap {
         final T value;
 
         static final int START = 0;
+
         static final int FUSED = 1;
+
         static final int ON_NEXT = 2;
+
         static final int ON_COMPLETE = 3;
 
         public ScalarDisposable(Observer<? super T> observer, T value) {
@@ -195,62 +95,48 @@ public final class ObservableScalarXMap {
 
         @Override
         public boolean offer(T value) {
-            throw new UnsupportedOperationException("Should not be called!");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean offer(T v1, T v2) {
-            throw new UnsupportedOperationException("Should not be called!");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Nullable
         @Override
         public T poll() {
-            if (get() == FUSED) {
-                lazySet(ON_COMPLETE);
-                return value;
-            }
-            return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isEmpty() {
-            return get() != FUSED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void clear() {
-            lazySet(ON_COMPLETE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            set(ON_COMPLETE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return get() == ON_COMPLETE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int mode) {
-            if ((mode & SYNC) != 0) {
-                lazySet(FUSED);
-                return SYNC;
-            }
-            return NONE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            if (get() == START && compareAndSet(START, ON_NEXT)) {
-                observer.onNext(value);
-                if (get() == ON_NEXT) {
-                    lazySet(ON_COMPLETE);
-                    observer.onComplete();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.single;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.*;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
@@ -23,6 +21,7 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 public final class SingleEquals<T> extends Single<Boolean> {
 
     final SingleSource<? extends T> first;
+
     final SingleSource<? extends T> second;
 
     public SingleEquals(SingleSource<? extends T> first, SingleSource<? extends T> second) {
@@ -32,22 +31,19 @@ public final class SingleEquals<T> extends Single<Boolean> {
 
     @Override
     protected void subscribeActual(final SingleObserver<? super Boolean> observer) {
-
-        final AtomicInteger count = new AtomicInteger();
-        final Object[] values = { null, null };
-
-        final CompositeDisposable set = new CompositeDisposable();
-        observer.onSubscribe(set);
-
-        first.subscribe(new InnerObserver<T>(0, set, values, observer, count));
-        second.subscribe(new InnerObserver<T>(1, set, values, observer, count));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static class InnerObserver<T> implements SingleObserver<T> {
+
         final int index;
+
         final CompositeDisposable set;
+
         final Object[] values;
+
         final SingleObserver<? super Boolean> downstream;
+
         final AtomicInteger count;
 
         InnerObserver(int index, CompositeDisposable set, Object[] values, SingleObserver<? super Boolean> observer, AtomicInteger count) {
@@ -60,27 +56,17 @@ public final class SingleEquals<T> extends Single<Boolean> {
 
         @Override
         public void onSubscribe(Disposable d) {
-            set.add(d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            values[index] = value;
-
-            if (count.incrementAndGet() == 2) {
-                downstream.onSuccess(Objects.equals(values[0], values[1]));
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            int state = count.getAndSet(-1);
-            if (state == 0 || state == 1) {
-                set.dispose();
-                downstream.onError(e);
-            } else {
-                RxJavaPlugins.onError(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

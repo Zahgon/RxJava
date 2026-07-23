@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.subscriptions;
 
 import java.util.concurrent.atomic.AtomicInteger;
-
 import org.reactivestreams.Subscriber;
-
 import io.reactivex.rxjava3.annotations.Nullable;
 import io.reactivex.rxjava3.operators.QueueSubscription;
 
@@ -27,16 +24,30 @@ import io.reactivex.rxjava3.operators.QueueSubscription;
 public final class ScalarSubscription<T> extends AtomicInteger implements QueueSubscription<T> {
 
     private static final long serialVersionUID = -3830916580126663321L;
-    /** The single value to emit, set to null. */
+
+    /**
+     * The single value to emit, set to null.
+     */
     final T value;
-    /** The actual subscriber. */
+
+    /**
+     * The actual subscriber.
+     */
     final Subscriber<? super T> subscriber;
 
-    /** No request has been issued yet. */
+    /**
+     * No request has been issued yet.
+     */
     static final int NO_REQUEST = 0;
-    /** Request has been called.*/
+
+    /**
+     * Request has been called.
+     */
     static final int REQUESTED = 1;
-    /** Cancel has been called. */
+
+    /**
+     * Cancel has been called.
+     */
     static final int CANCELLED = 2;
 
     public ScalarSubscription(Subscriber<? super T> subscriber, T value) {
@@ -46,65 +57,46 @@ public final class ScalarSubscription<T> extends AtomicInteger implements QueueS
 
     @Override
     public void request(long n) {
-        if (!SubscriptionHelper.validate(n)) {
-            return;
-        }
-        if (compareAndSet(NO_REQUEST, REQUESTED)) {
-            Subscriber<? super T> s = subscriber;
-
-            s.onNext(value);
-            if (get() != CANCELLED) {
-                s.onComplete();
-            }
-        }
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void cancel() {
-        lazySet(CANCELLED);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this Subscription was cancelled.
-     * @return true if this Subscription was cancelled
-     */
     public boolean isCancelled() {
-        return get() == CANCELLED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean offer(T e) {
-        throw new UnsupportedOperationException("Should not be called!");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean offer(T v1, T v2) {
-        throw new UnsupportedOperationException("Should not be called!");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public T poll() {
-        if (get() == NO_REQUEST) {
-            lazySet(REQUESTED);
-            return value;
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isEmpty() {
-        return get() != NO_REQUEST;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clear() {
-        lazySet(1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int requestFusion(int mode) {
-        return mode & SYNC;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

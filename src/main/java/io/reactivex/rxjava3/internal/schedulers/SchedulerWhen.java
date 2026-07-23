@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.schedulers;
 
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.*;
@@ -100,8 +98,11 @@ import io.reactivex.rxjava3.processors.*;
  * @since 2.1
  */
 public class SchedulerWhen extends Scheduler implements Disposable {
+
     private final Scheduler actualScheduler;
+
     private final FlowableProcessor<Flowable<Completable>> workerProcessor;
+
     private Disposable disposable;
 
     public SchedulerWhen(Function<Flowable<Flowable<Completable>>, Completable> combine, Scheduler actualScheduler) {
@@ -119,32 +120,18 @@ public class SchedulerWhen extends Scheduler implements Disposable {
 
     @Override
     public void dispose() {
-        disposable.dispose();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isDisposed() {
-        return disposable.isDisposed();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Worker createWorker() {
-        final Worker actualWorker = actualScheduler.createWorker();
-        // a queue for the actions submitted while worker is waiting to get to
-        // the subscribe to off the workerQueue.
-        final FlowableProcessor<ScheduledAction> actionProcessor = UnicastProcessor.<ScheduledAction>create().toSerialized();
-        // convert the work of scheduling all the actions into a completable
-        Flowable<Completable> actions = actionProcessor.map(new CreateWorkerFunction(actualWorker));
-
-        // a worker that queues the action to the actionQueue subject.
-        Worker worker = new QueueWorker(actionProcessor, actualWorker);
-
-        // enqueue the completable that process actions put in reply subject
-        workerProcessor.onNext(actions);
-
-        // return the worker that adds actions to the reply subject
-        return worker;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final Disposable SUBSCRIBED = new SubscribedDisposable();
@@ -153,50 +140,31 @@ public class SchedulerWhen extends Scheduler implements Disposable {
 
     @SuppressWarnings("serial")
     abstract static class ScheduledAction extends AtomicReference<Disposable> implements Disposable {
+
         ScheduledAction() {
             super(SUBSCRIBED);
         }
 
         void call(Worker actualWorker, CompletableObserver actionCompletable) {
-            Disposable oldState = get();
-            // either SUBSCRIBED or UNSUBSCRIBED
-            if (oldState == DISPOSED) {
-                // no need to schedule return
-                return;
-            }
-            if (oldState != SUBSCRIBED) {
-                // has already been scheduled return
-                // should not be able to get here but handle it anyway by not
-                // rescheduling.
-                return;
-            }
-
-            Disposable newState = callActual(actualWorker, actionCompletable);
-
-            if (!compareAndSet(SUBSCRIBED, newState)) {
-                // set would only fail if the new current state is some other
-                // subscription from a concurrent call to this method.
-                // Unsubscribe from the action just scheduled because it lost
-                // the race.
-                newState.dispose();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         protected abstract Disposable callActual(Worker actualWorker, CompletableObserver actionCompletable);
 
         @Override
         public boolean isDisposed() {
-            return get().isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            getAndSet(DISPOSED).dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @SuppressWarnings("serial")
     static class ImmediateAction extends ScheduledAction {
+
         private final Runnable action;
 
         ImmediateAction(Runnable action) {
@@ -205,14 +173,17 @@ public class SchedulerWhen extends Scheduler implements Disposable {
 
         @Override
         protected Disposable callActual(Worker actualWorker, CompletableObserver actionCompletable) {
-            return actualWorker.schedule(new OnCompletedAction(action, actionCompletable));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @SuppressWarnings("serial")
     static class DelayedAction extends ScheduledAction {
+
         private final Runnable action;
+
         private final long delayTime;
+
         private final TimeUnit unit;
 
         DelayedAction(Runnable action, long delayTime, TimeUnit unit) {
@@ -223,12 +194,14 @@ public class SchedulerWhen extends Scheduler implements Disposable {
 
         @Override
         protected Disposable callActual(Worker actualWorker, CompletableObserver actionCompletable) {
-            return actualWorker.schedule(new OnCompletedAction(action, actionCompletable), delayTime, unit);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static class OnCompletedAction implements Runnable {
+
         final CompletableObserver actionCompletable;
+
         final Runnable action;
 
         OnCompletedAction(Runnable action, CompletableObserver actionCompletable) {
@@ -238,15 +211,12 @@ public class SchedulerWhen extends Scheduler implements Disposable {
 
         @Override
         public void run() {
-            try {
-                action.run();
-            } finally {
-                actionCompletable.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static final class CreateWorkerFunction implements Function<ScheduledAction, Completable> {
+
         final Worker actualWorker;
 
         CreateWorkerFunction(Worker actualWorker) {
@@ -255,10 +225,11 @@ public class SchedulerWhen extends Scheduler implements Disposable {
 
         @Override
         public Completable apply(final ScheduledAction action) {
-            return new WorkerCompletable(action);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final class WorkerCompletable extends Completable {
+
             final ScheduledAction action;
 
             WorkerCompletable(ScheduledAction action) {
@@ -267,15 +238,17 @@ public class SchedulerWhen extends Scheduler implements Disposable {
 
             @Override
             protected void subscribeActual(CompletableObserver actionCompletable) {
-                actionCompletable.onSubscribe(action);
-                action.call(actualWorker, actionCompletable);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }
 
     static final class QueueWorker extends Worker {
+
         private final AtomicBoolean unsubscribed;
+
         private final FlowableProcessor<ScheduledAction> actionProcessor;
+
         private final Worker actualWorker;
 
         QueueWorker(FlowableProcessor<ScheduledAction> actionProcessor, Worker actualWorker) {
@@ -286,46 +259,37 @@ public class SchedulerWhen extends Scheduler implements Disposable {
 
         @Override
         public void dispose() {
-            // complete the actionQueue when worker is unsubscribed to make
-            // room for the next worker in the workerQueue.
-            if (unsubscribed.compareAndSet(false, true)) {
-                actionProcessor.onComplete();
-                actualWorker.dispose();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return unsubscribed.get();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @NonNull
         @Override
         public Disposable schedule(@NonNull final Runnable action, final long delayTime, @NonNull final TimeUnit unit) {
-            // send a scheduled action to the actionQueue
-            DelayedAction delayedAction = new DelayedAction(action, delayTime, unit);
-            actionProcessor.onNext(delayedAction);
-            return delayedAction;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @NonNull
         @Override
         public Disposable schedule(@NonNull final Runnable action) {
-            // send a scheduled action to the actionQueue
-            ImmediateAction immediateAction = new ImmediateAction(action);
-            actionProcessor.onNext(immediateAction);
-            return immediateAction;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static final class SubscribedDisposable implements Disposable {
+
         @Override
         public void dispose() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

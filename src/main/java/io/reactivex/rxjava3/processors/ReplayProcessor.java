@@ -10,16 +10,13 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.processors;
 
 import java.lang.reflect.Array;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.annotations.*;
 import io.reactivex.rxjava3.core.Scheduler;
 import io.reactivex.rxjava3.internal.functions.ObjectHelper;
@@ -126,23 +123,26 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * <p>
  * Example usage:
  * <pre> {@code
-
-  ReplayProcessor<Object> processor = new ReplayProcessor<T>();
-  processor.onNext("one");
-  processor.onNext("two");
-  processor.onNext("three");
-  processor.onComplete();
-
-  // both of the following will get the onNext/onComplete calls from above
-  processor.subscribe(subscriber1);
-  processor.subscribe(subscriber2);
-
-  } </pre>
+ *
+ *  ReplayProcessor<Object> processor = new ReplayProcessor<T>();
+ *  processor.onNext("one");
+ *  processor.onNext("two");
+ *  processor.onNext("three");
+ *  processor.onComplete();
+ *
+ *  // both of the following will get the onNext/onComplete calls from above
+ *  processor.subscribe(subscriber1);
+ *  processor.subscribe(subscriber2);
+ *
+ *  } </pre>
  *
  * @param <T> the value type
  */
 public final class ReplayProcessor<@NonNull T> extends FlowableProcessor<T> {
-    /** An empty array to avoid allocation in getValues(). */
+
+    /**
+     * An empty array to avoid allocation in getValues().
+     */
     private static final Object[] EMPTY_ARRAY = new Object[0];
 
     final ReplayBuffer<T> buffer;
@@ -157,181 +157,40 @@ public final class ReplayProcessor<@NonNull T> extends FlowableProcessor<T> {
     @SuppressWarnings("rawtypes")
     static final ReplaySubscription[] TERMINATED = new ReplaySubscription[0];
 
-    /**
-     * Creates an unbounded ReplayProcessor.
-     * <p>
-     * The internal buffer is backed by an {@link ArrayList} and starts with an initial capacity of 16. Once the
-     * number of items reaches this capacity, it will grow as necessary (usually by 50%). However, as the
-     * number of items grows, this causes frequent array reallocation and copying, and may hurt performance
-     * and latency. This can be avoided with the {@link #create(int)} overload which takes an initial capacity
-     * parameter and can be tuned to reduce the array reallocation frequency as needed.
-     *
-     * @param <T>
-     *          the type of items observed and emitted by the ReplayProcessor
-     * @return the created ReplayProcessor
-     */
     @CheckReturnValue
     @NonNull
     public static <T> ReplayProcessor<T> create() {
-        return new ReplayProcessor<>(new UnboundedReplayBuffer<>(16));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates an unbounded ReplayProcessor with the specified initial buffer capacity.
-     * <p>
-     * Use this method to avoid excessive array reallocation while the internal buffer grows to accommodate new
-     * items. For example, if you know that the buffer will hold 32k items, you can ask the
-     * {@code ReplayProcessor} to preallocate its internal array with a capacity to hold that many items. Once
-     * the items start to arrive, the internal array won't need to grow, creating less garbage and no overhead
-     * due to frequent array-copying.
-     *
-     * @param <T>
-     *          the type of items observed and emitted by this type of processor
-     * @param capacityHint
-     *          the initial buffer capacity
-     * @return the created processor
-     * @throws IllegalArgumentException if {@code capacityHint} is non-positive
-     */
     @CheckReturnValue
     @NonNull
     public static <T> ReplayProcessor<T> create(int capacityHint) {
-        ObjectHelper.verifyPositive(capacityHint, "capacityHint");
-        return new ReplayProcessor<>(new UnboundedReplayBuffer<>(capacityHint));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a size-bounded ReplayProcessor.
-     * <p>
-     * In this setting, the {@code ReplayProcessor} holds at most {@code size} items in its internal buffer and
-     * discards the oldest item.
-     * <p>
-     * When {@code Subscriber}s subscribe to a terminated {@code ReplayProcessor}, they are guaranteed to see at most
-     * {@code size} {@code onNext} events followed by a termination event.
-     * <p>
-     * If a {@code Subscriber} subscribes while the {@code ReplayProcessor} is active, it will observe all items in the
-     * buffer at that point in time and each item observed afterwards, even if the buffer evicts items due to
-     * the size constraint in the mean time. In other words, once a {@code Subscriber} subscribes, it will receive items
-     * without gaps in the sequence.
-     *
-     * @param <T>
-     *          the type of items observed and emitted by this type of processor
-     * @param maxSize
-     *          the maximum number of buffered items
-     * @return the created processor
-     * @throws IllegalArgumentException if {@code maxSize} is non-positive
-     */
     @CheckReturnValue
     @NonNull
     public static <T> ReplayProcessor<T> createWithSize(int maxSize) {
-        ObjectHelper.verifyPositive(maxSize, "maxSize");
-        return new ReplayProcessor<>(new SizeBoundReplayBuffer<>(maxSize));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates an unbounded ReplayProcessor with the bounded-implementation for testing purposes.
-     * <p>
-     * This variant behaves like the regular unbounded {@code ReplayProcessor} created via {@link #create()} but
-     * uses the structures of the bounded-implementation. This is by no means intended for the replacement of
-     * the original, array-backed and unbounded {@code ReplayProcessor} due to the additional overhead of the
-     * linked-list based internal buffer. The sole purpose is to allow testing and reasoning about the behavior
-     * of the bounded implementations without the interference of the eviction policies.
-     *
-     * @param <T>
-     *          the type of items observed and emitted by this type of processor
-     * @return the created processor
-     */
     @CheckReturnValue
-    /* test */ static <T> ReplayProcessor<T> createUnbounded() {
-        return new ReplayProcessor<>(new SizeBoundReplayBuffer<>(Integer.MAX_VALUE));
+    static </* test */
+    T> ReplayProcessor<T> createUnbounded() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a time-bounded ReplayProcessor.
-     * <p>
-     * In this setting, the {@code ReplayProcessor} internally tags each observed item with a timestamp value
-     * supplied by the {@link Scheduler} and keeps only those whose age is less than the supplied time value
-     * converted to milliseconds. For example, an item arrives at T=0 and the max age is set to 5; at T&gt;=5
-     * this first item is then evicted by any subsequent item or termination event, leaving the buffer empty.
-     * <p>
-     * Once the processor is terminated, {@code Subscriber}s subscribing to it will receive items that remained in the
-     * buffer after the terminal event, regardless of their age.
-     * <p>
-     * If a {@code Subscriber} subscribes while the {@code ReplayProcessor} is active, it will observe only those items
-     * from within the buffer that have an age less than the specified time, and each item observed thereafter,
-     * even if the buffer evicts items due to the time constraint in the mean time. In other words, once a
-     * {@code Subscriber} subscribes, it observes items without gaps in the sequence except for any outdated items at the
-     * beginning of the sequence.
-     * <p>
-     * Note that terminal notifications ({@code onError} and {@code onComplete}) trigger eviction as well. For
-     * example, with a max age of 5, the first item is observed at T=0, then an {@code onComplete} notification
-     * arrives at T=10. If a {@code Subscriber} subscribes at T=11, it will find an empty {@code ReplayProcessor} with just
-     * an {@code onComplete} notification.
-     *
-     * @param <T>
-     *          the type of items observed and emitted by this type of processor
-     * @param maxAge
-     *          the maximum age of the contained items
-     * @param unit
-     *          the time unit of {@code time}
-     * @param scheduler
-     *          the {@link Scheduler} that provides the current time
-     * @return the created processor
-     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
-     * @throws IllegalArgumentException if {@code maxAge} is non-positive
-     */
     @CheckReturnValue
     @NonNull
     public static <T> ReplayProcessor<T> createWithTime(long maxAge, @NonNull TimeUnit unit, @NonNull Scheduler scheduler) {
-        ObjectHelper.verifyPositive(maxAge, "maxAge");
-        Objects.requireNonNull(unit, "unit is null");
-        Objects.requireNonNull(scheduler, "scheduler is null");
-        return new ReplayProcessor<>(new SizeAndTimeBoundReplayBuffer<>(Integer.MAX_VALUE, maxAge, unit, scheduler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a time- and size-bounded ReplayProcessor.
-     * <p>
-     * In this setting, the {@code ReplayProcessor} internally tags each received item with a timestamp value
-     * supplied by the {@link Scheduler} and holds at most {@code size} items in its internal buffer. It evicts
-     * items from the start of the buffer if their age becomes less-than or equal to the supplied age in
-     * milliseconds or the buffer reaches its {@code size} limit.
-     * <p>
-     * When {@code Subscriber}s subscribe to a terminated {@code ReplayProcessor}, they observe the items that remained in
-     * the buffer after the terminal notification, regardless of their age, but at most {@code size} items.
-     * <p>
-     * If a {@code Subscriber} subscribes while the {@code ReplayProcessor} is active, it will observe only those items
-     * from within the buffer that have age less than the specified time and each subsequent item, even if the
-     * buffer evicts items due to the time constraint in the mean time. In other words, once a {@code Subscriber}
-     * subscribes, it observes items without gaps in the sequence except for the outdated items at the beginning
-     * of the sequence.
-     * <p>
-     * Note that terminal notifications ({@code onError} and {@code onComplete}) trigger eviction as well. For
-     * example, with a max age of 5, the first item is observed at T=0, then an {@code onComplete} notification
-     * arrives at T=10. If a {@code Subscriber} subscribes at T=11, it will find an empty {@code ReplayProcessor} with just
-     * an {@code onComplete} notification.
-     *
-     * @param <T>
-     *          the type of items observed and emitted by this type of processor
-     * @param maxAge
-     *          the maximum age of the contained items
-     * @param unit
-     *          the time unit of {@code time}
-     * @param maxSize
-     *          the maximum number of buffered items
-     * @param scheduler
-     *          the {@link Scheduler} that provides the current time
-     * @return the created processor
-     * @throws NullPointerException if {@code unit} or {@code scheduler} is {@code null}
-     * @throws IllegalArgumentException if {@code maxAge} or {@code maxSize} is non-positive
-     */
     @CheckReturnValue
     @NonNull
     public static <T> ReplayProcessor<T> createWithTimeAndSize(long maxAge, @NonNull TimeUnit unit, @NonNull Scheduler scheduler, int maxSize) {
-        ObjectHelper.verifyPositive(maxSize, "maxSize");
-        ObjectHelper.verifyPositive(maxAge, "maxAge");
-        Objects.requireNonNull(unit, "unit is null");
-        Objects.requireNonNull(scheduler, "scheduler is null");
-        return new ReplayProcessor<>(new SizeAndTimeBoundReplayBuffer<>(maxSize, maxAge, unit, scheduler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -346,236 +205,99 @@ public final class ReplayProcessor<@NonNull T> extends FlowableProcessor<T> {
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        ReplaySubscription<T> rs = new ReplaySubscription<>(s, this);
-        s.onSubscribe(rs);
-
-        if (add(rs)) {
-            if (rs.cancelled) {
-                remove(rs);
-                return;
-            }
-        }
-        buffer.replay(rs);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSubscribe(Subscription s) {
-        if (done) {
-            s.cancel();
-            return;
-        }
-        s.request(Long.MAX_VALUE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(T t) {
-        ExceptionHelper.nullCheck(t, "onNext called with a null value.");
-
-        if (done) {
-            return;
-        }
-
-        ReplayBuffer<T> b = buffer;
-        b.next(t);
-
-        for (ReplaySubscription<T> rs : subscribers.get()) {
-            b.replay(rs);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public void onError(Throwable t) {
-        ExceptionHelper.nullCheck(t, "onError called with a null Throwable.");
-
-        if (done) {
-            RxJavaPlugins.onError(t);
-            return;
-        }
-        done = true;
-
-        ReplayBuffer<T> b = buffer;
-        b.error(t);
-
-        for (ReplaySubscription<T> rs : subscribers.getAndSet(TERMINATED)) {
-            b.replay(rs);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public void onComplete() {
-        if (done) {
-            return;
-        }
-        done = true;
-
-        ReplayBuffer<T> b = buffer;
-
-        b.complete();
-
-        for (ReplaySubscription<T> rs : subscribers.getAndSet(TERMINATED)) {
-            b.replay(rs);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasSubscribers() {
-        return subscribers.get().length != 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @CheckReturnValue
-    /* test */ int subscriberCount() {
-        return subscribers.get().length;
+    /* test */
+    int subscriberCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @Nullable
     @CheckReturnValue
     public Throwable getThrowable() {
-        ReplayBuffer<T> b = buffer;
-        if (b.isDone()) {
-            return b.getError();
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Makes sure the item cached by the head node in a bounded
-     * ReplayProcessor is released (as it is never part of a replay).
-     * <p>
-     * By default, live bounded buffers will remember one item before
-     * the currently receivable one to ensure subscribers can always
-     * receive a continuous sequence of items. A terminated ReplayProcessor
-     * automatically releases this inaccessible item.
-     * <p>
-     * The method must be called sequentially, similar to the standard
-     * {@code onXXX} methods.
-     * <p>History: 2.1.11 - experimental
-     * @since 2.2
-     */
     public void cleanupBuffer() {
-        buffer.trimHead();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the latest value this processor has or null if no such value exists.
-     * <p>The method is thread-safe.
-     * @return the latest value this processor currently has or null if no such value exists
-     */
     @CheckReturnValue
     public T getValue() {
-        return buffer.getValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns an Object array containing snapshot all values of this processor.
-     * <p>The method is thread-safe.
-     * @return the array containing the snapshot of all values of this processor
-     */
     @CheckReturnValue
     public Object[] getValues() {
-        @SuppressWarnings("unchecked")
-        T[] a = (T[])EMPTY_ARRAY;
-        T[] b = getValues(a);
-        if (b == EMPTY_ARRAY) {
-            return new Object[0];
-        }
-        return b;
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a typed array containing a snapshot of all values of this processor.
-     * <p>The method follows the conventions of Collection.toArray by setting the array element
-     * after the last value to null (if the capacity permits).
-     * <p>The method is thread-safe.
-     * @param array the target array to copy values into if it fits
-     * @return the given array if the values fit into it or a new array containing all values
-     */
     @CheckReturnValue
     public T[] getValues(T[] array) {
-        return buffer.getValues(array);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasComplete() {
-        ReplayBuffer<T> b = buffer;
-        return b.isDone() && b.getError() == null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @CheckReturnValue
     public boolean hasThrowable() {
-        ReplayBuffer<T> b = buffer;
-        return b.isDone() && b.getError() != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this processor has any value.
-     * <p>The method is thread-safe.
-     * @return true if the processor has any value
-     */
     @CheckReturnValue
     public boolean hasValue() {
-        return buffer.size() != 0; // NOPMD
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @CheckReturnValue
-    /* test*/ int size() {
-        return buffer.size();
+    /* test*/
+    int size() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean add(ReplaySubscription<T> rs) {
-        for (;;) {
-            ReplaySubscription<T>[] a = subscribers.get();
-            if (a == TERMINATED) {
-                return false;
-            }
-            int len = a.length;
-            @SuppressWarnings("unchecked")
-            ReplaySubscription<T>[] b = new ReplaySubscription[len + 1];
-            System.arraycopy(a, 0, b, 0, len);
-            b[len] = rs;
-            if (subscribers.compareAndSet(a, b)) {
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     void remove(ReplaySubscription<T> rs) {
-        for (;;) {
-            ReplaySubscription<T>[] a = subscribers.get();
-            if (a == TERMINATED || a == EMPTY) {
-                return;
-            }
-            int len = a.length;
-            int j = -1;
-            for (int i = 0; i < len; i++) {
-                if (a[i] == rs) {
-                    j = i;
-                    break;
-                }
-            }
-
-            if (j < 0) {
-                return;
-            }
-            ReplaySubscription<T>[] b;
-            if (len == 1) {
-                b = EMPTY;
-            } else {
-                b = new ReplaySubscription[len - 1];
-                System.arraycopy(a, 0, b, 0, j);
-                System.arraycopy(a, j + 1, b, j, len - j - 1);
-            }
-            if (subscribers.compareAndSet(a, b)) {
-                return;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -615,7 +337,9 @@ public final class ReplayProcessor<@NonNull T> extends FlowableProcessor<T> {
     static final class ReplaySubscription<@NonNull T> extends AtomicInteger implements Subscription {
 
         private static final long serialVersionUID = 466549804534799122L;
+
         final Subscriber<? super T> downstream;
+
         final ReplayProcessor<T> state;
 
         Object index;
@@ -634,27 +358,21 @@ public final class ReplayProcessor<@NonNull T> extends FlowableProcessor<T> {
 
         @Override
         public void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                BackpressureHelper.add(requested, n);
-                state.buffer.replay(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            if (!cancelled) {
-                cancelled = true;
-                state.remove(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class UnboundedReplayBuffer<T>
-    implements ReplayBuffer<T> {
+    static final class UnboundedReplayBuffer<T> implements ReplayBuffer<T> {
 
         final List<T> buffer;
 
         Throwable error;
+
         volatile boolean done;
 
         volatile int size;
@@ -665,160 +383,54 @@ public final class ReplayProcessor<@NonNull T> extends FlowableProcessor<T> {
 
         @Override
         public void next(T value) {
-            buffer.add(value);
-            size++;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void error(Throwable ex) {
-            error = ex;
-            done = true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void complete() {
-            done = true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void trimHead() {
-            // not applicable for an unbounded buffer
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         @Nullable
         public T getValue() {
-            int s = size;
-            if (s == 0) {
-                return null;
-            }
-            return buffer.get(s - 1);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         @SuppressWarnings("unchecked")
         public T[] getValues(T[] array) {
-            int s = size;
-            if (s == 0) {
-                if (array.length != 0) {
-                    array[0] = null;
-                }
-                return array;
-            }
-            List<T> b = buffer;
-
-            if (array.length < s) {
-                array = (T[])Array.newInstance(array.getClass().getComponentType(), s);
-            }
-            for (int i = 0; i < s; i++) {
-                array[i] = b.get(i);
-            }
-            if (array.length > s) {
-                array[s] = null;
-            }
-
-            return array;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void replay(ReplaySubscription<T> rs) {
-            if (rs.getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-            final List<T> b = buffer;
-            final Subscriber<? super T> a = rs.downstream;
-
-            Integer indexObject = (Integer)rs.index;
-            int index;
-            if (indexObject != null) {
-                index = indexObject;
-            } else {
-                index = 0;
-                rs.index = 0;
-            }
-            long e = rs.emitted;
-
-            for (;;) {
-
-                long r = rs.requested.get();
-
-                while (e != r) {
-                    if (rs.cancelled) {
-                        rs.index = null;
-                        return;
-                    }
-
-                    boolean d = done;
-                    int s = size;
-
-                    if (d && index == s) {
-                        rs.index = null;
-                        rs.cancelled = true;
-                        Throwable ex = error;
-                        if (ex == null) {
-                            a.onComplete();
-                        } else {
-                            a.onError(ex);
-                        }
-                        return;
-                    }
-
-                    if (index == s) {
-                        break;
-                    }
-
-                    a.onNext(b.get(index));
-
-                    index++;
-                    e++;
-                }
-
-                if (e == r) {
-                    if (rs.cancelled) {
-                        rs.index = null;
-                        return;
-                    }
-
-                    boolean d = done;
-                    int s = size;
-
-                    if (d && index == s) {
-                        rs.index = null;
-                        rs.cancelled = true;
-                        Throwable ex = error;
-                        if (ex == null) {
-                            a.onComplete();
-                        } else {
-                            a.onError(ex);
-                        }
-                        return;
-                    }
-                }
-
-                rs.index = index;
-                rs.emitted = e;
-                missed = rs.addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int size() {
-            return size;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDone() {
-            return done;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Throwable getError() {
-            return error;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -838,6 +450,7 @@ public final class ReplayProcessor<@NonNull T> extends FlowableProcessor<T> {
         private static final long serialVersionUID = 6404226426336033100L;
 
         final T value;
+
         final long time;
 
         TimedNode(T value, long time) {
@@ -846,10 +459,10 @@ public final class ReplayProcessor<@NonNull T> extends FlowableProcessor<T> {
         }
     }
 
-    static final class SizeBoundReplayBuffer<@NonNull T>
-    implements ReplayBuffer<T> {
+    static final class SizeBoundReplayBuffer<@NonNull T> implements ReplayBuffer<T> {
 
         final int maxSize;
+
         int size;
 
         volatile Node<T> head;
@@ -857,6 +470,7 @@ public final class ReplayProcessor<@NonNull T> extends FlowableProcessor<T> {
         Node<T> tail;
 
         Throwable error;
+
         volatile boolean done;
 
         SizeBoundReplayBuffer(int maxSize) {
@@ -867,205 +481,72 @@ public final class ReplayProcessor<@NonNull T> extends FlowableProcessor<T> {
         }
 
         void trim() {
-            if (size > maxSize) {
-                size--;
-                Node<T> h = head;
-                head = h.get();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void next(T value) {
-            Node<T> n = new Node<>(value);
-            Node<T> t = tail;
-
-            tail = n;
-            size++;
-            t.set(n); // releases both the tail and size
-
-            trim();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void error(Throwable ex) {
-            error = ex;
-            trimHead();
-            done = true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void complete() {
-            trimHead();
-            done = true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void trimHead() {
-            if (head.value != null) {
-                Node<T> n = new Node<>(null);
-                n.lazySet(head.get());
-                head = n;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDone() {
-            return done;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Throwable getError() {
-            return error;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public T getValue() {
-            Node<T> h = head;
-            for (;;) {
-                Node<T> n = h.get();
-                if (n == null) {
-                    return h.value;
-                }
-                h = n;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         @SuppressWarnings("unchecked")
         public T[] getValues(T[] array) {
-            int s = 0;
-            Node<T> h = head;
-            Node<T> h0 = h;
-            for (;;) {
-                Node<T> next = h0.get();
-                if (next == null) {
-                    break;
-                }
-                s++;
-                h0 = next;
-            }
-            if (array.length < s) {
-                array = (T[])Array.newInstance(array.getClass().getComponentType(), s);
-            }
-
-            for (int j = 0; j < s; j++) {
-                h = h.get();
-                array[j] = h.value;
-            }
-
-            if (array.length > s) {
-                array[s] = null;
-            }
-            return array;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         @SuppressWarnings("unchecked")
         public void replay(ReplaySubscription<T> rs) {
-            if (rs.getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-            final Subscriber<? super T> a = rs.downstream;
-
-            Node<T> index = (Node<T>)rs.index;
-            if (index == null) {
-                index = head;
-            }
-
-            long e = rs.emitted;
-
-            for (;;) {
-
-                long r = rs.requested.get();
-
-                while (e != r) {
-                    if (rs.cancelled) {
-                        rs.index = null;
-                        return;
-                    }
-
-                    boolean d = done;
-                    Node<T> next = index.get();
-                    boolean empty = next == null;
-
-                    if (d && empty) {
-                        rs.index = null;
-                        rs.cancelled = true;
-                        Throwable ex = error;
-                        if (ex == null) {
-                            a.onComplete();
-                        } else {
-                            a.onError(ex);
-                        }
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    a.onNext(next.value);
-                    e++;
-                    index = next;
-                }
-
-                if (e == r) {
-                    if (rs.cancelled) {
-                        rs.index = null;
-                        return;
-                    }
-
-                    boolean d = done;
-
-                    if (d && index.get() == null) {
-                        rs.index = null;
-                        rs.cancelled = true;
-                        Throwable ex = error;
-                        if (ex == null) {
-                            a.onComplete();
-                        } else {
-                            a.onError(ex);
-                        }
-                        return;
-                    }
-                }
-
-                rs.index = index;
-                rs.emitted = e;
-
-                missed = rs.addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int size() {
-            int s = 0;
-            Node<T> h = head;
-            while (s != Integer.MAX_VALUE) {
-                Node<T> next = h.get();
-                if (next == null) {
-                    break;
-                }
-                s++;
-                h = next;
-            }
-
-            return s;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class SizeAndTimeBoundReplayBuffer<T>
-    implements ReplayBuffer<T> {
+    static final class SizeAndTimeBoundReplayBuffer<T> implements ReplayBuffer<T> {
 
         final int maxSize;
+
         final long maxAge;
+
         final TimeUnit unit;
+
         final Scheduler scheduler;
+
         int size;
 
         volatile TimedNode<T> head;
@@ -1073,6 +554,7 @@ public final class ReplayProcessor<@NonNull T> extends FlowableProcessor<T> {
         TimedNode<T> tail;
 
         Throwable error;
+
         volatile boolean done;
 
         SizeAndTimeBoundReplayBuffer(int maxSize, long maxAge, TimeUnit unit, Scheduler scheduler) {
@@ -1086,275 +568,72 @@ public final class ReplayProcessor<@NonNull T> extends FlowableProcessor<T> {
         }
 
         void trim() {
-            if (size > maxSize) {
-                size--;
-                TimedNode<T> h = head;
-                head = h.get();
-            }
-            long limit = scheduler.now(unit) - maxAge;
-
-            TimedNode<T> h = head;
-
-            for (;;) {
-                if (size <= 1) {
-                    head = h;
-                    break;
-                }
-                TimedNode<T> next = h.get();
-
-                if (next.time > limit) {
-                    head = h;
-                    break;
-                }
-
-                h = next;
-                size--;
-            }
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void trimFinal() {
-            long limit = scheduler.now(unit) - maxAge;
-
-            TimedNode<T> h = head;
-
-            for (;;) {
-                TimedNode<T> next = h.get();
-                if (next == null) {
-                    if (h.value != null) {
-                        head = new TimedNode<>(null, 0L);
-                    } else {
-                        head = h;
-                    }
-                    break;
-                }
-
-                if (next.time > limit) {
-                    if (h.value != null) {
-                        TimedNode<T> n = new TimedNode<>(null, 0L);
-                        n.lazySet(h.get());
-                        head = n;
-                    } else {
-                        head = h;
-                    }
-                    break;
-                }
-
-                h = next;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void trimHead() {
-            if (head.value != null) {
-                TimedNode<T> n = new TimedNode<>(null, 0L);
-                n.lazySet(head.get());
-                head = n;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void next(T value) {
-            TimedNode<T> n = new TimedNode<>(value, scheduler.now(unit));
-            TimedNode<T> t = tail;
-
-            tail = n;
-            size++;
-            t.set(n); // releases both the tail and size
-
-            trim();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void error(Throwable ex) {
-            trimFinal();
-            error = ex;
-            done = true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void complete() {
-            trimFinal();
-            done = true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         @Nullable
         public T getValue() {
-            TimedNode<T> h = head;
-
-            for (;;) {
-                TimedNode<T> next = h.get();
-                if (next == null) {
-                    break;
-                }
-                h = next;
-            }
-
-            long limit = scheduler.now(unit) - maxAge;
-            if (h.time < limit) {
-                return null;
-            }
-
-            return h.value;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         @SuppressWarnings("unchecked")
         public T[] getValues(T[] array) {
-            TimedNode<T> h = getHead();
-            int s = size(h);
-
-            if (s == 0) {
-                if (array.length != 0) {
-                    array[0] = null;
-                }
-            } else {
-                if (array.length < s) {
-                    array = (T[])Array.newInstance(array.getClass().getComponentType(), s);
-                }
-
-                int i = 0;
-                while (i != s) {
-                    TimedNode<T> next = h.get();
-                    array[i] = next.value;
-                    i++;
-                    h = next;
-                }
-                if (array.length > s) {
-                    array[s] = null;
-                }
-            }
-
-            return array;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         TimedNode<T> getHead() {
-            TimedNode<T> index = head;
-            // skip old entries
-            long limit = scheduler.now(unit) - maxAge;
-            TimedNode<T> next = index.get();
-            while (next != null) {
-                long ts = next.time;
-                if (ts > limit) {
-                    break;
-                }
-                index = next;
-                next = index.get();
-            }
-            return index;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         @SuppressWarnings("unchecked")
         public void replay(ReplaySubscription<T> rs) {
-            if (rs.getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-            final Subscriber<? super T> a = rs.downstream;
-
-            TimedNode<T> index = (TimedNode<T>)rs.index;
-            if (index == null) {
-                index = getHead();
-            }
-
-            long e = rs.emitted;
-
-            for (;;) {
-
-                long r = rs.requested.get();
-
-                while (e != r) {
-                    if (rs.cancelled) {
-                        rs.index = null;
-                        return;
-                    }
-
-                    boolean d = done;
-                    TimedNode<T> next = index.get();
-                    boolean empty = next == null;
-
-                    if (d && empty) {
-                        rs.index = null;
-                        rs.cancelled = true;
-                        Throwable ex = error;
-                        if (ex == null) {
-                            a.onComplete();
-                        } else {
-                            a.onError(ex);
-                        }
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    a.onNext(next.value);
-                    e++;
-                    index = next;
-                }
-
-                if (e == r) {
-                    if (rs.cancelled) {
-                        rs.index = null;
-                        return;
-                    }
-
-                    boolean d = done;
-
-                    if (d && index.get() == null) {
-                        rs.index = null;
-                        rs.cancelled = true;
-                        Throwable ex = error;
-                        if (ex == null) {
-                            a.onComplete();
-                        } else {
-                            a.onError(ex);
-                        }
-                        return;
-                    }
-                }
-
-                rs.index = index;
-                rs.emitted = e;
-
-                missed = rs.addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int size() {
-            return size(getHead());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         int size(TimedNode<T> h) {
-            int s = 0;
-            while (s != Integer.MAX_VALUE) {
-                TimedNode<T> next = h.get();
-                if (next == null) {
-                    break;
-                }
-                s++;
-                h = next;
-            }
-
-            return s;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Throwable getError() {
-            return error;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDone() {
-            return done;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

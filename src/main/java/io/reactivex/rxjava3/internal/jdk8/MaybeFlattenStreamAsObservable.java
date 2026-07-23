@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.jdk8;
 
 import java.util.*;
 import java.util.stream.Stream;
-
 import io.reactivex.rxjava3.annotations.*;
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.core.Observable;
@@ -47,12 +45,10 @@ public final class MaybeFlattenStreamAsObservable<T, R> extends Observable<R> {
 
     @Override
     protected void subscribeActual(@NonNull Observer<? super R> s) {
-        source.subscribe(new FlattenStreamMultiObserver<>(s, mapper));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class FlattenStreamMultiObserver<T, R>
-    extends BasicIntQueueDisposable<R>
-    implements MaybeObserver<T>, SingleObserver<T> {
+    static final class FlattenStreamMultiObserver<T, R> extends BasicIntQueueDisposable<R> implements MaybeObserver<T>, SingleObserver<T> {
 
         private static final long serialVersionUID = 7363336003027148283L;
 
@@ -79,184 +75,61 @@ public final class MaybeFlattenStreamAsObservable<T, R> extends Observable<R> {
 
         @Override
         public void onSubscribe(@NonNull Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(@NonNull T t) {
-            try {
-                Stream<? extends R> stream = Objects.requireNonNull(mapper.apply(t), "The mapper returned a null Stream");
-                Iterator<? extends R> iterator = stream.iterator();
-                AutoCloseable c = stream;
-
-                if (!iterator.hasNext()) {
-                    downstream.onComplete();
-                    close(c);
-                    return;
-                }
-                this.iterator = iterator;
-                this.close = stream;
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                downstream.onError(ex);
-                return;
-            }
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(@NonNull Throwable e) {
-            downstream.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            disposed = true;
-            upstream.dispose();
-            if (!outputFused) {
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return disposed;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int mode) {
-            if ((mode & ASYNC) != 0) {
-                outputFused = true;
-                return ASYNC;
-            }
-            return NONE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
-        public @Nullable R poll() throws Throwable {
-            Iterator<? extends R> it = iterator;
-            if (it != null) {
-                if (once) {
-                    if (!it.hasNext()) {
-                        clear();
-                        return null;
-                    }
-                } else {
-                    once = true;
-                }
-                return it.next();
-            }
-            return null;
+        @Nullable
+        public R poll() throws Throwable {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isEmpty() {
-            Iterator<? extends R> it = iterator;
-            if (it != null) {
-                if (!once) {
-                    return false;
-                }
-                if (it.hasNext()) {
-                    return false;
-                }
-                clear();
-            }
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void clear() {
-            iterator = null;
-            AutoCloseable close = this.close;
-            this.close = null;
-            close(close);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void close(AutoCloseable c) {
-            try {
-                if (c != null) {
-                    c.close();
-                }
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                RxJavaPlugins.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-            Observer<? super R> downstream = this.downstream;
-            Iterator<? extends R> it = iterator;
-
-            for (;;) {
-
-                if (disposed) {
-                    clear();
-                } else {
-                    if (outputFused) {
-                        downstream.onNext(null);
-                        downstream.onComplete();
-                    } else {
-                        R item;
-                        try {
-                            item = it.next();
-                        } catch (Throwable ex) {
-                            Exceptions.throwIfFatal(ex);
-                            downstream.onError(ex);
-                            disposed = true;
-                            continue;
-                        }
-
-                        if (disposed) {
-                            continue;
-                        }
-
-                        downstream.onNext(item);
-
-                        if (disposed) {
-                            continue;
-                        }
-
-                        boolean has;
-                        try {
-                            has = it.hasNext();
-                        } catch (Throwable ex) {
-                            Exceptions.throwIfFatal(ex);
-                            downstream.onError(ex);
-                            disposed = true;
-                            continue;
-                        }
-
-                        if (disposed) {
-                            continue;
-                        }
-
-                        if (!has) {
-                            downstream.onComplete();
-                            disposed = true;
-                        }
-                        continue;
-                    }
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    return;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.single;
 
 import java.util.concurrent.TimeUnit;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.SequentialDisposable;
@@ -22,9 +20,13 @@ import io.reactivex.rxjava3.internal.disposables.SequentialDisposable;
 public final class SingleDelay<T> extends Single<T> {
 
     final SingleSource<? extends T> source;
+
     final long time;
+
     final TimeUnit unit;
+
     final Scheduler scheduler;
+
     final boolean delayError;
 
     public SingleDelay(SingleSource<? extends T> source, long time, TimeUnit unit, Scheduler scheduler, boolean delayError) {
@@ -37,14 +39,13 @@ public final class SingleDelay<T> extends Single<T> {
 
     @Override
     protected void subscribeActual(final SingleObserver<? super T> observer) {
-
-        final SequentialDisposable sd = new SequentialDisposable();
-        observer.onSubscribe(sd);
-        source.subscribe(new Delay(sd, observer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final class Delay implements SingleObserver<T> {
+
         private final SequentialDisposable sd;
+
         final SingleObserver<? super T> downstream;
 
         Delay(SequentialDisposable sd, SingleObserver<? super T> observer) {
@@ -54,20 +55,21 @@ public final class SingleDelay<T> extends Single<T> {
 
         @Override
         public void onSubscribe(Disposable d) {
-            sd.replace(d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(final T value) {
-            sd.replace(scheduler.scheduleDirect(new OnSuccess(value), time, unit));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(final Throwable e) {
-            sd.replace(scheduler.scheduleDirect(new OnError(e), delayError ? time : 0, unit));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final class OnSuccess implements Runnable {
+
             private final T value;
 
             OnSuccess(T value) {
@@ -76,11 +78,12 @@ public final class SingleDelay<T> extends Single<T> {
 
             @Override
             public void run() {
-                downstream.onSuccess(value);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
 
         final class OnError implements Runnable {
+
             private final Throwable e;
 
             OnError(Throwable e) {
@@ -89,7 +92,7 @@ public final class SingleDelay<T> extends Single<T> {
 
             @Override
             public void run() {
-                downstream.onError(e);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

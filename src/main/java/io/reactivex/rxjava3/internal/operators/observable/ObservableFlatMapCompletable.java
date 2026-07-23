@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.annotations.Nullable;
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.*;
@@ -35,8 +33,7 @@ public final class ObservableFlatMapCompletable<T> extends AbstractObservableWit
 
     final boolean delayErrors;
 
-    public ObservableFlatMapCompletable(ObservableSource<T> source,
-            Function<? super T, ? extends CompletableSource> mapper, boolean delayErrors) {
+    public ObservableFlatMapCompletable(ObservableSource<T> source, Function<? super T, ? extends CompletableSource> mapper, boolean delayErrors) {
         super(source);
         this.mapper = mapper;
         this.delayErrors = delayErrors;
@@ -44,11 +41,11 @@ public final class ObservableFlatMapCompletable<T> extends AbstractObservableWit
 
     @Override
     protected void subscribeActual(Observer<? super T> observer) {
-        source.subscribe(new FlatMapCompletableMainObserver<>(observer, mapper, delayErrors));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class FlatMapCompletableMainObserver<T> extends BasicIntQueueDisposable<T>
-    implements Observer<T> {
+    static final class FlatMapCompletableMainObserver<T> extends BasicIntQueueDisposable<T> implements Observer<T> {
+
         private static final long serialVersionUID = 8443155186132538303L;
 
         final Observer<? super T> downstream;
@@ -76,128 +73,90 @@ public final class ObservableFlatMapCompletable<T> extends AbstractObservableWit
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T value) {
-            CompletableSource cs;
-
-            try {
-                cs = Objects.requireNonNull(mapper.apply(value), "The mapper returned a null CompletableSource");
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                upstream.dispose();
-                onError(ex);
-                return;
-            }
-
-            getAndIncrement();
-
-            InnerObserver inner = new InnerObserver();
-
-            if (!disposed && set.add(inner)) {
-                cs.subscribe(inner);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            if (errors.tryAddThrowableOrReport(e)) {
-                if (delayErrors) {
-                    if (decrementAndGet() == 0) {
-                        errors.tryTerminateConsumer(downstream);
-                    }
-                } else {
-                    disposed = true;
-                    upstream.dispose();
-                    set.dispose();
-                    errors.tryTerminateConsumer(downstream);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (decrementAndGet() == 0) {
-                errors.tryTerminateConsumer(downstream);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            disposed = true;
-            upstream.dispose();
-            set.dispose();
-            errors.tryTerminateAndReport();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Nullable
         @Override
         public T poll() {
-            return null; // always empty
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isEmpty() {
-            return true; // always empty
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void clear() {
-            // nothing to clear
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int mode) {
-            return mode & ASYNC;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerComplete(InnerObserver inner) {
-            set.delete(inner);
-            onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerError(InnerObserver inner, Throwable e) {
-            set.delete(inner);
-            onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final class InnerObserver extends AtomicReference<Disposable> implements CompletableObserver, Disposable {
+
             private static final long serialVersionUID = 8606673141535671828L;
 
             @Override
             public void onSubscribe(Disposable d) {
-                DisposableHelper.setOnce(this, d);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                innerComplete(this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable e) {
-                innerError(this, e);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void dispose() {
-                DisposableHelper.dispose(this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public boolean isDisposed() {
-                return DisposableHelper.isDisposed(get());
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

@@ -10,22 +10,23 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.concurrent.TimeUnit;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.core.Scheduler.Worker;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
 import io.reactivex.rxjava3.subscribers.SerializedSubscriber;
 
 public final class FlowableDelay<T> extends AbstractFlowableWithUpstream<T, T> {
+
     final long delay;
+
     final TimeUnit unit;
+
     final Scheduler scheduler;
+
     final boolean delayError;
 
     public FlowableDelay(Flowable<T> source, long delay, TimeUnit unit, Scheduler scheduler, boolean delayError) {
@@ -38,23 +39,19 @@ public final class FlowableDelay<T> extends AbstractFlowableWithUpstream<T, T> {
 
     @Override
     protected void subscribeActual(Subscriber<? super T> t) {
-        Subscriber<? super T> downstream;
-        if (delayError) {
-            downstream = t;
-        } else {
-            downstream = new SerializedSubscriber<>(t);
-        }
-
-        Scheduler.Worker w = scheduler.createWorker();
-
-        source.subscribe(new DelaySubscriber<>(downstream, delay, unit, w, delayError));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class DelaySubscriber<T> implements FlowableSubscriber<T>, Subscription {
+
         final Subscriber<? super T> downstream;
+
         final long delay;
+
         final TimeUnit unit;
+
         final Scheduler.Worker w;
+
         final boolean delayError;
 
         Subscription upstream;
@@ -70,39 +67,36 @@ public final class FlowableDelay<T> extends AbstractFlowableWithUpstream<T, T> {
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(final T t) {
-            w.schedule(new OnNext(t), delay, unit);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(final Throwable t) {
-            w.schedule(new OnError(t), delayError ? delay : 0, unit);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            w.schedule(new OnComplete(), delay, unit);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            upstream.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            upstream.cancel();
-            w.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final class OnNext implements Runnable {
+
             private final T t;
 
             OnNext(T t) {
@@ -111,13 +105,12 @@ public final class FlowableDelay<T> extends AbstractFlowableWithUpstream<T, T> {
 
             @Override
             public void run() {
-                if (!w.isDisposed()) {
-                    downstream.onNext(t);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
 
         final class OnError implements Runnable {
+
             private final Throwable t;
 
             OnError(Throwable t) {
@@ -126,22 +119,15 @@ public final class FlowableDelay<T> extends AbstractFlowableWithUpstream<T, T> {
 
             @Override
             public void run() {
-                try {
-                    downstream.onError(t);
-                } finally {
-                    w.dispose();
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
 
         final class OnComplete implements Runnable {
+
             @Override
             public void run() {
-                try {
-                    downstream.onComplete();
-                } finally {
-                    w.dispose();
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

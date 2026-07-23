@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.*;
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.*;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -27,14 +24,15 @@ import io.reactivex.rxjava3.internal.util.*;
 import io.reactivex.rxjava3.operators.SpscLinkedArrayQueue;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
-public final class FlowableBufferBoundary<T, U extends Collection<? super T>, Open, Close>
-extends AbstractFlowableWithUpstream<T, U> {
+public final class FlowableBufferBoundary<T, U extends Collection<? super T>, Open, Close> extends AbstractFlowableWithUpstream<T, U> {
+
     final Supplier<U> bufferSupplier;
+
     final Publisher<? extends Open> bufferOpen;
+
     final Function<? super Open, ? extends Publisher<? extends Close>> bufferClose;
 
-    public FlowableBufferBoundary(Flowable<T> source, Publisher<? extends Open> bufferOpen,
-            Function<? super Open, ? extends Publisher<? extends Close>> bufferClose, Supplier<U> bufferSupplier) {
+    public FlowableBufferBoundary(Flowable<T> source, Publisher<? extends Open> bufferOpen, Function<? super Open, ? extends Publisher<? extends Close>> bufferClose, Supplier<U> bufferSupplier) {
         super(source);
         this.bufferOpen = bufferOpen;
         this.bufferClose = bufferClose;
@@ -43,16 +41,10 @@ extends AbstractFlowableWithUpstream<T, U> {
 
     @Override
     protected void subscribeActual(Subscriber<? super U> s) {
-        BufferBoundarySubscriber<T, U, Open, Close> parent =
-            new BufferBoundarySubscriber<>(
-                s, bufferOpen, bufferClose, bufferSupplier
-            );
-        s.onSubscribe(parent);
-        source.subscribe(parent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class BufferBoundarySubscriber<T, C extends Collection<? super T>, Open, Close>
-    extends AtomicInteger implements FlowableSubscriber<T>, Subscription {
+    static final class BufferBoundarySubscriber<T, C extends Collection<? super T>, Open, Close> extends AtomicInteger implements FlowableSubscriber<T>, Subscription {
 
         private static final long serialVersionUID = -8466418554264089604L;
 
@@ -84,11 +76,7 @@ extends AbstractFlowableWithUpstream<T, U> {
 
         long emitted;
 
-        BufferBoundarySubscriber(Subscriber<? super C> actual,
-                Publisher<? extends Open> bufferOpen,
-                Function<? super Open, ? extends Publisher<? extends Close>> bufferClose,
-                Supplier<C> bufferSupplier
-        ) {
+        BufferBoundarySubscriber(Subscriber<? super C> actual, Publisher<? extends Open> bufferOpen, Function<? super Open, ? extends Publisher<? extends Close>> bufferClose, Supplier<C> bufferSupplier) {
             this.downstream = actual;
             this.bufferSupplier = bufferSupplier;
             this.bufferOpen = bufferOpen;
@@ -103,213 +91,55 @@ extends AbstractFlowableWithUpstream<T, U> {
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.setOnce(this.upstream, s)) {
-
-                BufferOpenSubscriber<Open> open = new BufferOpenSubscriber<>(this);
-                subscribers.add(open);
-
-                bufferOpen.subscribe(open);
-
-                s.request(Long.MAX_VALUE);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            synchronized (this) {
-                Map<Long, C> bufs = buffers;
-                if (bufs == null) {
-                    return;
-                }
-                for (C b : bufs.values()) {
-                    b.add(t);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (errors.tryAddThrowableOrReport(t)) {
-                subscribers.dispose();
-                synchronized (this) {
-                    buffers = null;
-                }
-                done = true;
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            subscribers.dispose();
-            synchronized (this) {
-                Map<Long, C> bufs = buffers;
-                if (bufs == null) {
-                    return;
-                }
-                for (C b : bufs.values()) {
-                    queue.offer(b);
-                }
-                buffers = null;
-            }
-            done = true;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            BackpressureHelper.add(requested, n);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            if (SubscriptionHelper.cancel(upstream)) {
-                cancelled = true;
-                subscribers.dispose();
-                synchronized (this) {
-                    buffers = null;
-                }
-                if (getAndIncrement() != 0) {
-                    queue.clear();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void open(Open token) {
-            Publisher<? extends Close> p;
-            C buf;
-            try {
-                buf = Objects.requireNonNull(bufferSupplier.get(), "The bufferSupplier returned a null Collection");
-                p = Objects.requireNonNull(bufferClose.apply(token), "The bufferClose returned a null Publisher");
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                SubscriptionHelper.cancel(upstream);
-                onError(ex);
-                return;
-            }
-
-            long idx = index;
-            index = idx + 1;
-            synchronized (this) {
-                Map<Long, C> bufs = buffers;
-                if (bufs == null) {
-                    return;
-                }
-                bufs.put(idx, buf);
-            }
-
-            BufferCloseSubscriber<T, C> bc = new BufferCloseSubscriber<>(this, idx);
-            subscribers.add(bc);
-            p.subscribe(bc);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void openComplete(BufferOpenSubscriber<Open> os) {
-            subscribers.delete(os);
-            if (subscribers.size() == 0) {
-                SubscriptionHelper.cancel(upstream);
-                done = true;
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void close(BufferCloseSubscriber<T, C> closer, long idx) {
-            subscribers.delete(closer);
-            boolean makeDone = false;
-            if (subscribers.size() == 0) {
-                makeDone = true;
-                SubscriptionHelper.cancel(upstream);
-            }
-            synchronized (this) {
-                Map<Long, C> bufs = buffers;
-                if (bufs == null) {
-                    return;
-                }
-                queue.offer(buffers.remove(idx));
-            }
-            if (makeDone) {
-                done = true;
-            }
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void boundaryError(Disposable subscriber, Throwable ex) {
-            SubscriptionHelper.cancel(upstream);
-            subscribers.delete(subscriber);
-            onError(ex);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-            long e = emitted;
-            Subscriber<? super C> a = downstream;
-            SpscLinkedArrayQueue<C> q = queue;
-
-            for (;;) {
-                long r = requested.get();
-
-                while (e != r) {
-                    if (cancelled) {
-                        q.clear();
-                        return;
-                    }
-
-                    boolean d = done;
-                    if (d && errors.get() != null) {
-                        q.clear();
-                        errors.tryTerminateConsumer(a);
-                        return;
-                    }
-
-                    C v = q.poll();
-                    boolean empty = v == null;
-
-                    if (d && empty) {
-                        a.onComplete();
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    a.onNext(v);
-                    e++;
-                }
-
-                if (e == r) {
-                    if (cancelled) {
-                        q.clear();
-                        return;
-                    }
-
-                    if (done) {
-                        if (errors.get() != null) {
-                            q.clear();
-                            errors.tryTerminateConsumer(a);
-                            return;
-                        } else if (q.isEmpty()) {
-                            a.onComplete();
-                            return;
-                        }
-                    }
-                }
-
-                emitted = e;
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        static final class BufferOpenSubscriber<Open>
-        extends AtomicReference<Subscription>
-        implements FlowableSubscriber<Open>, Disposable {
+        static final class BufferOpenSubscriber<Open> extends AtomicReference<Subscription> implements FlowableSubscriber<Open>, Disposable {
 
             private static final long serialVersionUID = -8498650778633225126L;
 
@@ -321,41 +151,37 @@ extends AbstractFlowableWithUpstream<T, U> {
 
             @Override
             public void onSubscribe(Subscription s) {
-                SubscriptionHelper.setOnce(this, s, Long.MAX_VALUE);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onNext(Open t) {
-                parent.open(t);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable t) {
-                lazySet(SubscriptionHelper.CANCELLED);
-                parent.boundaryError(this, t);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                lazySet(SubscriptionHelper.CANCELLED);
-                parent.openComplete(this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void dispose() {
-                SubscriptionHelper.cancel(this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public boolean isDisposed() {
-                return get() == SubscriptionHelper.CANCELLED;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }
 
-    static final class BufferCloseSubscriber<T, C extends Collection<? super T>>
-    extends AtomicReference<Subscription>
-    implements FlowableSubscriber<Object>, Disposable {
+    static final class BufferCloseSubscriber<T, C extends Collection<? super T>> extends AtomicReference<Subscription> implements FlowableSubscriber<Object>, Disposable {
 
         private static final long serialVersionUID = -8498650778633225126L;
 
@@ -370,45 +196,32 @@ extends AbstractFlowableWithUpstream<T, U> {
 
         @Override
         public void onSubscribe(Subscription s) {
-            SubscriptionHelper.setOnce(this, s, Long.MAX_VALUE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(Object t) {
-            Subscription s = get();
-            if (s != SubscriptionHelper.CANCELLED) {
-                lazySet(SubscriptionHelper.CANCELLED);
-                s.cancel();
-                parent.close(this, index);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (get() != SubscriptionHelper.CANCELLED) {
-                lazySet(SubscriptionHelper.CANCELLED);
-                parent.boundaryError(this, t);
-            } else {
-                RxJavaPlugins.onError(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (get() != SubscriptionHelper.CANCELLED) {
-                lazySet(SubscriptionHelper.CANCELLED);
-                parent.close(this, index);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            SubscriptionHelper.cancel(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return get() == SubscriptionHelper.CANCELLED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

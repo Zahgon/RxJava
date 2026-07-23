@@ -10,13 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.core.Observer;
@@ -31,113 +29,58 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 import io.reactivex.rxjava3.schedulers.Timed;
 
 public final class ObservableReplay<T> extends ConnectableObservable<T> implements HasUpstreamObservableSource<T> {
-    /** The source observable. */
+
+    /**
+     * The source observable.
+     */
     final ObservableSource<T> source;
-    /** Holds the current subscriber that is, will be or just was subscribed to the source observable. */
+
+    /**
+     * Holds the current subscriber that is, will be or just was subscribed to the source observable.
+     */
     final AtomicReference<ReplayObserver<T>> current;
-    /** A factory that creates the appropriate buffer for the ReplayObserver. */
+
+    /**
+     * A factory that creates the appropriate buffer for the ReplayObserver.
+     */
     final BufferSupplier<T> bufferFactory;
 
     final ObservableSource<T> onSubscribe;
 
     interface BufferSupplier<T> {
+
         ReplayBuffer<T> call();
     }
 
     @SuppressWarnings("rawtypes")
     static final BufferSupplier DEFAULT_UNBOUNDED_FACTORY = new UnBoundedFactory();
 
-    /**
-     * Given a connectable observable factory, it multicasts over the generated
-     * ConnectableObservable via a selector function.
-     * @param <U> the value type of the ConnectableObservable
-     * @param <R> the result value type
-     * @param connectableFactory the factory that returns a ConnectableObservable for each individual subscriber
-     * @param selector the function that receives an Observable and should return another Observable that will be subscribed to
-     * @return the new Observable instance
-     */
-    public static <U, R> Observable<R> multicastSelector(
-            final Supplier<? extends ConnectableObservable<U>> connectableFactory,
-            final Function<? super Observable<U>, ? extends ObservableSource<R>> selector) {
-        return RxJavaPlugins.onAssembly(new MulticastReplay<>(connectableFactory, selector));
+    public static <U, R> Observable<R> multicastSelector(final Supplier<? extends ConnectableObservable<U>> connectableFactory, final Function<? super Observable<U>, ? extends ObservableSource<R>> selector) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a replaying ConnectableObservable with an unbounded buffer.
-     * @param <T> the value type
-     * @param source the source observable
-     * @return the new ConnectableObservable instance
-     */
     @SuppressWarnings("unchecked")
     public static <T> ConnectableObservable<T> createFrom(ObservableSource<? extends T> source) {
-        return create(source, DEFAULT_UNBOUNDED_FACTORY);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a replaying ConnectableObservable with a size bound buffer.
-     * @param <T> the value type
-     * @param source the source ObservableSource to use
-     * @param bufferSize the maximum number of elements to hold
-     * @param eagerTruncate if true, the head reference is refreshed to avoid unwanted item retention
-     * @return the new ConnectableObservable instance
-     */
-    public static <T> ConnectableObservable<T> create(ObservableSource<T> source,
-            final int bufferSize, boolean eagerTruncate) {
-        if (bufferSize == Integer.MAX_VALUE) {
-            return createFrom(source);
-        }
-        return create(source, new ReplayBufferSupplier<>(bufferSize, eagerTruncate));
+    public static <T> ConnectableObservable<T> create(ObservableSource<T> source, final int bufferSize, boolean eagerTruncate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a replaying ConnectableObservable with a time bound buffer.
-     * @param <T> the value type
-     * @param source the source ObservableSource to use
-     * @param maxAge the maximum age of entries
-     * @param unit the unit of measure of the age amount
-     * @param scheduler the target scheduler providing the current time
-     * @param eagerTruncate if true, the head reference is refreshed to avoid unwanted item retention
-     * @return the new ConnectableObservable instance
-     */
-    public static <T> ConnectableObservable<T> create(ObservableSource<T> source,
-            long maxAge, TimeUnit unit, Scheduler scheduler, boolean eagerTruncate) {
-        return create(source, maxAge, unit, scheduler, Integer.MAX_VALUE, eagerTruncate);
+    public static <T> ConnectableObservable<T> create(ObservableSource<T> source, long maxAge, TimeUnit unit, Scheduler scheduler, boolean eagerTruncate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a replaying ConnectableObservable with a size and time bound buffer.
-     * @param <T> the value type
-     * @param source the source ObservableSource to use
-     * @param maxAge the maximum age of entries
-     * @param unit the unit of measure of the age amount
-     * @param scheduler the target scheduler providing the current time
-     * @param bufferSize the maximum number of elements to hold
-     * @param eagerTruncate if true, the head reference is refreshed to avoid unwanted item retention
-     * @return the new ConnectableObservable instance
-     */
-    public static <T> ConnectableObservable<T> create(ObservableSource<T> source,
-            final long maxAge, final TimeUnit unit, final Scheduler scheduler, final int bufferSize, boolean eagerTruncate) {
-        return create(source, new ScheduledReplaySupplier<>(bufferSize, maxAge, unit, scheduler, eagerTruncate));
+    public static <T> ConnectableObservable<T> create(ObservableSource<T> source, final long maxAge, final TimeUnit unit, final Scheduler scheduler, final int bufferSize, boolean eagerTruncate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a OperatorReplay instance to replay values of the given source observable.
-     * @param <T> the value type
-     * @param source the source observable
-     * @param bufferFactory the factory to instantiate the appropriate buffer when the observable becomes active
-     * @return the connectable observable
-     */
-    static <T> ConnectableObservable<T> create(ObservableSource<T> source,
-            final BufferSupplier<T> bufferFactory) {
-        // the current connection to source needs to be shared between the operator and its onSubscribe call
-        final AtomicReference<ReplayObserver<T>> curr = new AtomicReference<>();
-        ObservableSource<T> onSubscribe = new ReplaySource<>(curr, bufferFactory);
-        return RxJavaPlugins.onAssembly(new ObservableReplay<>(onSubscribe, source, curr, bufferFactory));
+    static <T> ConnectableObservable<T> create(ObservableSource<T> source, final BufferSupplier<T> bufferFactory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private ObservableReplay(ObservableSource<T> onSubscribe, ObservableSource<T> source,
-                             final AtomicReference<ReplayObserver<T>> current,
-                             final BufferSupplier<T> bufferFactory) {
+    private ObservableReplay(ObservableSource<T> onSubscribe, ObservableSource<T> source, final AtomicReference<ReplayObserver<T>> current, final BufferSupplier<T> bufferFactory) {
         this.onSubscribe = onSubscribe;
         this.source = source;
         this.current = current;
@@ -146,284 +89,139 @@ public final class ObservableReplay<T> extends ConnectableObservable<T> implemen
 
     @Override
     public ObservableSource<T> source() {
-        return source;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void reset() {
-        ReplayObserver<T> conn = current.get();
-        if (conn != null && conn.isDisposed()) {
-            current.compareAndSet(conn, null);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void subscribeActual(Observer<? super T> observer) {
-        onSubscribe.subscribe(observer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void connect(Consumer<? super Disposable> connection) {
-        boolean doConnect;
-        ReplayObserver<T> ps;
-        // we loop because concurrent connect/disconnect and termination may change the state
-        for (;;) {
-            // retrieve the current subscriber-to-source instance
-            ps = current.get();
-            // if there is none yet or the current has been disposed
-            if (ps == null || ps.isDisposed()) {
-                // create a new subscriber-to-source
-                ReplayBuffer<T> buf = bufferFactory.call();
-
-                ReplayObserver<T> u = new ReplayObserver<>(buf, current);
-                // try setting it as the current subscriber-to-source
-                if (!current.compareAndSet(ps, u)) {
-                    // did not work, perhaps a new subscriber arrived
-                    // and created a new subscriber-to-source as well, retry
-                    continue;
-                }
-                ps = u;
-            }
-            // if connect() was called concurrently, only one of them should actually
-            // connect to the source
-            doConnect = !ps.shouldConnect.get() && ps.shouldConnect.compareAndSet(false, true);
-            break; // NOPMD
-        }
-        /*
-         * Notify the callback that we have a (new) connection which it can dispose
-         * but since ps is unique to a connection, multiple calls to connect() will return the
-         * same Disposable and even if there was a connect-disconnect-connect pair, the older
-         * references won't disconnect the newer connection.
-         * Synchronous source consumers have the opportunity to disconnect via dispose() on the
-         * Disposable as subscribe() may never return in its own.
-         *
-         * Note however, that asynchronously disconnecting a running source might leave
-         * child observers without any terminal event; ReplaySubject does not have this
-         * issue because the dispose() call was always triggered by the child observers
-         * themselves.
-         */
-
-        try {
-            connection.accept(ps);
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-            if (doConnect) {
-                ps.shouldConnect.compareAndSet(true, false);
-            }
-            Exceptions.throwIfFatal(ex);
-            throw ExceptionHelper.wrapOrThrow(ex);
-        }
-        if (doConnect) {
-            source.subscribe(ps);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("rawtypes")
-    static final class ReplayObserver<T>
-    extends AtomicReference<Disposable>
-    implements Observer<T>, Disposable {
+    static final class ReplayObserver<T> extends AtomicReference<Disposable> implements Observer<T>, Disposable {
+
         private static final long serialVersionUID = -533785617179540163L;
-        /** Holds notifications from upstream. */
+
+        /**
+         * Holds notifications from upstream.
+         */
         final ReplayBuffer<T> buffer;
-        /** Indicates this Observer received a terminal event. */
+
+        /**
+         * Indicates this Observer received a terminal event.
+         */
         boolean done;
 
-        /** Indicates an empty array of inner observers. */
+        /**
+         * Indicates an empty array of inner observers.
+         */
         static final InnerDisposable[] EMPTY = new InnerDisposable[0];
-        /** Indicates a terminated ReplayObserver. */
+
+        /**
+         * Indicates a terminated ReplayObserver.
+         */
         static final InnerDisposable[] TERMINATED = new InnerDisposable[0];
 
-        /** Tracks the subscribed observers. */
+        /**
+         * Tracks the subscribed observers.
+         */
         final AtomicReference<InnerDisposable[]> observers;
+
         /**
          * Atomically changed from false to true by connect to make sure the
          * connection is only performed by one thread.
          */
         final AtomicBoolean shouldConnect;
 
-        /** The current connection. */
+        /**
+         * The current connection.
+         */
         final AtomicReference<ReplayObserver<T>> current;
 
         ReplayObserver(ReplayBuffer<T> buffer, AtomicReference<ReplayObserver<T>> current) {
             this.buffer = buffer;
             this.current = current;
-
             this.observers = new AtomicReference<>(EMPTY);
             this.shouldConnect = new AtomicBoolean();
         }
 
         @Override
         public boolean isDisposed() {
-            return observers.get() == TERMINATED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            observers.set(TERMINATED);
-            current.compareAndSet(ReplayObserver.this, null);
-            // we don't care if it fails because it means the current has
-            // been replaced in the meantime
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Atomically try adding a new InnerDisposable to this Observer or return false if this
-         * Observer was terminated.
-         * @param producer the producer to add
-         * @return true if succeeded, false otherwise
-         */
         boolean add(InnerDisposable<T> producer) {
-            // the state can change so we do a CAS loop to achieve atomicity
-            for (;;) {
-                // get the current producer array
-                InnerDisposable[] c = observers.get();
-                // if this subscriber-to-source reached a terminal state by receiving
-                // an onError or onComplete, just refuse to add the new producer
-                if (c == TERMINATED) {
-                    return false;
-                }
-                // we perform a copy-on-write logic
-                int len = c.length;
-                InnerDisposable[] u = new InnerDisposable[len + 1];
-                System.arraycopy(c, 0, u, 0, len);
-                u[len] = producer;
-                // try setting the observers array
-                if (observers.compareAndSet(c, u)) {
-                    return true;
-                }
-                // if failed, some other operation succeeded (another add, remove or termination)
-                // so retry
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Atomically removes the given InnerDisposable from the observers array.
-         * @param producer the producer to remove
-         */
         void remove(InnerDisposable<T> producer) {
-            // the state can change so we do a CAS loop to achieve atomicity
-            for (;;) {
-                // let's read the current observers array
-                InnerDisposable[] c = observers.get();
-
-                int len = c.length;
-                // if it is either empty or terminated, there is nothing to remove so we quit
-                if (len == 0) {
-                    return;
-                }
-                // let's find the supplied producer in the array
-                // although this is O(n), we don't expect too many child observers in general
-                int j = -1;
-                for (int i = 0; i < len; i++) {
-                    if (c[i].equals(producer)) {
-                        j = i;
-                        break;
-                    }
-                }
-                // we didn't find it so just quit
-                if (j < 0) {
-                    return;
-                }
-                // we do copy-on-write logic here
-                InnerDisposable[] u;
-                // we don't create a new empty array if producer was the single inhabitant
-                // but rather reuse an empty array
-                if (len == 1) {
-                    u = EMPTY;
-                } else {
-                    // otherwise, create a new array one less in size
-                    u = new InnerDisposable[len - 1];
-                    // copy elements being before the given producer
-                    System.arraycopy(c, 0, u, 0, j);
-                    // copy elements being after the given producer
-                    System.arraycopy(c, j + 1, u, j, len - j - 1);
-                }
-                // try setting this new array as
-                if (observers.compareAndSet(c, u)) {
-                    return;
-                }
-                // if we failed, it means something else happened
-                // (a concurrent add/remove or termination), we need to retry
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable p) {
-            if (DisposableHelper.setOnce(this, p)) {
-                replay();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (!done) {
-                buffer.next(t);
-                replay();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            // The observer front is accessed serially as required by spec so
-            // no need to CAS in the terminal value
-            if (!done) {
-                done = true;
-                buffer.error(e);
-                replayFinal();
-            } else {
-                RxJavaPlugins.onError(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            // The observer front is accessed serially as required by spec so
-            // no need to CAS in the terminal value
-            if (!done) {
-                done = true;
-                buffer.complete();
-                replayFinal();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Tries to replay the buffer contents to all known observers.
-         */
         void replay() {
-            @SuppressWarnings("unchecked")
-            InnerDisposable<T>[] a = observers.get();
-            for (InnerDisposable<T> rp : a) {
-                buffer.replay(rp);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Tries to replay the buffer contents to all known observers.
-         */
         void replayFinal() {
-            @SuppressWarnings("unchecked")
-            InnerDisposable<T>[] a = observers.getAndSet(TERMINATED);
-            for (InnerDisposable<T> rp : a) {
-                buffer.replay(rp);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
+
     /**
      * A Disposable that manages the disposed state of a
      * child Observer in thread-safe manner.
      * @param <T> the value type
      */
-    static final class InnerDisposable<T>
-    extends AtomicInteger
-    implements Disposable {
+    static final class InnerDisposable<T> extends AtomicInteger implements Disposable {
+
         private static final long serialVersionUID = 2728361546769921047L;
+
         /**
          * The parent subscriber-to-source used to allow removing the child in case of
          * child dispose() call.
          */
         final ReplayObserver<T> parent;
-        /** The actual child subscriber. */
+
+        /**
+         * The actual child subscriber.
+         */
         final Observer<? super T> child;
+
         /**
          * Holds an object that represents the current location in the buffer.
          * Guarded by the emitter loop.
@@ -439,49 +237,44 @@ public final class ObservableReplay<T> extends ConnectableObservable<T> implemen
 
         @Override
         public boolean isDisposed() {
-            return cancelled;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            if (!cancelled) {
-                cancelled = true;
-                // remove this from the parent
-                parent.remove(this);
-                // make sure the last known node is not retained
-                index = null;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-        /**
-         * Convenience method to auto-cast the index object.
-         * @param <U> type index to be casted to
-         * @return the index Object or null
-         */
+
         @SuppressWarnings("unchecked")
         <U> U index() {
-            return (U)index;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
+
     /**
      * The interface for interacting with various buffering logic.
      *
      * @param <T> the value type
      */
     interface ReplayBuffer<T> {
+
         /**
          * Adds a regular value to the buffer.
          * @param value the value to be stored in the buffer
          */
         void next(T value);
+
         /**
          * Adds a terminal exception to the buffer.
          * @param e the error to be stored in the buffer
          */
         void error(Throwable e);
+
         /**
          * Adds a completion event to the buffer.
          */
         void complete();
+
         /**
          * Tries to replay the buffered values to the
          * subscriber inside the output if there
@@ -500,7 +293,10 @@ public final class ObservableReplay<T> extends ConnectableObservable<T> implemen
     static final class UnboundedReplayBuffer<T> extends ArrayList<Object> implements ReplayBuffer<T> {
 
         private static final long serialVersionUID = 7063189396499112664L;
-        /** The total number of events in the buffer. */
+
+        /**
+         * The total number of events in the buffer.
+         */
         volatile int size;
 
         UnboundedReplayBuffer(int capacityHint) {
@@ -509,58 +305,22 @@ public final class ObservableReplay<T> extends ConnectableObservable<T> implemen
 
         @Override
         public void next(T value) {
-            add(NotificationLite.next(value));
-            size++;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void error(Throwable e) {
-            add(NotificationLite.error(e));
-            size++;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void complete() {
-            add(NotificationLite.complete());
-            size++;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void replay(InnerDisposable<T> output) {
-            if (output.getAndIncrement() != 0) {
-                return;
-            }
-
-            final Observer<? super T> child = output.child;
-
-            int missed = 1;
-
-            for (;;) {
-                if (output.isDisposed()) {
-                    return;
-                }
-                int sourceIndex = size;
-
-                Integer destinationIndexObject = output.index();
-                int destinationIndex = destinationIndexObject != null ? destinationIndexObject : 0;
-
-                while (destinationIndex < sourceIndex) {
-                    Object o = get(destinationIndex);
-                    if (NotificationLite.accept(o, child)) {
-                        return;
-                    }
-                    if (output.isDisposed()) {
-                        return;
-                    }
-                    destinationIndex++;
-                }
-
-                output.index = destinationIndex;
-                missed = output.addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -570,7 +330,9 @@ public final class ObservableReplay<T> extends ConnectableObservable<T> implemen
     static final class Node extends AtomicReference<Node> {
 
         private static final long serialVersionUID = 245354315435971818L;
+
         final Object value;
+
         Node(Object value) {
             this.value = value;
         }
@@ -587,6 +349,7 @@ public final class ObservableReplay<T> extends ConnectableObservable<T> implemen
         private static final long serialVersionUID = 2346567790059478686L;
 
         Node tail;
+
         int size;
 
         final boolean eagerTruncate;
@@ -598,189 +361,82 @@ public final class ObservableReplay<T> extends ConnectableObservable<T> implemen
             set(n);
         }
 
-        /**
-         * Add a new node to the linked list.
-         * @param n the Node instance to add as last
-         */
         final void addLast(Node n) {
-            tail.set(n);
-            tail = n;
-            size++;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-        /**
-         * Remove the first node from the linked list.
-         */
+
         final void removeFirst() {
-            Node head = get();
-            Node next = head.get();
-            size--;
-            // can't just move the head because it would retain the very first value
-            // can't null out the head's value because of late replayers would see null
-            setFirst(next);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final void trimHead() {
-            Node head = get();
-            if (head.value != null) {
-                Node n = new Node(null);
-                n.lazySet(head.get());
-                set(n);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /* test */ final void removeSome(int n) {
-            Node head = get();
-            while (n > 0) {
-                head = head.get();
-                n--;
-                size--;
-            }
-
-            setFirst(head);
-            // correct the tail if all items have been removed
-            head = get();
-            if (head.get() == null) {
-                tail = head;
-            }
+        /* test */
+        final void removeSome(int n) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-        /**
-         * Arranges the given node is the new head from now on.
-         * @param n the Node instance to set as first
-         */
+
         final void setFirst(Node n) {
-            if (eagerTruncate) {
-                Node m = new Node(null);
-                m.lazySet(n.get());
-                n = m;
-            }
-            set(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void next(T value) {
-            Object o = enterTransform(NotificationLite.next(value));
-            Node n = new Node(o);
-            addLast(n);
-            truncate();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void error(Throwable e) {
-            Object o = enterTransform(NotificationLite.error(e));
-            Node n = new Node(o);
-            addLast(n);
-            truncateFinal();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void complete() {
-            Object o = enterTransform(NotificationLite.complete());
-            Node n = new Node(o);
-            addLast(n);
-            truncateFinal();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void replay(InnerDisposable<T> output) {
-            if (output.getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-
-            for (;;) {
-                Node node = output.index();
-                if (node == null) {
-                    node = getHead();
-                    output.index = node;
-                }
-
-                for (;;) {
-                    if (output.isDisposed()) {
-                        output.index = null;
-                        return;
-                    }
-
-                    Node v = node.get();
-                    if (v != null) {
-                        Object o = leaveTransform(v.value);
-                        if (NotificationLite.accept(o, output.child)) {
-                            output.index = null;
-                            return;
-                        }
-                        node = v;
-                    } else {
-                        break;
-                    }
-                }
-
-                output.index = node;
-
-                missed = output.addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Override this to wrap the NotificationLite object into a
-         * container to be used later by truncate.
-         * @param value the value to transform into the internal representation
-         * @return the transformed value
-         */
         Object enterTransform(Object value) {
-            return value;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-        /**
-         * Override this to unwrap the transformed value into a
-         * NotificationLite object.
-         * @param value the value in the internal representation to transform
-         * @return the transformed value
-         */
+
         Object leaveTransform(Object value) {
-            return value;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
+
         /**
          * Override this method to truncate a non-terminated buffer
          * based on its current properties.
          */
         abstract void truncate();
 
-        /**
-         * Override this method to truncate a terminated buffer
-         * based on its properties (i.e., truncate but the very last node).
-         */
         void truncateFinal() {
-            trimHead();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-        /* test */ final  void collect(Collection<? super T> output) {
-            Node n = getHead();
-            for (;;) {
-                Node next = n.get();
-                if (next != null) {
-                    Object o = next.value;
-                    Object v = leaveTransform(o);
-                    if (NotificationLite.isComplete(v) || NotificationLite.isError(v)) {
-                        break;
-                    }
-                    output.add(NotificationLite.<T>getValue(v));
-                    n = next;
-                } else {
-                    break;
-                }
-            }
+
+        /* test */
+        final void collect(Collection<? super T> output) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-        /* test */ boolean hasError() {
-            return tail.value != null && NotificationLite.isError(leaveTransform(tail.value));
+
+        /* test */
+        boolean hasError() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-        /* test */ boolean hasCompleted() {
-            return tail.value != null && NotificationLite.isComplete(leaveTransform(tail.value));
+
+        /* test */
+        boolean hasCompleted() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         Node getHead() {
-            return get();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -802,12 +458,8 @@ public final class ObservableReplay<T> extends ConnectableObservable<T> implemen
 
         @Override
         void truncate() {
-            // overflow can be at most one element
-            if (size > limit) {
-                removeFirst();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
         // no need for final truncation because values are truncated one by one
     }
 
@@ -819,10 +471,15 @@ public final class ObservableReplay<T> extends ConnectableObservable<T> implemen
     static final class SizeAndTimeBoundReplayBuffer<T> extends BoundedReplayBuffer<T> {
 
         private static final long serialVersionUID = 3457957419649567404L;
+
         final Scheduler scheduler;
+
         final long maxAge;
+
         final TimeUnit unit;
+
         final int limit;
+
         SizeAndTimeBoundReplayBuffer(int limit, long maxAge, TimeUnit unit, Scheduler scheduler, boolean eagerTruncate) {
             super(eagerTruncate);
             this.scheduler = scheduler;
@@ -833,109 +490,40 @@ public final class ObservableReplay<T> extends ConnectableObservable<T> implemen
 
         @Override
         Object enterTransform(Object value) {
-            return new Timed<>(value, scheduler.now(unit), unit);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         Object leaveTransform(Object value) {
-            return ((Timed<?>)value).value();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void truncate() {
-            long timeLimit = scheduler.now(unit) - maxAge;
-
-            Node prev = get();
-            Node next = prev.get();
-
-            int e = 0;
-            for (;;) {
-                if (size > 1) { // never truncate the very last item just added
-                    if (size > limit) {
-                        e++;
-                        size--;
-                        prev = next;
-                        next = next.get();
-                    } else {
-                        Timed<?> v = (Timed<?>)next.value;
-                        if (v.time() <= timeLimit) {
-                            e++;
-                            size--;
-                            prev = next;
-                            next = next.get();
-                        } else {
-                            break;
-                        }
-                    }
-                } else {
-                    break;
-                }
-            }
-            if (e != 0) {
-                setFirst(prev);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void truncateFinal() {
-            long timeLimit = scheduler.now(unit) - maxAge;
-
-            Node prev = get();
-            Node next = prev.get();
-
-            int e = 0;
-            for (;;) {
-                if (size > 1) {
-                    Timed<?> v = (Timed<?>)next.value;
-                    if (v.time() <= timeLimit) {
-                        e++;
-                        size--;
-                        prev = next;
-                        next = next.get();
-                    } else {
-                        break;
-                    }
-                } else {
-                    break;
-                }
-            }
-            if (e != 0) {
-                setFirst(prev);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         Node getHead() {
-            long timeLimit = scheduler.now(unit) - maxAge;
-            Node prev = get();
-            Node next = prev.get();
-            for (;;) {
-                if (next == null) {
-                    break;
-                }
-                Timed<?> v = (Timed<?>)next.value;
-                if (NotificationLite.isComplete(v.value()) || NotificationLite.isError(v.value())) {
-                    break;
-                }
-                if (v.time() <= timeLimit) {
-                    prev = next;
-                    next = next.get();
-                } else {
-                    break;
-                }
-            }
-            return prev;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static final class UnBoundedFactory implements BufferSupplier<Object> {
+
         @Override
         public ReplayBuffer<Object> call() {
-            return new UnboundedReplayBuffer<>(16);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static final class DisposeConsumer<R> implements Consumer<Disposable> {
+
         private final ObserverResourceWrapper<R> srw;
 
         DisposeConsumer(ObserverResourceWrapper<R> srw) {
@@ -944,7 +532,7 @@ public final class ObservableReplay<T> extends ConnectableObservable<T> implemen
 
         @Override
         public void accept(Disposable r) {
-            srw.setResource(r);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -961,14 +549,18 @@ public final class ObservableReplay<T> extends ConnectableObservable<T> implemen
 
         @Override
         public ReplayBuffer<T> call() {
-            return new SizeBoundReplayBuffer<>(bufferSize, eagerTruncate);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static final class ScheduledReplaySupplier<T> implements BufferSupplier<T> {
+
         private final int bufferSize;
+
         private final long maxAge;
+
         private final TimeUnit unit;
+
         private final Scheduler scheduler;
 
         final boolean eagerTruncate;
@@ -983,12 +575,14 @@ public final class ObservableReplay<T> extends ConnectableObservable<T> implemen
 
         @Override
         public ReplayBuffer<T> call() {
-            return new SizeAndTimeBoundReplayBuffer<>(bufferSize, maxAge, unit, scheduler, eagerTruncate);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static final class ReplaySource<T> implements ObservableSource<T> {
+
         private final AtomicReference<ReplayObserver<T>> curr;
+
         private final BufferSupplier<T> bufferFactory;
 
         ReplaySource(AtomicReference<ReplayObserver<T>> curr, BufferSupplier<T> bufferFactory) {
@@ -998,54 +592,14 @@ public final class ObservableReplay<T> extends ConnectableObservable<T> implemen
 
         @Override
         public void subscribe(Observer<? super T> child) {
-            // concurrent connection/disconnection may change the state,
-            // we loop to be atomic while the child subscribes
-            for (;;) {
-                // get the current subscriber-to-source
-                ReplayObserver<T> r = curr.get();
-                // if there isn't one
-                if (r == null) {
-                    // create a new subscriber to source
-                    ReplayBuffer<T> buf = bufferFactory.call();
-
-                    ReplayObserver<T> u = new ReplayObserver<>(buf, curr);
-                    // let's try setting it as the current subscriber-to-source
-                    if (!curr.compareAndSet(null, u)) {
-                        // didn't work, maybe someone else did it or the current subscriber
-                        // to source has just finished
-                        continue;
-                    }
-                    // we won, let's use it going onwards
-                    r = u;
-                }
-
-                // create the backpressure-managing producer for this child
-                InnerDisposable<T> inner = new InnerDisposable<>(r, child);
-                // the producer has been registered with the current subscriber-to-source so
-                // at least it will receive the next terminal event
-                // setting the producer will trigger the first request to be considered by
-                // the subscriber-to-source.
-                child.onSubscribe(inner);
-                // we try to add it to the array of observers
-                // if it fails, no worries because we will still have its buffer
-                // so it is going to replay it for us
-                r.add(inner);
-
-                if (inner.isDisposed()) {
-                    r.remove(inner);
-                    return;
-                }
-
-                // replay the contents of the buffer
-                r.buffer.replay(inner);
-
-                break; // NOPMD
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static final class MulticastReplay<R, U> extends Observable<R> {
+
         private final Supplier<? extends ConnectableObservable<U>> connectableFactory;
+
         private final Function<? super Observable<U>, ? extends ObservableSource<R>> selector;
 
         MulticastReplay(Supplier<? extends ConnectableObservable<U>> connectableFactory, Function<? super Observable<U>, ? extends ObservableSource<R>> selector) {
@@ -1055,22 +609,7 @@ public final class ObservableReplay<T> extends ConnectableObservable<T> implemen
 
         @Override
         protected void subscribeActual(Observer<? super R> child) {
-            ConnectableObservable<U> co;
-            ObservableSource<R> observable;
-            try {
-                co = Objects.requireNonNull(connectableFactory.get(), "The connectableFactory returned a null ConnectableObservable");
-                observable = Objects.requireNonNull(selector.apply(co), "The selector returned a null ObservableSource");
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                EmptyDisposable.error(e, child);
-                return;
-            }
-
-            final ObserverResourceWrapper<R> srw = new ObserverResourceWrapper<>(child);
-
-            observable.subscribe(srw);
-
-            co.connect(new DisposeConsumer<>(srw));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

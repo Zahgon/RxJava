@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.observers;
 
 import io.reactivex.rxjava3.core.Observer;
@@ -22,13 +21,13 @@ import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
  * @param <T> the input value type
  * @param <R> the output value type
  */
-public abstract class DeferredScalarObserver<T, R>
-extends DeferredScalarDisposable<R>
-implements Observer<T> {
+public abstract class DeferredScalarObserver<T, R> extends DeferredScalarDisposable<R> implements Observer<T> {
 
     private static final long serialVersionUID = -266195175408988651L;
 
-    /** The upstream disposable. */
+    /**
+     * The upstream disposable.
+     */
     protected Disposable upstream;
 
     /**
@@ -41,33 +40,21 @@ implements Observer<T> {
 
     @Override
     public void onSubscribe(Disposable d) {
-        if (DisposableHelper.validate(this.upstream, d)) {
-            this.upstream = d;
-
-            downstream.onSubscribe(this);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable t) {
-        value = null;
-        error(t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        R v = value;
-        if (v != null) {
-            value = null;
-            complete(v);
-        } else {
-            complete();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void dispose() {
-        super.dispose();
-        upstream.dispose();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

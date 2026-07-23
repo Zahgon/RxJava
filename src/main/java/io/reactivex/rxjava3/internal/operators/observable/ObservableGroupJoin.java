@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.*;
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.core.ObservableSource;
 import io.reactivex.rxjava3.core.Observer;
@@ -38,12 +36,7 @@ public final class ObservableGroupJoin<TLeft, TRight, TLeftEnd, TRightEnd, R> ex
 
     final BiFunction<? super TLeft, ? super Observable<TRight>, ? extends R> resultSelector;
 
-    public ObservableGroupJoin(
-            ObservableSource<TLeft> source,
-            ObservableSource<? extends TRight> other,
-            Function<? super TLeft, ? extends ObservableSource<TLeftEnd>> leftEnd,
-            Function<? super TRight, ? extends ObservableSource<TRightEnd>> rightEnd,
-            BiFunction<? super TLeft, ? super Observable<TRight>, ? extends R> resultSelector) {
+    public ObservableGroupJoin(ObservableSource<TLeft> source, ObservableSource<? extends TRight> other, Function<? super TLeft, ? extends ObservableSource<TLeftEnd>> leftEnd, Function<? super TRight, ? extends ObservableSource<TRightEnd>> rightEnd, BiFunction<? super TLeft, ? super Observable<TRight>, ? extends R> resultSelector) {
         super(source);
         this.other = other;
         this.leftEnd = leftEnd;
@@ -53,19 +46,7 @@ public final class ObservableGroupJoin<TLeft, TRight, TLeftEnd, TRightEnd, R> ex
 
     @Override
     protected void subscribeActual(Observer<? super R> observer) {
-
-        GroupJoinDisposable<TLeft, TRight, TLeftEnd, TRightEnd, R> parent =
-                new GroupJoinDisposable<>(observer, leftEnd, rightEnd, resultSelector);
-
-        observer.onSubscribe(parent);
-
-        LeftRightObserver left = new LeftRightObserver(parent, true);
-        parent.disposables.add(left);
-        LeftRightObserver right = new LeftRightObserver(parent, false);
-        parent.disposables.add(right);
-
-        source.subscribe(left);
-        other.subscribe(right);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     interface JoinSupport {
@@ -81,8 +62,7 @@ public final class ObservableGroupJoin<TLeft, TRight, TLeftEnd, TRightEnd, R> ex
         void innerCloseError(Throwable ex);
     }
 
-    static final class GroupJoinDisposable<TLeft, TRight, TLeftEnd, TRightEnd, R>
-    extends AtomicInteger implements Disposable, JoinSupport {
+    static final class GroupJoinDisposable<TLeft, TRight, TLeftEnd, TRightEnd, R> extends AtomicInteger implements Disposable, JoinSupport {
 
         private static final long serialVersionUID = -6071216598687999801L;
 
@@ -120,11 +100,7 @@ public final class ObservableGroupJoin<TLeft, TRight, TLeftEnd, TRightEnd, R> ex
 
         static final Integer RIGHT_CLOSE = 4;
 
-        GroupJoinDisposable(
-                Observer<? super R> actual,
-                Function<? super TLeft, ? extends ObservableSource<TLeftEnd>> leftEnd,
-                Function<? super TRight, ? extends ObservableSource<TRightEnd>> rightEnd,
-                BiFunction<? super TLeft, ? super Observable<TRight>, ? extends R> resultSelector) {
+        GroupJoinDisposable(Observer<? super R> actual, Function<? super TLeft, ? extends ObservableSource<TLeftEnd>> leftEnd, Function<? super TRight, ? extends ObservableSource<TRightEnd>> rightEnd, BiFunction<? super TLeft, ? super Observable<TRight>, ? extends R> resultSelector) {
             this.downstream = actual;
             this.disposables = new CompositeDisposable();
             this.queue = new SpscLinkedArrayQueue<>(bufferSize());
@@ -139,244 +115,57 @@ public final class ObservableGroupJoin<TLeft, TRight, TLeftEnd, TRightEnd, R> ex
 
         @Override
         public void dispose() {
-            if (cancelled) {
-                return;
-            }
-            cancelled = true;
-            cancelAll();
-            if (getAndIncrement() == 0) {
-                queue.clear();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return cancelled;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cancelAll() {
-            disposables.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void errorAll(Observer<?> a) {
-            Throwable ex = ExceptionHelper.terminate(error);
-
-            for (UnicastSubject<TRight> up : lefts.values()) {
-                up.onError(ex);
-            }
-
-            lefts.clear();
-            rights.clear();
-
-            a.onError(ex);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void fail(Throwable exc, Observer<?> a, SpscLinkedArrayQueue<?> q) {
-            Exceptions.throwIfFatal(exc);
-            ExceptionHelper.addThrowable(error, exc);
-            q.clear();
-            cancelAll();
-            errorAll(a);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-            SpscLinkedArrayQueue<Object> q = queue;
-            Observer<? super R> a = downstream;
-
-            for (;;) {
-                for (;;) {
-                    if (cancelled) {
-                        q.clear();
-                        return;
-                    }
-
-                    Throwable ex = error.get();
-                    if (ex != null) {
-                        q.clear();
-                        cancelAll();
-                        errorAll(a);
-                        return;
-                    }
-
-                    boolean d = active.get() == 0;
-
-                    Integer mode = (Integer)q.poll();
-
-                    boolean empty = mode == null;
-
-                    if (d && empty) {
-                        for (UnicastSubject<?> up : lefts.values()) {
-                            up.onComplete();
-                        }
-
-                        lefts.clear();
-                        rights.clear();
-                        disposables.dispose();
-
-                        a.onComplete();
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    Object val = q.poll();
-
-                    if (mode == LEFT_VALUE) {
-                        @SuppressWarnings("unchecked")
-                        TLeft left = (TLeft)val;
-
-                        UnicastSubject<TRight> up = UnicastSubject.create();
-                        int idx = leftIndex++;
-                        lefts.put(idx, up);
-
-                        ObservableSource<TLeftEnd> p;
-
-                        try {
-                            p = Objects.requireNonNull(leftEnd.apply(left), "The leftEnd returned a null ObservableSource");
-                        } catch (Throwable exc) {
-                            fail(exc, a, q);
-                            return;
-                        }
-
-                        LeftRightEndObserver end = new LeftRightEndObserver(this, true, idx);
-                        disposables.add(end);
-
-                        p.subscribe(end);
-
-                        ex = error.get();
-                        if (ex != null) {
-                            q.clear();
-                            cancelAll();
-                            errorAll(a);
-                            return;
-                        }
-
-                        R w;
-
-                        try {
-                            w = Objects.requireNonNull(resultSelector.apply(left, up), "The resultSelector returned a null value");
-                        } catch (Throwable exc) {
-                            fail(exc, a, q);
-                            return;
-                        }
-
-                        a.onNext(w);
-
-                        for (TRight right : rights.values()) {
-                            up.onNext(right);
-                        }
-                    }
-                    else if (mode == RIGHT_VALUE) {
-                        @SuppressWarnings("unchecked")
-                        TRight right = (TRight)val;
-
-                        int idx = rightIndex++;
-
-                        rights.put(idx, right);
-
-                        ObservableSource<TRightEnd> p;
-
-                        try {
-                            p = Objects.requireNonNull(rightEnd.apply(right), "The rightEnd returned a null ObservableSource");
-                        } catch (Throwable exc) {
-                            fail(exc, a, q);
-                            return;
-                        }
-
-                        LeftRightEndObserver end = new LeftRightEndObserver(this, false, idx);
-                        disposables.add(end);
-
-                        p.subscribe(end);
-
-                        ex = error.get();
-                        if (ex != null) {
-                            q.clear();
-                            cancelAll();
-                            errorAll(a);
-                            return;
-                        }
-
-                        for (UnicastSubject<TRight> up : lefts.values()) {
-                            up.onNext(right);
-                        }
-                    }
-                    else if (mode == LEFT_CLOSE) {
-                        LeftRightEndObserver end = (LeftRightEndObserver)val;
-
-                        UnicastSubject<TRight> up = lefts.remove(end.index);
-                        disposables.remove(end);
-                        if (up != null) {
-                            up.onComplete();
-                        }
-                    }
-                    else  {
-                        LeftRightEndObserver end = (LeftRightEndObserver)val;
-
-                        rights.remove(end.index);
-                        disposables.remove(end);
-                    }
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void innerError(Throwable ex) {
-            if (ExceptionHelper.addThrowable(error, ex)) {
-                active.decrementAndGet();
-                drain();
-            } else {
-                RxJavaPlugins.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void innerComplete(LeftRightObserver sender) {
-            disposables.delete(sender);
-            active.decrementAndGet();
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void innerValue(boolean isLeft, Object o) {
-            synchronized (this) {
-                queue.offer(isLeft ? LEFT_VALUE : RIGHT_VALUE, o);
-            }
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void innerClose(boolean isLeft, LeftRightEndObserver index) {
-            synchronized (this) {
-                queue.offer(isLeft ? LEFT_CLOSE : RIGHT_CLOSE, index);
-            }
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void innerCloseError(Throwable ex) {
-            if (ExceptionHelper.addThrowable(error, ex)) {
-                drain();
-            } else {
-                RxJavaPlugins.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class LeftRightObserver
-    extends AtomicReference<Disposable>
-    implements Observer<Object>, Disposable {
+    static final class LeftRightObserver extends AtomicReference<Disposable> implements Observer<Object>, Disposable {
 
         private static final long serialVersionUID = 1883890389173668373L;
 
@@ -391,39 +180,36 @@ public final class ObservableGroupJoin<TLeft, TRight, TLeftEnd, TRightEnd, R> ex
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return DisposableHelper.isDisposed(get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            DisposableHelper.setOnce(this, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(Object t) {
-            parent.innerValue(isLeft, t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            parent.innerError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            parent.innerComplete(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
-    static final class LeftRightEndObserver
-    extends AtomicReference<Disposable>
-    implements Observer<Object>, Disposable {
+    static final class LeftRightEndObserver extends AtomicReference<Disposable> implements Observer<Object>, Disposable {
 
         private static final long serialVersionUID = 1883890389173668373L;
 
@@ -433,8 +219,7 @@ public final class ObservableGroupJoin<TLeft, TRight, TLeftEnd, TRightEnd, R> ex
 
         final int index;
 
-        LeftRightEndObserver(JoinSupport parent,
-                boolean isLeft, int index) {
+        LeftRightEndObserver(JoinSupport parent, boolean isLeft, int index) {
             this.parent = parent;
             this.isLeft = isLeft;
             this.index = index;
@@ -442,36 +227,32 @@ public final class ObservableGroupJoin<TLeft, TRight, TLeftEnd, TRightEnd, R> ex
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return DisposableHelper.isDisposed(get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            DisposableHelper.setOnce(this, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(Object t) {
-            if (DisposableHelper.dispose(this)) {
-                parent.innerClose(isLeft, this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            parent.innerCloseError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            parent.innerClose(isLeft, this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
-
 }

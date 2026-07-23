@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.parallel;
 
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.FlowableSubscriber;
 import io.reactivex.rxjava3.exceptions.*;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
@@ -34,6 +31,7 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * @param <T> the value type
  */
 public final class ParallelFromPublisher<T> extends ParallelFlowable<T> {
+
     final Publisher<? extends T> source;
 
     final int parallelism;
@@ -48,23 +46,15 @@ public final class ParallelFromPublisher<T> extends ParallelFlowable<T> {
 
     @Override
     public int parallelism() {
-        return parallelism;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void subscribe(Subscriber<? super T>[] subscribers) {
-        subscribers = RxJavaPlugins.onSubscribe(this, subscribers);
-
-        if (!validate(subscribers)) {
-            return;
-        }
-
-        source.subscribe(new ParallelDispatcher<>(subscribers, prefetch));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class ParallelDispatcher<T>
-    extends AtomicInteger
-    implements FlowableSubscriber<T> {
+    static final class ParallelDispatcher<T> extends AtomicInteger implements FlowableSubscriber<T> {
 
         private static final long serialVersionUID = -4470634016609963609L;
 
@@ -112,52 +102,11 @@ public final class ParallelFromPublisher<T> extends ParallelFlowable<T> {
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-
-                if (s instanceof QueueSubscription) {
-                    @SuppressWarnings("unchecked")
-                    QueueSubscription<T> qs = (QueueSubscription<T>) s;
-
-                    int m = qs.requestFusion(QueueSubscription.ANY | QueueSubscription.BOUNDARY);
-
-                    if (m == QueueSubscription.SYNC) {
-                        sourceMode = m;
-                        queue = qs;
-                        done = true;
-                        setupSubscribers();
-                        drain();
-                        return;
-                    } else
-                    if (m == QueueSubscription.ASYNC) {
-                        sourceMode = m;
-                        queue = qs;
-
-                        setupSubscribers();
-
-                        s.request(prefetch);
-
-                        return;
-                    }
-                }
-
-                queue = new SpscArrayQueue<>(prefetch);
-
-                setupSubscribers();
-
-                s.request(prefetch);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void setupSubscribers() {
-            Subscriber<? super T>[] subs = subscribers;
-            final int m = subs.length;
-
-            for (int i = 0; i < m; i++) {
-                subscriberCount.lazySet(i + 1);
-
-                subs[i].onSubscribe(new RailSubscription(i, m));
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final class RailSubscription implements Subscription {
@@ -173,268 +122,44 @@ public final class ParallelFromPublisher<T> extends ParallelFlowable<T> {
 
             @Override
             public void request(long n) {
-                if (SubscriptionHelper.validate(n)) {
-                    AtomicLongArray ra = requests;
-                    for (;;) {
-                        long r = ra.get(j);
-                        if (r == Long.MAX_VALUE) {
-                            return;
-                        }
-                        long u = BackpressureHelper.addCap(r, n);
-                        if (ra.compareAndSet(j, r, u)) {
-                            break;
-                        }
-                    }
-                    if (subscriberCount.get() == m) {
-                        drain();
-                    }
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void cancel() {
-                if (requests.compareAndSet(m + j, 0L, 1L)) {
-                    ParallelDispatcher.this.cancel(m + m);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
 
         @Override
         public void onNext(T t) {
-            if (sourceMode == QueueSubscription.NONE) {
-                if (!queue.offer(t)) {
-                    upstream.cancel();
-                    onError(new QueueOverflowException());
-                    return;
-                }
-            }
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            error = t;
-            done = true;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            done = true;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cancel(int m) {
-            if (requests.decrementAndGet(m) == 0L) {
-                cancelled = true;
-                this.upstream.cancel();
-
-                if (getAndIncrement() == 0) {
-                    queue.clear();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drainAsync() {
-            int missed = 1;
-
-            SimpleQueue<T> q = queue;
-            Subscriber<? super T>[] a = this.subscribers;
-            AtomicLongArray r = this.requests;
-            long[] e = this.emissions;
-            int n = e.length;
-            int idx = index;
-            int consumed = produced;
-
-            for (;;) {
-
-                int notReady = 0;
-
-                for (;;) {
-                    if (cancelled) {
-                        q.clear();
-                        return;
-                    }
-
-                    boolean d = done;
-                    if (d) {
-                        Throwable ex = error;
-                        if (ex != null) {
-                            q.clear();
-                            for (Subscriber<? super T> s : a) {
-                                s.onError(ex);
-                            }
-                            return;
-                        }
-                    }
-
-                    boolean empty = q.isEmpty();
-
-                    if (d && empty) {
-                        for (Subscriber<? super T> s : a) {
-                            s.onComplete();
-                        }
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    long requestAtIndex = r.get(idx);
-                    long emissionAtIndex = e[idx];
-                    if (requestAtIndex != emissionAtIndex && r.get(n + idx) == 0) {
-
-                        T v;
-
-                        try {
-                            v = q.poll();
-                        } catch (Throwable ex) {
-                            Exceptions.throwIfFatal(ex);
-                            upstream.cancel();
-                            for (Subscriber<? super T> s : a) {
-                                s.onError(ex);
-                            }
-                            return;
-                        }
-
-                        if (v == null) {
-                            break;
-                        }
-
-                        a[idx].onNext(v);
-
-                        e[idx] = emissionAtIndex + 1;
-
-                        int c = ++consumed;
-                        if (c == limit) {
-                            consumed = 0;
-                            upstream.request(c);
-                        }
-                        notReady = 0;
-                    } else {
-                        notReady++;
-                    }
-
-                    idx++;
-                    if (idx == n) {
-                        idx = 0;
-                    }
-
-                    if (notReady == n) {
-                        break;
-                    }
-                }
-
-                int w = get();
-                if (w == missed) {
-                    index = idx;
-                    produced = consumed;
-                    missed = addAndGet(-missed);
-                    if (missed == 0) {
-                        break;
-                    }
-                } else {
-                    missed = w;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drainSync() {
-            int missed = 1;
-
-            SimpleQueue<T> q = queue;
-            Subscriber<? super T>[] a = this.subscribers;
-            AtomicLongArray r = this.requests;
-            long[] e = this.emissions;
-            int n = e.length;
-            int idx = index;
-
-            for (;;) {
-
-                int notReady = 0;
-
-                for (;;) {
-                    if (cancelled) {
-                        q.clear();
-                        return;
-                    }
-
-                    boolean empty = q.isEmpty();
-
-                    if (empty) {
-                        for (Subscriber<? super T> s : a) {
-                            s.onComplete();
-                        }
-                        return;
-                    }
-
-                    long requestAtIndex = r.get(idx);
-                    long emissionAtIndex = e[idx];
-                    if (requestAtIndex != emissionAtIndex && r.get(n + idx) == 0) {
-
-                        T v;
-
-                        try {
-                            v = q.poll();
-                        } catch (Throwable ex) {
-                            Exceptions.throwIfFatal(ex);
-                            upstream.cancel();
-                            for (Subscriber<? super T> s : a) {
-                                s.onError(ex);
-                            }
-                            return;
-                        }
-
-                        if (v == null) {
-                            for (Subscriber<? super T> s : a) {
-                                s.onComplete();
-                            }
-                            return;
-                        }
-
-                        a[idx].onNext(v);
-
-                        e[idx] = emissionAtIndex + 1;
-
-                        notReady = 0;
-                    } else {
-                        notReady++;
-                    }
-
-                    idx++;
-                    if (idx == n) {
-                        idx = 0;
-                    }
-
-                    if (notReady == n) {
-                        break;
-                    }
-                }
-
-                int w = get();
-                if (w == missed) {
-                    index = idx;
-                    missed = addAndGet(-missed);
-                    if (missed == 0) {
-                        break;
-                    }
-                } else {
-                    missed = w;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            if (sourceMode == QueueSubscription.SYNC) {
-                drainSync();
-            } else {
-                drainAsync();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

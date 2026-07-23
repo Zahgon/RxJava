@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.completable;
 
 import io.reactivex.rxjava3.core.*;
@@ -18,7 +17,6 @@ import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.*;
 import io.reactivex.rxjava3.functions.Function;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
-
 import java.util.Objects;
 
 /**
@@ -32,15 +30,14 @@ public final class CompletableOnErrorReturn<T> extends Maybe<T> {
 
     final Function<? super Throwable, ? extends T> valueSupplier;
 
-    public CompletableOnErrorReturn(CompletableSource source,
-            Function<? super Throwable, ? extends T> valueSupplier) {
+    public CompletableOnErrorReturn(CompletableSource source, Function<? super Throwable, ? extends T> valueSupplier) {
         this.source = source;
         this.valueSupplier = valueSupplier;
     }
 
     @Override
     protected void subscribeActual(MaybeObserver<? super T> observer) {
-        source.subscribe(new OnErrorReturnMaybeObserver<>(observer, valueSupplier));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class OnErrorReturnMaybeObserver<T> implements CompletableObserver, Disposable {
@@ -51,49 +48,34 @@ public final class CompletableOnErrorReturn<T> extends Maybe<T> {
 
         Disposable upstream;
 
-        OnErrorReturnMaybeObserver(MaybeObserver<? super T> actual,
-                Function<? super Throwable, ? extends T> itemSupplier) {
+        OnErrorReturnMaybeObserver(MaybeObserver<? super T> actual, Function<? super Throwable, ? extends T> itemSupplier) {
             this.downstream = actual;
             this.itemSupplier = itemSupplier;
         }
 
         @Override
         public void dispose() {
-            upstream.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            T v;
-
-            try {
-                v = Objects.requireNonNull(itemSupplier.apply(e), "The itemSupplier returned a null value");
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                downstream.onError(new CompositeException(e, ex));
-                return;
-            }
-
-            downstream.onSuccess(v);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

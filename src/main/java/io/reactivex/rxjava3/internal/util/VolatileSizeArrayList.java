@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.util;
 
 import io.reactivex.rxjava3.annotations.NonNull;
-
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -40,150 +38,131 @@ public final class VolatileSizeArrayList<T> extends AtomicInteger implements Lis
 
     @Override
     public int size() {
-        return get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isEmpty() {
-        return get() == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean contains(Object o) {
-        return list.contains(o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Iterator<T> iterator() {
-        return list.iterator();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Object[] toArray() {
-        return list.toArray();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <E> E[] toArray(@NonNull E[] a) {
-        return list.toArray(a);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean add(T e) {
-        boolean b = list.add(e);
-        lazySet(list.size());
-        return b;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean remove(Object o) {
-        boolean b = list.remove(o);
-        lazySet(list.size());
-        return b;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean containsAll(@NonNull Collection<?> c) {
-        return list.containsAll(c);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean addAll(@NonNull Collection<? extends T> c) {
-        boolean b = list.addAll(c);
-        lazySet(list.size());
-        return b;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean addAll(int index, @NonNull Collection<? extends T> c) {
-        boolean b = list.addAll(index, c);
-        lazySet(list.size());
-        return b;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean removeAll(@NonNull Collection<?> c) {
-        boolean b = list.removeAll(c);
-        lazySet(list.size());
-        return b;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean retainAll(@NonNull Collection<?> c) {
-        boolean b = list.retainAll(c);
-        lazySet(list.size());
-        return b;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clear() {
-        list.clear();
-        lazySet(0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T get(int index) {
-        return list.get(index);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T set(int index, T element) {
-        return list.set(index, element);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void add(int index, T element) {
-        list.add(index, element);
-        lazySet(list.size());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T remove(int index) {
-        T v = list.remove(index);
-        lazySet(list.size());
-        return v;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int indexOf(Object o) {
-        return list.indexOf(o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int lastIndexOf(Object o) {
-        return list.lastIndexOf(o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ListIterator<T> listIterator() {
-        return list.listIterator();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ListIterator<T> listIterator(int index) {
-        return list.listIterator(index);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<T> subList(int fromIndex, int toIndex) {
-        return list.subList(fromIndex, toIndex);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (obj instanceof VolatileSizeArrayList) {
-            return list.equals(((VolatileSizeArrayList<?>)obj).list);
-        }
-        return list.equals(obj);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return list.hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return list.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -10,29 +10,28 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import static io.reactivex.rxjava3.internal.util.ExceptionHelper.timeoutMessage;
-
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.internal.disposables.SequentialDisposable;
 import io.reactivex.rxjava3.internal.subscriptions.*;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
 public final class FlowableTimeoutTimed<T> extends AbstractFlowableWithUpstream<T, T> {
+
     final long timeout;
+
     final TimeUnit unit;
+
     final Scheduler scheduler;
+
     final Publisher<? extends T> other;
 
-    public FlowableTimeoutTimed(Flowable<T> source,
-            long timeout, TimeUnit unit, Scheduler scheduler, Publisher<? extends T> other) {
+    public FlowableTimeoutTimed(Flowable<T> source, long timeout, TimeUnit unit, Scheduler scheduler, Publisher<? extends T> other) {
         super(source);
         this.timeout = timeout;
         this.unit = unit;
@@ -42,21 +41,10 @@ public final class FlowableTimeoutTimed<T> extends AbstractFlowableWithUpstream<
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        if (other == null) {
-            TimeoutSubscriber<T> parent = new TimeoutSubscriber<>(s, timeout, unit, scheduler.createWorker());
-            s.onSubscribe(parent);
-            parent.startTimeout(0L);
-            source.subscribe(parent);
-        } else {
-            TimeoutFallbackSubscriber<T> parent = new TimeoutFallbackSubscriber<>(s, timeout, unit, scheduler.createWorker(), other);
-            s.onSubscribe(parent);
-            parent.startTimeout(0L);
-            source.subscribe(parent);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class TimeoutSubscriber<T> extends AtomicLong
-    implements FlowableSubscriber<T>, Subscription, TimeoutSupport {
+    static final class TimeoutSubscriber<T> extends AtomicLong implements FlowableSubscriber<T>, Subscription, TimeoutSupport {
 
         private static final long serialVersionUID = 3764492702657003550L;
 
@@ -86,71 +74,41 @@ public final class FlowableTimeoutTimed<T> extends AbstractFlowableWithUpstream<
 
         @Override
         public void onSubscribe(Subscription s) {
-            SubscriptionHelper.deferredSetOnce(upstream, requested, s);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            long idx = get();
-            if (idx == Long.MAX_VALUE || !compareAndSet(idx, idx + 1)) {
-                return;
-            }
-
-            task.get().dispose();
-
-            downstream.onNext(t);
-
-            startTimeout(idx + 1);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void startTimeout(long nextIndex) {
-            task.replace(worker.schedule(new TimeoutTask(nextIndex, this), timeout, unit));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (getAndSet(Long.MAX_VALUE) != Long.MAX_VALUE) {
-                task.dispose();
-
-                downstream.onError(t);
-
-                worker.dispose();
-            } else {
-                RxJavaPlugins.onError(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (getAndSet(Long.MAX_VALUE) != Long.MAX_VALUE) {
-                task.dispose();
-
-                downstream.onComplete();
-
-                worker.dispose();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onTimeout(long idx) {
-            if (compareAndSet(idx, Long.MAX_VALUE)) {
-                SubscriptionHelper.cancel(upstream);
-
-                downstream.onError(new TimeoutException(timeoutMessage(timeout, unit)));
-
-                worker.dispose();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            SubscriptionHelper.deferredRequest(upstream, requested, n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            SubscriptionHelper.cancel(upstream);
-            worker.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -167,12 +125,11 @@ public final class FlowableTimeoutTimed<T> extends AbstractFlowableWithUpstream<
 
         @Override
         public void run() {
-            parent.onTimeout(idx);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class TimeoutFallbackSubscriber<T> extends SubscriptionArbiter
-    implements FlowableSubscriber<T>, TimeoutSupport {
+    static final class TimeoutFallbackSubscriber<T> extends SubscriptionArbiter implements FlowableSubscriber<T>, TimeoutSupport {
 
         private static final long serialVersionUID = 3764492702657003550L;
 
@@ -194,8 +151,7 @@ public final class FlowableTimeoutTimed<T> extends AbstractFlowableWithUpstream<
 
         Publisher<? extends T> fallback;
 
-        TimeoutFallbackSubscriber(Subscriber<? super T> actual, long timeout, TimeUnit unit,
-                Scheduler.Worker worker, Publisher<? extends T> fallback) {
+        TimeoutFallbackSubscriber(Subscriber<? super T> actual, long timeout, TimeUnit unit, Scheduler.Worker worker, Publisher<? extends T> fallback) {
             super(true);
             this.downstream = actual;
             this.timeout = timeout;
@@ -209,78 +165,36 @@ public final class FlowableTimeoutTimed<T> extends AbstractFlowableWithUpstream<
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.setOnce(upstream, s)) {
-                setSubscription(s);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            long idx = index.get();
-            if (idx == Long.MAX_VALUE || !index.compareAndSet(idx, idx + 1)) {
-                return;
-            }
-
-            task.get().dispose();
-
-            consumed++;
-
-            downstream.onNext(t);
-
-            startTimeout(idx + 1);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void startTimeout(long nextIndex) {
-            task.replace(worker.schedule(new TimeoutTask(nextIndex, this), timeout, unit));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (index.getAndSet(Long.MAX_VALUE) != Long.MAX_VALUE) {
-                task.dispose();
-
-                downstream.onError(t);
-
-                worker.dispose();
-            } else {
-                RxJavaPlugins.onError(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (index.getAndSet(Long.MAX_VALUE) != Long.MAX_VALUE) {
-                task.dispose();
-
-                downstream.onComplete();
-
-                worker.dispose();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onTimeout(long idx) {
-            if (index.compareAndSet(idx, Long.MAX_VALUE)) {
-                SubscriptionHelper.cancel(upstream);
-
-                long c = consumed;
-                if (c != 0L) {
-                    produced(c);
-                }
-
-                Publisher<? extends T> f = fallback;
-                fallback = null;
-
-                f.subscribe(new FallbackSubscriber<T>(downstream, this));
-
-                worker.dispose();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            super.cancel();
-            worker.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -297,28 +211,27 @@ public final class FlowableTimeoutTimed<T> extends AbstractFlowableWithUpstream<
 
         @Override
         public void onSubscribe(Subscription s) {
-            arbiter.setSubscription(s);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            downstream.onNext(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     interface TimeoutSupport {
 
         void onTimeout(long idx);
-
     }
 }

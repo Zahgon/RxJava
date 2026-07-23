@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.observers;
 
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.core.SingleObserver;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
@@ -38,16 +36,16 @@ public final class ResumeSingleObserver<T> implements SingleObserver<T> {
 
     @Override
     public void onSubscribe(Disposable d) {
-        DisposableHelper.replace(parent, d);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSuccess(T value) {
-        downstream.onSuccess(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable e) {
-        downstream.onError(e);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

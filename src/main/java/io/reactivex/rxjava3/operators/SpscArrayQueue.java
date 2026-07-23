@@ -10,16 +10,13 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 /*
  * The code was inspired by the similarly named JCTools class:
  * https://github.com/JCTools/JCTools/blob/master/jctools-core/src/main/java/org/jctools/queues/atomic
  */
-
 package io.reactivex.rxjava3.operators;
 
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.annotations.Nullable;
 import io.reactivex.rxjava3.internal.util.Pow2;
 
@@ -39,12 +36,19 @@ import io.reactivex.rxjava3.internal.util.Pow2;
  * @since 3.1.1
  */
 public final class SpscArrayQueue<E> extends AtomicReferenceArray<E> implements SimplePlainQueue<E> {
+
     private static final long serialVersionUID = -1296597691183856449L;
+
     private static final Integer MAX_LOOK_AHEAD_STEP = Integer.getInteger("jctools.spsc.max.lookahead.step", 4096);
+
     final int mask;
+
     final AtomicLong producerIndex;
+
     long producerLookAhead;
+
     final AtomicLong consumerIndex;
+
     final int lookAheadStep;
 
     /**
@@ -63,80 +67,51 @@ public final class SpscArrayQueue<E> extends AtomicReferenceArray<E> implements 
 
     @Override
     public boolean offer(E e) {
-        if (null == e) {
-            throw new NullPointerException("Null is not a valid element");
-        }
-        // local load of field to avoid repeated loads after volatile reads
-        final int mask = this.mask;
-        final long index = producerIndex.get();
-        final int offset = calcElementOffset(index, mask);
-        if (index >= producerLookAhead) {
-            int step = lookAheadStep;
-            if (null == lvElement(calcElementOffset(index + step, mask))) { // LoadLoad
-                producerLookAhead = index + step;
-            } else if (null != lvElement(offset)) {
-                return false;
-            }
-        }
-        soElement(offset, e); // StoreStore
-        soProducerIndex(index + 1); // ordered store -> atomic and ordered for size()
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean offer(E v1, E v2) {
-        // FIXME
-        return offer(v1) && offer(v2);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public E poll() {
-        final long index = consumerIndex.get();
-        final int offset = calcElementOffset(index);
-        // local load of field to avoid repeated loads after volatile reads
-        final E e = lvElement(offset); // LoadLoad
-        if (null == e) {
-            return null;
-        }
-        soConsumerIndex(index + 1); // ordered store -> atomic and ordered for size()
-        soElement(offset, null); // StoreStore
-        return e;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isEmpty() {
-        return producerIndex.get() == consumerIndex.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void soProducerIndex(long newIndex) {
-        producerIndex.lazySet(newIndex);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void soConsumerIndex(long newIndex) {
-        consumerIndex.lazySet(newIndex);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clear() {
-        // we have to test isEmpty because of the weaker poll() guarantee
-        while (poll() != null || !isEmpty()) { } // NOPMD
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     int calcElementOffset(long index, int mask) {
-        return (int)index & mask;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     int calcElementOffset(long index) {
-        return (int)index & mask;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void soElement(int offset, E value) {
-        lazySet(offset, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     E lvElement(int offset) {
-        return get(offset);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
-

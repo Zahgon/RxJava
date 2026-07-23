@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.mixed;
 
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.functions.Function;
 import io.reactivex.rxjava3.internal.operators.mixed.FlowableConcatMapSingle.ConcatMapSingleSubscriber;
@@ -39,9 +37,7 @@ public final class FlowableConcatMapSinglePublisher<T, R> extends Flowable<R> {
 
     final int prefetch;
 
-    public FlowableConcatMapSinglePublisher(Publisher<T> source,
-            Function<? super T, ? extends SingleSource<? extends R>> mapper,
-                    ErrorMode errorMode, int prefetch) {
+    public FlowableConcatMapSinglePublisher(Publisher<T> source, Function<? super T, ? extends SingleSource<? extends R>> mapper, ErrorMode errorMode, int prefetch) {
         this.source = source;
         this.mapper = mapper;
         this.errorMode = errorMode;
@@ -50,6 +46,6 @@ public final class FlowableConcatMapSinglePublisher<T, R> extends Flowable<R> {
 
     @Override
     protected void subscribeActual(Subscriber<? super R> s) {
-        source.subscribe(new ConcatMapSingleSubscriber<>(s, mapper, prefetch, errorMode));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

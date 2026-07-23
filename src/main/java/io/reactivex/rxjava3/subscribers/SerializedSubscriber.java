@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.subscribers;
 
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.FlowableSubscriber;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
@@ -34,7 +32,9 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * @param <T> the value type
  */
 public final class SerializedSubscriber<T> implements FlowableSubscriber<T>, Subscription {
+
     final Subscriber<? super T> downstream;
+
     final boolean delayError;
 
     static final int QUEUE_LINK_SIZE = 4;
@@ -42,6 +42,7 @@ public final class SerializedSubscriber<T> implements FlowableSubscriber<T>, Sub
     Subscription upstream;
 
     boolean emitting;
+
     AppendOnlyLinkedArrayList<Object> queue;
 
     volatile boolean done;
@@ -68,135 +69,35 @@ public final class SerializedSubscriber<T> implements FlowableSubscriber<T>, Sub
 
     @Override
     public void onSubscribe(@NonNull Subscription s) {
-        if (SubscriptionHelper.validate(this.upstream, s)) {
-            this.upstream = s;
-            downstream.onSubscribe(this);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(@NonNull T t) {
-        if (done) {
-            return;
-        }
-        if (t == null) {
-            upstream.cancel();
-            onError(ExceptionHelper.createNullPointerException("onNext called with a null value."));
-            return;
-        }
-        synchronized (this) {
-            if (done) {
-                return;
-            }
-            if (emitting) {
-                AppendOnlyLinkedArrayList<Object> q = queue;
-                if (q == null) {
-                    q = new AppendOnlyLinkedArrayList<>(QUEUE_LINK_SIZE);
-                    queue = q;
-                }
-                q.add(NotificationLite.next(t));
-                return;
-            }
-            emitting = true;
-        }
-
-        downstream.onNext(t);
-
-        emitLoop();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable t) {
-        if (done) {
-            RxJavaPlugins.onError(t);
-            return;
-        }
-        boolean reportError;
-        synchronized (this) {
-            if (done) {
-                reportError = true;
-            } else
-            if (emitting) {
-                done = true;
-                AppendOnlyLinkedArrayList<Object> q = queue;
-                if (q == null) {
-                    q = new AppendOnlyLinkedArrayList<>(QUEUE_LINK_SIZE);
-                    queue = q;
-                }
-                Object err = NotificationLite.error(t);
-                if (delayError) {
-                    q.add(err);
-                } else {
-                    q.setFirst(err);
-                }
-                return;
-            } else {
-                done = true;
-                emitting = true;
-                reportError = false;
-            }
-        }
-
-        if (reportError) {
-            RxJavaPlugins.onError(t);
-            return;
-        }
-
-        downstream.onError(t);
-        // no need to loop because this onError is the last event
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        if (done) {
-            return;
-        }
-        synchronized (this) {
-            if (done) {
-                return;
-            }
-            if (emitting) {
-                AppendOnlyLinkedArrayList<Object> q = queue;
-                if (q == null) {
-                    q = new AppendOnlyLinkedArrayList<>(QUEUE_LINK_SIZE);
-                    queue = q;
-                }
-                q.add(NotificationLite.complete());
-                return;
-            }
-            done = true;
-            emitting = true;
-        }
-
-        downstream.onComplete();
-        // no need to loop because this onComplete is the last event
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void emitLoop() {
-        for (;;) {
-            AppendOnlyLinkedArrayList<Object> q;
-            synchronized (this) {
-                q = queue;
-                if (q == null) {
-                    emitting = false;
-                    return;
-                }
-                queue = null;
-            }
-
-            if (q.accept(downstream)) {
-                return;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void request(long n) {
-        upstream.request(n);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void cancel() {
-        upstream.cancel();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

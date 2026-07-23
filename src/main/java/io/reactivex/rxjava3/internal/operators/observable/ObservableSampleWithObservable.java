@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
@@ -34,20 +32,15 @@ public final class ObservableSampleWithObservable<T> extends AbstractObservableW
 
     @Override
     public void subscribeActual(Observer<? super T> t) {
-        SerializedObserver<T> serial = new SerializedObserver<>(t);
-        if (emitLast) {
-            source.subscribe(new SampleMainEmitLast<>(serial, other));
-        } else {
-            source.subscribe(new SampleMainNoLast<>(serial, other));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    abstract static class SampleMainObserver<T> extends AtomicReference<T>
-    implements Observer<T>, Disposable {
+    abstract static class SampleMainObserver<T> extends AtomicReference<T> implements Observer<T>, Disposable {
 
         private static final long serialVersionUID = -3517602651313910099L;
 
         final Observer<? super T> downstream;
+
         final ObservableSource<?> sampler;
 
         final AtomicReference<Disposable> other = new AtomicReference<>();
@@ -61,62 +54,48 @@ public final class ObservableSampleWithObservable<T> extends AbstractObservableW
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-                downstream.onSubscribe(this);
-                if (other.get() == null) {
-                    sampler.subscribe(new SamplerObserver<>(this));
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            lazySet(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            DisposableHelper.dispose(other);
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            DisposableHelper.dispose(other);
-            completion();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         boolean setOther(Disposable o) {
-            return DisposableHelper.setOnce(other, o);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            DisposableHelper.dispose(other);
-            upstream.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return other.get() == DisposableHelper.DISPOSED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void error(Throwable e) {
-            upstream.dispose();
-            downstream.onError(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void complete() {
-            upstream.dispose();
-            completion();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void emit() {
-            T value = getAndSet(null);
-            if (value != null) {
-                downstream.onNext(value);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void completion();
@@ -125,30 +104,31 @@ public final class ObservableSampleWithObservable<T> extends AbstractObservableW
     }
 
     static final class SamplerObserver<T> implements Observer<Object> {
+
         final SampleMainObserver<T> parent;
+
         SamplerObserver(SampleMainObserver<T> parent) {
             this.parent = parent;
-
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            parent.setOther(d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(Object t) {
-            parent.run();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            parent.error(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            parent.complete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -162,12 +142,12 @@ public final class ObservableSampleWithObservable<T> extends AbstractObservableW
 
         @Override
         void completion() {
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void run() {
-            emit();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -186,25 +166,12 @@ public final class ObservableSampleWithObservable<T> extends AbstractObservableW
 
         @Override
         void completion() {
-            done = true;
-            if (wip.getAndIncrement() == 0) {
-                emit();
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void run() {
-            if (wip.getAndIncrement() == 0) {
-                do {
-                    boolean d = done;
-                    emit();
-                    if (d) {
-                        downstream.onComplete();
-                        return;
-                    }
-                } while (wip.decrementAndGet() != 0);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

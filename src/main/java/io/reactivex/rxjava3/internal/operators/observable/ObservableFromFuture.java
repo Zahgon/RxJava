@@ -10,19 +10,20 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.concurrent.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.internal.observers.DeferredScalarDisposable;
 import io.reactivex.rxjava3.internal.util.ExceptionHelper;
 
 public final class ObservableFromFuture<T> extends Observable<T> {
+
     final Future<? extends T> future;
+
     final long timeout;
+
     final TimeUnit unit;
 
     public ObservableFromFuture(Future<? extends T> future, long timeout, TimeUnit unit) {
@@ -33,20 +34,6 @@ public final class ObservableFromFuture<T> extends Observable<T> {
 
     @Override
     public void subscribeActual(Observer<? super T> observer) {
-        DeferredScalarDisposable<T> d = new DeferredScalarDisposable<>(observer);
-        observer.onSubscribe(d);
-        if (!d.isDisposed()) {
-            T v;
-            try {
-                v = ExceptionHelper.nullCheck(unit != null ? future.get(timeout, unit) : future.get(), "Future returned a null value.");
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                if (!d.isDisposed()) {
-                    observer.onError(ex);
-                }
-                return;
-            }
-            d.complete(v);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

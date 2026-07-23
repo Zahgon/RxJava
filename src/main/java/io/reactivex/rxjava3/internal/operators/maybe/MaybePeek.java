@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.maybe;
 
 import io.reactivex.rxjava3.core.*;
@@ -39,9 +38,7 @@ public final class MaybePeek<T> extends AbstractMaybeWithUpstream<T, T> {
 
     final Action onDisposeCall;
 
-    public MaybePeek(MaybeSource<T> source, Consumer<? super Disposable> onSubscribeCall,
-            Consumer<? super T> onSuccessCall, Consumer<? super Throwable> onErrorCall, Action onCompleteCall,
-            Action onAfterTerminate, Action onDispose) {
+    public MaybePeek(MaybeSource<T> source, Consumer<? super Disposable> onSubscribeCall, Consumer<? super T> onSuccessCall, Consumer<? super Throwable> onErrorCall, Action onCompleteCall, Action onAfterTerminate, Action onDispose) {
         super(source);
         this.onSubscribeCall = onSubscribeCall;
         this.onSuccessCall = onSuccessCall;
@@ -53,10 +50,11 @@ public final class MaybePeek<T> extends AbstractMaybeWithUpstream<T, T> {
 
     @Override
     protected void subscribeActual(MaybeObserver<? super T> observer) {
-        source.subscribe(new MaybePeekObserver<>(observer, this));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class MaybePeekObserver<T> implements MaybeObserver<T>, Disposable {
+
         final MaybeObserver<? super T> downstream;
 
         final MaybePeek<T> parent;
@@ -70,112 +68,40 @@ public final class MaybePeek<T> extends AbstractMaybeWithUpstream<T, T> {
 
         @Override
         public void dispose() {
-            try {
-                parent.onDisposeCall.run();
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                RxJavaPlugins.onError(ex);
-            }
-
-            upstream.dispose();
-            upstream = DisposableHelper.DISPOSED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                try {
-                    parent.onSubscribeCall.accept(d);
-                } catch (Throwable ex) {
-                    Exceptions.throwIfFatal(ex);
-                    d.dispose();
-                    this.upstream = DisposableHelper.DISPOSED;
-                    EmptyDisposable.error(ex, downstream);
-                    return;
-                }
-
-                this.upstream = d;
-
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T value) {
-            if (this.upstream == DisposableHelper.DISPOSED) {
-                return;
-            }
-            try {
-                parent.onSuccessCall.accept(value);
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                onErrorInner(ex);
-                return;
-            }
-            this.upstream = DisposableHelper.DISPOSED;
-
-            downstream.onSuccess(value);
-
-            onAfterTerminate();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable e) {
-            if (this.upstream == DisposableHelper.DISPOSED) {
-                RxJavaPlugins.onError(e);
-                return;
-            }
-
-            onErrorInner(e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void onErrorInner(Throwable e) {
-            try {
-                parent.onErrorCall.accept(e);
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                e = new CompositeException(e, ex);
-            }
-
-            this.upstream = DisposableHelper.DISPOSED;
-
-            downstream.onError(e);
-
-            onAfterTerminate();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (this.upstream == DisposableHelper.DISPOSED) {
-                return;
-            }
-
-            try {
-                parent.onCompleteCall.run();
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                onErrorInner(ex);
-                return;
-            }
-            this.upstream = DisposableHelper.DISPOSED;
-
-            downstream.onComplete();
-
-            onAfterTerminate();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void onAfterTerminate() {
-            try {
-                parent.onAfterTerminate.run();
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                RxJavaPlugins.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -10,18 +10,18 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.concurrent.TimeUnit;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
 import io.reactivex.rxjava3.schedulers.Timed;
 
 public final class ObservableTimeInterval<T> extends AbstractObservableWithUpstream<T, Timed<T>> {
+
     final Scheduler scheduler;
+
     final TimeUnit unit;
 
     public ObservableTimeInterval(ObservableSource<T> source, TimeUnit unit, Scheduler scheduler) {
@@ -32,12 +32,15 @@ public final class ObservableTimeInterval<T> extends AbstractObservableWithUpstr
 
     @Override
     public void subscribeActual(Observer<? super Timed<T>> t) {
-        source.subscribe(new TimeIntervalObserver<>(t, unit, scheduler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class TimeIntervalObserver<T> implements Observer<T>, Disposable {
+
         final Observer<? super Timed<T>> downstream;
+
         final TimeUnit unit;
+
         final Scheduler scheduler;
 
         long lastTime;
@@ -52,40 +55,32 @@ public final class ObservableTimeInterval<T> extends AbstractObservableWithUpstr
 
         @Override
         public void onSubscribe(Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-                lastTime = scheduler.now(unit);
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            upstream.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream.isDisposed();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            long now = scheduler.now(unit);
-            long last = lastTime;
-            lastTime = now;
-            long delta = now - last;
-            downstream.onNext(new Timed<>(t, delta, unit));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            downstream.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

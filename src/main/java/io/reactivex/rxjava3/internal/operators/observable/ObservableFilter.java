@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import io.reactivex.rxjava3.annotations.Nullable;
@@ -19,7 +18,9 @@ import io.reactivex.rxjava3.functions.Predicate;
 import io.reactivex.rxjava3.internal.observers.BasicFuseableObserver;
 
 public final class ObservableFilter<T> extends AbstractObservableWithUpstream<T, T> {
+
     final Predicate<? super T> predicate;
+
     public ObservableFilter(ObservableSource<T> source, Predicate<? super T> predicate) {
         super(source);
         this.predicate = predicate;
@@ -27,10 +28,11 @@ public final class ObservableFilter<T> extends AbstractObservableWithUpstream<T,
 
     @Override
     public void subscribeActual(Observer<? super T> observer) {
-        source.subscribe(new FilterObserver<>(observer, predicate));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class FilterObserver<T> extends BasicFuseableObserver<T, T> {
+
         final Predicate<? super T> filter;
 
         FilterObserver(Observer<? super T> actual, Predicate<? super T> filter) {
@@ -40,36 +42,18 @@ public final class ObservableFilter<T> extends AbstractObservableWithUpstream<T,
 
         @Override
         public void onNext(T t) {
-            if (sourceMode == NONE) {
-                boolean b;
-                try {
-                    b = filter.test(t);
-                } catch (Throwable e) {
-                    fail(e);
-                    return;
-                }
-                if (b) {
-                    downstream.onNext(t);
-                }
-            } else {
-                downstream.onNext(null);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int mode) {
-            return transitiveBoundaryFusion(mode);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Nullable
         @Override
         public T poll() throws Throwable {
-            for (;;) {
-                T v = qd.poll();
-                if (v == null || filter.test(v)) {
-                    return v;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.*;
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.*;
 import io.reactivex.rxjava3.exceptions.*;
@@ -39,12 +36,7 @@ public final class FlowableGroupJoin<TLeft, TRight, TLeftEnd, TRightEnd, R> exte
 
     final BiFunction<? super TLeft, ? super Flowable<TRight>, ? extends R> resultSelector;
 
-    public FlowableGroupJoin(
-            Flowable<TLeft> source,
-            Publisher<? extends TRight> other,
-            Function<? super TLeft, ? extends Publisher<TLeftEnd>> leftEnd,
-            Function<? super TRight, ? extends Publisher<TRightEnd>> rightEnd,
-            BiFunction<? super TLeft, ? super Flowable<TRight>, ? extends R> resultSelector) {
+    public FlowableGroupJoin(Flowable<TLeft> source, Publisher<? extends TRight> other, Function<? super TLeft, ? extends Publisher<TLeftEnd>> leftEnd, Function<? super TRight, ? extends Publisher<TRightEnd>> rightEnd, BiFunction<? super TLeft, ? super Flowable<TRight>, ? extends R> resultSelector) {
         super(source);
         this.other = other;
         this.leftEnd = leftEnd;
@@ -54,19 +46,7 @@ public final class FlowableGroupJoin<TLeft, TRight, TLeftEnd, TRightEnd, R> exte
 
     @Override
     protected void subscribeActual(Subscriber<? super R> s) {
-
-        GroupJoinSubscription<TLeft, TRight, TLeftEnd, TRightEnd, R> parent =
-                new GroupJoinSubscription<>(s, leftEnd, rightEnd, resultSelector);
-
-        s.onSubscribe(parent);
-
-        LeftRightSubscriber left = new LeftRightSubscriber(parent, true);
-        parent.disposables.add(left);
-        LeftRightSubscriber right = new LeftRightSubscriber(parent, false);
-        parent.disposables.add(right);
-
-        source.subscribe(left);
-        other.subscribe(right);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     interface JoinSupport {
@@ -82,8 +62,7 @@ public final class FlowableGroupJoin<TLeft, TRight, TLeftEnd, TRightEnd, R> exte
         void innerCloseError(Throwable ex);
     }
 
-    static final class GroupJoinSubscription<TLeft, TRight, TLeftEnd, TRightEnd, R>
-    extends AtomicInteger implements Subscription, JoinSupport {
+    static final class GroupJoinSubscription<TLeft, TRight, TLeftEnd, TRightEnd, R> extends AtomicInteger implements Subscription, JoinSupport {
 
         private static final long serialVersionUID = -6071216598687999801L;
 
@@ -123,9 +102,7 @@ public final class FlowableGroupJoin<TLeft, TRight, TLeftEnd, TRightEnd, R> exte
 
         static final Integer RIGHT_CLOSE = 4;
 
-        GroupJoinSubscription(Subscriber<? super R> actual, Function<? super TLeft, ? extends Publisher<TLeftEnd>> leftEnd,
-                Function<? super TRight, ? extends Publisher<TRightEnd>> rightEnd,
-                        BiFunction<? super TLeft, ? super Flowable<TRight>, ? extends R> resultSelector) {
+        GroupJoinSubscription(Subscriber<? super R> actual, Function<? super TLeft, ? extends Publisher<TLeftEnd>> leftEnd, Function<? super TRight, ? extends Publisher<TRightEnd>> rightEnd, BiFunction<? super TLeft, ? super Flowable<TRight>, ? extends R> resultSelector) {
             this.downstream = actual;
             this.requested = new AtomicLong();
             this.disposables = new CompositeDisposable();
@@ -141,253 +118,57 @@ public final class FlowableGroupJoin<TLeft, TRight, TLeftEnd, TRightEnd, R> exte
 
         @Override
         public void request(long n) {
-            if (SubscriptionHelper.validate(n)) {
-                BackpressureHelper.add(requested, n);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            if (cancelled) {
-                return;
-            }
-            cancelled = true;
-            cancelAll();
-            if (getAndIncrement() == 0) {
-                queue.clear();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cancelAll() {
-            disposables.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void errorAll(Subscriber<?> a) {
-            Throwable ex = ExceptionHelper.terminate(error);
-
-            for (UnicastProcessor<TRight> up : lefts.values()) {
-                up.onError(ex);
-            }
-
-            lefts.clear();
-            rights.clear();
-
-            a.onError(ex);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void fail(Throwable exc, Subscriber<?> a, SimpleQueue<?> q) {
-            Exceptions.throwIfFatal(exc);
-            ExceptionHelper.addThrowable(error, exc);
-            q.clear();
-            cancelAll();
-            errorAll(a);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-            SpscLinkedArrayQueue<Object> q = queue;
-            Subscriber<? super R> a = downstream;
-
-            for (;;) {
-                for (;;) {
-                    if (cancelled) {
-                        q.clear();
-                        return;
-                    }
-
-                    Throwable ex = error.get();
-                    if (ex != null) {
-                        q.clear();
-                        cancelAll();
-                        errorAll(a);
-                        return;
-                    }
-
-                    boolean d = active.get() == 0;
-
-                    Integer mode = (Integer)q.poll();
-
-                    boolean empty = mode == null;
-
-                    if (d && empty) {
-                        for (UnicastProcessor<?> up : lefts.values()) {
-                            up.onComplete();
-                        }
-
-                        lefts.clear();
-                        rights.clear();
-                        disposables.dispose();
-
-                        a.onComplete();
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    Object val = q.poll();
-
-                    if (mode == LEFT_VALUE) {
-                        @SuppressWarnings("unchecked")
-                        TLeft left = (TLeft)val;
-
-                        UnicastProcessor<TRight> up = UnicastProcessor.create();
-                        int idx = leftIndex++;
-                        lefts.put(idx, up);
-
-                        Publisher<TLeftEnd> p;
-
-                        try {
-                            p = Objects.requireNonNull(leftEnd.apply(left), "The leftEnd returned a null Publisher");
-                        } catch (Throwable exc) {
-                            fail(exc, a, q);
-                            return;
-                        }
-
-                        LeftRightEndSubscriber end = new LeftRightEndSubscriber(this, true, idx);
-                        disposables.add(end);
-
-                        p.subscribe(end);
-
-                        ex = error.get();
-                        if (ex != null) {
-                            q.clear();
-                            cancelAll();
-                            errorAll(a);
-                            return;
-                        }
-
-                        R w;
-
-                        try {
-                            w = Objects.requireNonNull(resultSelector.apply(left, up), "The resultSelector returned a null value");
-                        } catch (Throwable exc) {
-                            fail(exc, a, q);
-                            return;
-                        }
-
-                        // TODO since only left emission calls the actual, it is possible to link downstream backpressure with left's source and not error out
-                        if (requested.get() != 0L) {
-                            a.onNext(w);
-                            BackpressureHelper.produced(requested, 1);
-                        } else {
-                            fail(MissingBackpressureException.createDefault(), a, q);
-                            return;
-                        }
-
-                        for (TRight right : rights.values()) {
-                            up.onNext(right);
-                        }
-                    }
-                    else if (mode == RIGHT_VALUE) {
-                        @SuppressWarnings("unchecked")
-                        TRight right = (TRight)val;
-
-                        int idx = rightIndex++;
-
-                        rights.put(idx, right);
-
-                        Publisher<TRightEnd> p;
-
-                        try {
-                            p = Objects.requireNonNull(rightEnd.apply(right), "The rightEnd returned a null Publisher");
-                        } catch (Throwable exc) {
-                            fail(exc, a, q);
-                            return;
-                        }
-
-                        LeftRightEndSubscriber end = new LeftRightEndSubscriber(this, false, idx);
-                        disposables.add(end);
-
-                        p.subscribe(end);
-
-                        ex = error.get();
-                        if (ex != null) {
-                            q.clear();
-                            cancelAll();
-                            errorAll(a);
-                            return;
-                        }
-
-                        for (UnicastProcessor<TRight> up : lefts.values()) {
-                            up.onNext(right);
-                        }
-                    }
-                    else if (mode == LEFT_CLOSE) {
-                        LeftRightEndSubscriber end = (LeftRightEndSubscriber)val;
-
-                        UnicastProcessor<TRight> up = lefts.remove(end.index);
-                        disposables.remove(end);
-                        if (up != null) {
-                            up.onComplete();
-                        }
-                    }
-                    else {
-                        LeftRightEndSubscriber end = (LeftRightEndSubscriber)val;
-
-                        rights.remove(end.index);
-                        disposables.remove(end);
-                    }
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void innerError(Throwable ex) {
-            if (ExceptionHelper.addThrowable(error, ex)) {
-                active.decrementAndGet();
-                drain();
-            } else {
-                RxJavaPlugins.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void innerComplete(LeftRightSubscriber sender) {
-            disposables.delete(sender);
-            active.decrementAndGet();
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void innerValue(boolean isLeft, Object o) {
-            synchronized (this) {
-                queue.offer(isLeft ? LEFT_VALUE : RIGHT_VALUE, o);
-            }
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void innerClose(boolean isLeft, LeftRightEndSubscriber index) {
-            synchronized (this) {
-                queue.offer(isLeft ? LEFT_CLOSE : RIGHT_CLOSE, index);
-            }
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void innerCloseError(Throwable ex) {
-            if (ExceptionHelper.addThrowable(error, ex)) {
-                drain();
-            } else {
-                RxJavaPlugins.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class LeftRightSubscriber
-    extends AtomicReference<Subscription>
-    implements FlowableSubscriber<Object>, Disposable {
+    static final class LeftRightSubscriber extends AtomicReference<Subscription> implements FlowableSubscriber<Object>, Disposable {
 
         private static final long serialVersionUID = 1883890389173668373L;
 
@@ -402,39 +183,36 @@ public final class FlowableGroupJoin<TLeft, TRight, TLeftEnd, TRightEnd, R> exte
 
         @Override
         public void dispose() {
-            SubscriptionHelper.cancel(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return get() == SubscriptionHelper.CANCELLED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Subscription s) {
-            SubscriptionHelper.setOnce(this, s, Long.MAX_VALUE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(Object t) {
-            parent.innerValue(isLeft, t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            parent.innerError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            parent.innerComplete(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
-    static final class LeftRightEndSubscriber
-    extends AtomicReference<Subscription>
-    implements FlowableSubscriber<Object>, Disposable {
+    static final class LeftRightEndSubscriber extends AtomicReference<Subscription> implements FlowableSubscriber<Object>, Disposable {
 
         private static final long serialVersionUID = 1883890389173668373L;
 
@@ -444,8 +222,7 @@ public final class FlowableGroupJoin<TLeft, TRight, TLeftEnd, TRightEnd, R> exte
 
         final int index;
 
-        LeftRightEndSubscriber(JoinSupport parent,
-                boolean isLeft, int index) {
+        LeftRightEndSubscriber(JoinSupport parent, boolean isLeft, int index) {
             this.parent = parent;
             this.isLeft = isLeft;
             this.index = index;
@@ -453,36 +230,32 @@ public final class FlowableGroupJoin<TLeft, TRight, TLeftEnd, TRightEnd, R> exte
 
         @Override
         public void dispose() {
-            SubscriptionHelper.cancel(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return get() == SubscriptionHelper.CANCELLED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Subscription s) {
-            SubscriptionHelper.setOnce(this, s, Long.MAX_VALUE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(Object t) {
-            if (SubscriptionHelper.cancel(this)) {
-                parent.innerClose(isLeft, this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            parent.innerCloseError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            parent.innerClose(isLeft, this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
-
 }

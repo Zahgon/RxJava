@@ -10,13 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.jdk8;
 
 import java.util.Objects;
 import java.util.function.*;
 import java.util.stream.Collector;
-
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -46,26 +44,12 @@ public final class ObservableCollectWithCollectorSingle<T, A, R> extends Single<
 
     @Override
     public Observable<R> fuseToObservable() {
-        return new ObservableCollectWithCollector<>(source, collector);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void subscribeActual(@NonNull SingleObserver<? super R> observer) {
-        A container;
-        BiConsumer<A, ? super T> accumulator;
-        Function<A, R> finisher;
-
-        try {
-            container = collector.supplier().get();
-            accumulator = collector.accumulator();
-            finisher = collector.finisher();
-        } catch (Throwable ex) {
-            Exceptions.throwIfFatal(ex);
-            EmptyDisposable.error(ex, observer);
-            return;
-        }
-
-        source.subscribe(new CollectorSingleObserver<>(observer, container, accumulator, finisher));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class CollectorSingleObserver<T, A, R> implements Observer<T>, Disposable {
@@ -91,70 +75,32 @@ public final class ObservableCollectWithCollectorSingle<T, A, R> extends Single<
 
         @Override
         public void onSubscribe(@NonNull Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (done) {
-                return;
-            }
-            try {
-                accumulator.accept(container, t);
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                upstream.dispose();
-                onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                RxJavaPlugins.onError(t);
-            } else {
-                done = true;
-                upstream = DisposableHelper.DISPOSED;
-                this.container = null;
-                downstream.onError(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-
-            done = true;
-            upstream = DisposableHelper.DISPOSED;
-            A container = this.container;
-            this.container = null;
-            R result;
-            try {
-                result = Objects.requireNonNull(finisher.apply(container), "The finisher returned a null value");
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                downstream.onError(ex);
-                return;
-            }
-
-            downstream.onSuccess(result);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            upstream.dispose();
-            upstream = DisposableHelper.DISPOSED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream == DisposableHelper.DISPOSED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -10,13 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.concurrent.atomic.AtomicReference;
-
 import org.reactivestreams.Subscriber;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.DisposableHelper;
@@ -41,12 +38,10 @@ public final class FlowableConcatWithSingle<T> extends AbstractFlowableWithUpstr
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        source.subscribe(new ConcatWithSubscriber<>(s, other));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class ConcatWithSubscriber<T>
-    extends SinglePostCompleteSubscriber<T, T>
-    implements SingleObserver<T> {
+    static final class ConcatWithSubscriber<T> extends SinglePostCompleteSubscriber<T, T> implements SingleObserver<T> {
 
         private static final long serialVersionUID = -7346385463600070225L;
 
@@ -62,37 +57,32 @@ public final class FlowableConcatWithSingle<T> extends AbstractFlowableWithUpstr
 
         @Override
         public void onSubscribe(Disposable d) {
-            DisposableHelper.setOnce(otherDisposable, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            produced++;
-            downstream.onNext(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSuccess(T t) {
-            complete(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            upstream = SubscriptionHelper.CANCELLED;
-            SingleSource<? extends T> ss = other;
-            other = null;
-            ss.subscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            super.cancel();
-            DisposableHelper.dispose(otherDisposable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

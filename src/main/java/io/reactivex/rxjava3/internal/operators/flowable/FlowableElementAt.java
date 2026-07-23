@@ -10,20 +10,20 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.NoSuchElementException;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.internal.subscriptions.*;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 
 public final class FlowableElementAt<T> extends AbstractFlowableWithUpstream<T, T> {
+
     final long index;
+
     final T defaultValue;
+
     final boolean errorOnFewer;
 
     public FlowableElementAt(Flowable<T> source, long index, T defaultValue, boolean errorOnFewer) {
@@ -35,7 +35,7 @@ public final class FlowableElementAt<T> extends AbstractFlowableWithUpstream<T, 
 
     @Override
     protected void subscribeActual(Subscriber<? super T> s) {
-        source.subscribe(new ElementAtSubscriber<>(s, index, defaultValue, errorOnFewer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class ElementAtSubscriber<T> extends DeferredScalarSubscription<T> implements FlowableSubscriber<T> {
@@ -43,7 +43,9 @@ public final class FlowableElementAt<T> extends AbstractFlowableWithUpstream<T, 
         private static final long serialVersionUID = 4066607327284737757L;
 
         final long index;
+
         final T defaultValue;
+
         final boolean errorOnFewer;
 
         Subscription upstream;
@@ -61,59 +63,27 @@ public final class FlowableElementAt<T> extends AbstractFlowableWithUpstream<T, 
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-                downstream.onSubscribe(this);
-                s.request(Long.MAX_VALUE);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (done) {
-                return;
-            }
-            long c = count;
-            if (c == index) {
-                done = true;
-                upstream.cancel();
-                complete(t);
-                return;
-            }
-            count = c + 1;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                RxJavaPlugins.onError(t);
-                return;
-            }
-            done = true;
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (!done) {
-                done = true;
-                T v = defaultValue;
-                if (v == null) {
-                    if (errorOnFewer) {
-                        downstream.onError(new NoSuchElementException());
-                    } else {
-                        downstream.onComplete();
-                    }
-                } else {
-                    complete(v);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            super.cancel();
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

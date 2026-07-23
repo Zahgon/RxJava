@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import org.reactivestreams.Subscriber;
-
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
 import io.reactivex.rxjava3.functions.Supplier;
@@ -22,20 +20,15 @@ import io.reactivex.rxjava3.internal.subscriptions.EmptySubscription;
 import io.reactivex.rxjava3.internal.util.ExceptionHelper;
 
 public final class FlowableError<T> extends Flowable<T> {
+
     final Supplier<? extends Throwable> errorSupplier;
+
     public FlowableError(Supplier<? extends Throwable> errorSupplier) {
         this.errorSupplier = errorSupplier;
     }
 
     @Override
     public void subscribeActual(Subscriber<? super T> s) {
-        Throwable error;
-        try {
-            error = ExceptionHelper.nullCheck(errorSupplier.get(), "Callable returned a null Throwable.");
-        } catch (Throwable t) {
-            Exceptions.throwIfFatal(t);
-            error = t;
-        }
-        EmptySubscription.error(error, s);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

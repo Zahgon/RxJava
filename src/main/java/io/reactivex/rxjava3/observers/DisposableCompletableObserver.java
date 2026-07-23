@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.observers;
 
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.CompletableObserver;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -57,24 +55,20 @@ public abstract class DisposableCompletableObserver implements CompletableObserv
 
     @Override
     public final void onSubscribe(@NonNull Disposable d) {
-        if (EndConsumerHelper.setOnce(this.upstream, d, getClass())) {
-            onStart();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Called once the single upstream {@link Disposable} is set via {@link #onSubscribe(Disposable)}.
-     */
     protected void onStart() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final boolean isDisposed() {
-        return upstream.get() == DisposableHelper.DISPOSED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final void dispose() {
-        DisposableHelper.dispose(upstream);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

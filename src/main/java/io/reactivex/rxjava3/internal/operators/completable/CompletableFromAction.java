@@ -10,7 +10,6 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.completable;
 
 import io.reactivex.rxjava3.core.*;
@@ -29,24 +28,6 @@ public final class CompletableFromAction extends Completable {
 
     @Override
     protected void subscribeActual(CompletableObserver observer) {
-        Disposable d = Disposable.empty();
-        observer.onSubscribe(d);
-        if (!d.isDisposed()) {
-            try {
-                run.run();
-            } catch (Throwable e) {
-                Exceptions.throwIfFatal(e);
-                if (!d.isDisposed()) {
-                    observer.onError(e);
-                } else {
-                    RxJavaPlugins.onError(e);
-                }
-                return;
-            }
-            if (!d.isDisposed()) {
-                observer.onComplete();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

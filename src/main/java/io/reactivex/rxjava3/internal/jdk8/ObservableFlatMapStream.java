@@ -10,13 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.jdk8;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
-
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.core.Observer;
@@ -46,32 +44,10 @@ public final class ObservableFlatMapStream<T, R> extends Observable<R> {
 
     @Override
     protected void subscribeActual(Observer<? super R> observer) {
-        if (source instanceof Supplier) {
-            Stream<? extends R> stream = null;
-            try {
-                @SuppressWarnings("unchecked")
-                T t = ((Supplier<T>)source).get();
-                if (t != null) {
-                    stream = Objects.requireNonNull(mapper.apply(t), "The mapper returned a null Stream");
-                }
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                EmptyDisposable.error(ex, observer);
-                return;
-            }
-
-            if (stream != null) {
-                ObservableFromStream.subscribeStream(observer, stream);
-            } else {
-                EmptyDisposable.complete(observer);
-            }
-        } else {
-            source.subscribe(new FlatMapStreamObserver<>(observer, mapper));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class FlatMapStreamObserver<T, R> extends AtomicInteger
-    implements Observer<T>, Disposable {
+    static final class FlatMapStreamObserver<T, R> extends AtomicInteger implements Observer<T>, Disposable {
 
         private static final long serialVersionUID = -5127032662980523968L;
 
@@ -92,72 +68,32 @@ public final class ObservableFlatMapStream<T, R> extends Observable<R> {
 
         @Override
         public void onSubscribe(@NonNull Disposable d) {
-            if (DisposableHelper.validate(this.upstream, d)) {
-                this.upstream = d;
-
-                downstream.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(@NonNull T t) {
-            if (done) {
-                return;
-            }
-            try {
-                try (Stream<? extends R> stream = Objects.requireNonNull(mapper.apply(t), "The mapper returned a null Stream")) {
-                    Iterator<? extends R> it = stream.iterator();
-                    while (it.hasNext()) {
-                        if (disposed) {
-                            done = true;
-                            break;
-                        }
-                        R value = Objects.requireNonNull(it.next(), "The Stream's Iterator.next returned a null value");
-                        if (disposed) {
-                            done = true;
-                            break;
-                        }
-                        downstream.onNext(value);
-                        if (disposed) {
-                            done = true;
-                            break;
-                        }
-                    }
-                }
-            } catch (Throwable ex) {
-                Exceptions.throwIfFatal(ex);
-                upstream.dispose();
-                onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(@NonNull Throwable e) {
-            if (done) {
-                RxJavaPlugins.onError(e);
-            } else {
-                done = true;
-                downstream.onError(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (!done) {
-                done = true;
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            disposed = true;
-            upstream.dispose();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return disposed;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

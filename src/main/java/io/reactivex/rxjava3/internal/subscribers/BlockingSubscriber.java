@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.subscribers;
 
 import java.util.Queue;
 import java.util.concurrent.atomic.AtomicReference;
-
 import org.reactivestreams.Subscription;
-
 import io.reactivex.rxjava3.core.FlowableSubscriber;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
 import io.reactivex.rxjava3.internal.util.NotificationLite;
@@ -36,39 +33,35 @@ public final class BlockingSubscriber<T> extends AtomicReference<Subscription> i
 
     @Override
     public void onSubscribe(Subscription s) {
-        if (SubscriptionHelper.setOnce(this, s)) {
-            queue.offer(NotificationLite.subscription(this));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(T t) {
-        queue.offer(NotificationLite.next(t));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable t) {
-        queue.offer(NotificationLite.error(t));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        queue.offer(NotificationLite.complete());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void request(long n) {
-        get().request(n);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void cancel() {
-        if (SubscriptionHelper.cancel(this)) {
-            queue.offer(TERMINATED);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isCancelled() {
-        return get() == SubscriptionHelper.CANCELLED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

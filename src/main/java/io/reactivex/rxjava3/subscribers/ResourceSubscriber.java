@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.subscribers;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.*;
-
 import org.reactivestreams.Subscription;
-
 import io.reactivex.rxjava3.core.FlowableSubscriber;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.disposables.ListCompositeDisposable;
@@ -93,80 +90,46 @@ import io.reactivex.rxjava3.internal.util.EndConsumerHelper;
  * @param <T> the value type
  */
 public abstract class ResourceSubscriber<T> implements FlowableSubscriber<T>, Disposable {
-    /** The active subscription. */
-    private final AtomicReference<Subscription> upstream = new AtomicReference<>();
-
-    /** The resource composite, can never be null. */
-    private final ListCompositeDisposable resources = new ListCompositeDisposable();
-
-    /** Remembers the request(n) counts until a subscription arrives. */
-    private final AtomicLong missedRequested = new AtomicLong();
 
     /**
-     * Adds a resource to this {@code ResourceSubscriber}.
-     *
-     * @param resource the resource to add
-     *
-     * @throws NullPointerException if {@code resource} is {@code null}
+     * The active subscription.
      */
+    private final AtomicReference<Subscription> upstream = new AtomicReference<>();
+
+    /**
+     * The resource composite, can never be null.
+     */
+    private final ListCompositeDisposable resources = new ListCompositeDisposable();
+
+    /**
+     * Remembers the request(n) counts until a subscription arrives.
+     */
+    private final AtomicLong missedRequested = new AtomicLong();
+
     public final void add(Disposable resource) {
-        Objects.requireNonNull(resource, "resource is null");
-        resources.add(resource);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final void onSubscribe(Subscription s) {
-        if (EndConsumerHelper.setOnce(this.upstream, s, getClass())) {
-            long r = missedRequested.getAndSet(0L);
-            if (r != 0L) {
-                s.request(r);
-            }
-            onStart();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Called once the upstream sets a {@link Subscription} on this {@code ResourceSubscriber}.
-     *
-     * <p>You can perform initialization at this moment. The default
-     * implementation requests {@link Long#MAX_VALUE} from upstream.
-     */
     protected void onStart() {
-        request(Long.MAX_VALUE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Request the specified amount of elements from upstream.
-     *
-     * <p>This method can be called before the upstream calls {@link #onSubscribe(Subscription)}.
-     * When the subscription happens, all missed requests are requested.
-     *
-     * @param n the request amount, must be positive
-     */
     protected final void request(long n) {
-        SubscriptionHelper.deferredRequest(upstream, missedRequested, n);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Cancels the subscription (if any) and disposes the resources associated with
-     * this {@code ResourceSubscriber} (if any).
-     *
-     * <p>This method can be called before the upstream calls {@link #onSubscribe(Subscription)} at which
-     * case the {@link Subscription} will be immediately cancelled.
-     */
     @Override
     public final void dispose() {
-        if (SubscriptionHelper.cancel(upstream)) {
-            resources.dispose();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this {@code ResourceSubscriber} has been disposed/cancelled.
-     * @return true if this {@code ResourceSubscriber} has been disposed/cancelled
-     */
     @Override
     public final boolean isDisposed() {
-        return upstream.get() == SubscriptionHelper.CANCELLED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

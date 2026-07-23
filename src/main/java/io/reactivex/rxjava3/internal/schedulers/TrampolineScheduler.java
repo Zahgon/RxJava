@@ -10,12 +10,10 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.schedulers;
 
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
-
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.Scheduler;
 import io.reactivex.rxjava3.disposables.*;
@@ -27,42 +25,37 @@ import io.reactivex.rxjava3.plugins.RxJavaPlugins;
  * after the current unit of work is completed.
  */
 public final class TrampolineScheduler extends Scheduler {
+
     private static final TrampolineScheduler INSTANCE = new TrampolineScheduler();
 
     public static TrampolineScheduler instance() {
-        return INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Worker createWorker() {
-        return new TrampolineWorker();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /* package accessible for unit tests */TrampolineScheduler() {
+    /* package accessible for unit tests */
+    TrampolineScheduler() {
     }
 
     @NonNull
     @Override
     public Disposable scheduleDirect(@NonNull Runnable run) {
-        RxJavaPlugins.onSchedule(run).run();
-        return EmptyDisposable.INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Disposable scheduleDirect(@NonNull Runnable run, long delay, TimeUnit unit) {
-        try {
-            unit.sleep(delay);
-            RxJavaPlugins.onSchedule(run).run();
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            RxJavaPlugins.onError(ex);
-        }
-        return EmptyDisposable.INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class TrampolineWorker extends Scheduler.Worker {
+
         final PriorityBlockingQueue<TimedRunnable> queue = new PriorityBlockingQueue<>();
 
         private final AtomicInteger wip = new AtomicInteger();
@@ -74,64 +67,31 @@ public final class TrampolineScheduler extends Scheduler {
         @NonNull
         @Override
         public Disposable schedule(@NonNull Runnable action) {
-            return enqueue(action, now(TimeUnit.MILLISECONDS));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @NonNull
         @Override
         public Disposable schedule(@NonNull Runnable action, long delayTime, @NonNull TimeUnit unit) {
-            long execTime = now(TimeUnit.MILLISECONDS) + unit.toMillis(delayTime);
-
-            return enqueue(new SleepingRunnable(action, this, execTime), execTime);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         Disposable enqueue(Runnable action, long execTime) {
-            if (disposed) {
-                return EmptyDisposable.INSTANCE;
-            }
-            final TimedRunnable timedRunnable = new TimedRunnable(action, execTime, counter.incrementAndGet());
-            queue.add(timedRunnable);
-
-            if (wip.getAndIncrement() == 0) {
-                int missed = 1;
-                for (;;) {
-                    for (;;) {
-                        if (disposed) {
-                            queue.clear();
-                            return EmptyDisposable.INSTANCE;
-                        }
-                        final TimedRunnable polled = queue.poll();
-                        if (polled == null) {
-                            break;
-                        }
-                        if (!polled.disposed) {
-                            polled.run.run();
-                        }
-                    }
-                    missed = wip.addAndGet(-missed);
-                    if (missed == 0) {
-                        break;
-                    }
-                }
-
-                return EmptyDisposable.INSTANCE;
-            } else {
-                // queue wasn't empty, a parent is already processing so we just add to the end of the queue
-                return Disposable.fromRunnable(new AppendToQueueTask(timedRunnable));
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            disposed = true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return disposed;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final class AppendToQueueTask implements Runnable {
+
             final TimedRunnable timedRunnable;
 
             AppendToQueueTask(TimedRunnable timedRunnable) {
@@ -140,16 +100,19 @@ public final class TrampolineScheduler extends Scheduler {
 
             @Override
             public void run() {
-                timedRunnable.disposed = true;
-                queue.remove(timedRunnable);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }
 
     static final class TimedRunnable implements Comparable<TimedRunnable> {
+
         final Runnable run;
+
         final long execTime;
-        final int count; // In case if time between enqueueing took less than 1ms
+
+        // In case if time between enqueueing took less than 1ms
+        final int count;
 
         volatile boolean disposed;
 
@@ -161,17 +124,16 @@ public final class TrampolineScheduler extends Scheduler {
 
         @Override
         public int compareTo(TimedRunnable that) {
-            int result = Long.compare(execTime, that.execTime);
-            if (result == 0) {
-                return Integer.compare(count, that.count);
-            }
-            return result;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static final class SleepingRunnable implements Runnable {
+
         private final Runnable run;
+
         private final TrampolineWorker worker;
+
         private final long execTime;
 
         SleepingRunnable(Runnable run, TrampolineWorker worker, long execTime) {
@@ -182,23 +144,7 @@ public final class TrampolineScheduler extends Scheduler {
 
         @Override
         public void run() {
-            if (!worker.disposed) {
-                long t = worker.now(TimeUnit.MILLISECONDS);
-                if (execTime > t) {
-                    long delay = execTime - t;
-                    try {
-                        Thread.sleep(delay);
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        RxJavaPlugins.onError(e);
-                        return;
-                    }
-                }
-
-                if (!worker.disposed) {
-                    run.run();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import org.reactivestreams.Subscription;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.internal.fuseable.FuseToFlowable;
@@ -31,16 +29,15 @@ public final class FlowableSingleMaybe<T> extends Maybe<T> implements FuseToFlow
 
     @Override
     protected void subscribeActual(MaybeObserver<? super T> observer) {
-        source.subscribe(new SingleElementSubscriber<>(observer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Flowable<T> fuseToFlowable() {
-        return RxJavaPlugins.onAssembly(new FlowableSingle<>(source, null, false));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class SingleElementSubscriber<T>
-    implements FlowableSubscriber<T>, Disposable {
+    static final class SingleElementSubscriber<T> implements FlowableSubscriber<T>, Disposable {
 
         final MaybeObserver<? super T> downstream;
 
@@ -56,64 +53,32 @@ public final class FlowableSingleMaybe<T> extends Maybe<T> implements FuseToFlow
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-                downstream.onSubscribe(this);
-                s.request(Long.MAX_VALUE);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (done) {
-                return;
-            }
-            if (value != null) {
-                done = true;
-                upstream.cancel();
-                upstream = SubscriptionHelper.CANCELLED;
-                downstream.onError(new IllegalArgumentException("Sequence contains more than one element!"));
-                return;
-            }
-            value = t;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                RxJavaPlugins.onError(t);
-                return;
-            }
-            done = true;
-            upstream = SubscriptionHelper.CANCELLED;
-            downstream.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-            upstream = SubscriptionHelper.CANCELLED;
-            T v = value;
-            value = null;
-            if (v == null) {
-                downstream.onComplete();
-            } else {
-                downstream.onSuccess(v);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dispose() {
-            upstream.cancel();
-            upstream = SubscriptionHelper.CANCELLED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return upstream == SubscriptionHelper.CANCELLED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

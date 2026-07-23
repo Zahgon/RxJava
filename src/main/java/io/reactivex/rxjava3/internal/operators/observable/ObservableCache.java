@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.observable;
 
 import java.util.concurrent.atomic.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 
@@ -24,8 +22,7 @@ import io.reactivex.rxjava3.disposables.Disposable;
  *
  * @param <T> the source element type
  */
-public final class ObservableCache<T> extends AbstractObservableWithUpstream<T, T>
-implements Observer<T> {
+public final class ObservableCache<T> extends AbstractObservableWithUpstream<T, T> implements Observer<T> {
 
     /**
      * The subscription to the source should happen at most once.
@@ -48,6 +45,7 @@ implements Observer<T> {
      */
     @SuppressWarnings("rawtypes")
     static final CacheDisposable[] EMPTY = new CacheDisposable[0];
+
     /**
      * A shared instance indicating the source has no more events and there
      * is no need to remember observers anymore.
@@ -103,227 +101,69 @@ implements Observer<T> {
 
     @Override
     protected void subscribeActual(Observer<? super T> t) {
-        CacheDisposable<T> consumer = new CacheDisposable<>(t, this);
-        t.onSubscribe(consumer);
-        add(consumer);
-
-        if (!once.get() && once.compareAndSet(false, true)) {
-            source.subscribe(this);
-        } else {
-            replay(consumer);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Check if this cached observable is connected to its source.
      * @return true if already connected
      */
-    /* public */boolean isConnected() {
-        return once.get();
+    /* public */
+    boolean isConnected() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Returns true if there are observers subscribed to this observable.
      * @return true if the cache has observers
      */
-    /* public */ boolean hasObservers() {
-        return observers.get().length != 0;
+    /* public */
+    boolean hasObservers() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Returns the number of events currently cached.
      * @return the number of currently cached event count
      */
-    /* public */ long cachedEventCount() {
-        return size;
+    /* public */
+    long cachedEventCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Atomically adds the consumer to the {@link #observers} copy-on-write array
-     * if the source has not yet terminated.
-     * @param consumer the consumer to add
-     */
     void add(CacheDisposable<T> consumer) {
-        for (;;) {
-            CacheDisposable<T>[] current = observers.get();
-            if (current == TERMINATED) {
-                return;
-            }
-            int n = current.length;
-
-            @SuppressWarnings("unchecked")
-            CacheDisposable<T>[] next = new CacheDisposable[n + 1];
-            System.arraycopy(current, 0, next, 0, n);
-            next[n] = consumer;
-
-            if (observers.compareAndSet(current, next)) {
-                return;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Atomically removes the consumer from the {@link #observers} copy-on-write array.
-     * @param consumer the consumer to remove
-     */
     @SuppressWarnings("unchecked")
     void remove(CacheDisposable<T> consumer) {
-        for (;;) {
-            CacheDisposable<T>[] current = observers.get();
-            int n = current.length;
-            if (n == 0) {
-                return;
-            }
-
-            int j = -1;
-            for (int i = 0; i < n; i++) {
-                if (current[i] == consumer) {
-                    j = i;
-                    break;
-                }
-            }
-
-            if (j < 0) {
-                return;
-            }
-            CacheDisposable<T>[] next;
-
-            if (n == 1) {
-                next = EMPTY;
-            } else {
-                next = new CacheDisposable[n - 1];
-                System.arraycopy(current, 0, next, 0, j);
-                System.arraycopy(current, j + 1, next, j, n - j - 1);
-            }
-
-            if (observers.compareAndSet(current, next)) {
-                return;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Replays the contents of this cache to the given consumer based on its
-     * current state and number of items requested by it.
-     * @param consumer the consumer to continue replaying items to
-     */
     void replay(CacheDisposable<T> consumer) {
-        // make sure there is only one replay going on at a time
-        if (consumer.getAndIncrement() != 0) {
-            return;
-        }
-
-        // see if there were more replay request in the meantime
-        int missed = 1;
-        // read out state into locals upfront to avoid being re-read due to volatile reads
-        long index = consumer.index;
-        int offset = consumer.offset;
-        Node<T> node = consumer.node;
-        Observer<? super T> downstream = consumer.downstream;
-        int capacity = capacityHint;
-
-        for (;;) {
-            // if the consumer got disposed, clear the node and quit
-            if (consumer.disposed) {
-                consumer.node = null;
-                return;
-            }
-
-            // first see if the source has terminated, read order matters!
-            boolean sourceDone = done;
-            // and if the number of items is the same as this consumer has received
-            boolean empty = size == index;
-
-            // if the source is done and we have all items so far, terminate the consumer
-            if (sourceDone && empty) {
-                // release the node object to avoid leaks through retained consumers
-                consumer.node = null;
-                // if error is not null then the source failed
-                Throwable ex = error;
-                if (ex != null) {
-                    downstream.onError(ex);
-                } else {
-                    downstream.onComplete();
-                }
-                return;
-            }
-
-            // there are still items not sent to the consumer
-            if (!empty) {
-             // if the offset in the current node has reached the node capacity
-                if (offset == capacity) {
-                    // switch to the subsequent node
-                    node = node.next;
-                    // reset the in-node offset
-                    offset = 0;
-                }
-
-                // emit the cached item
-                downstream.onNext(node.values[offset]);
-
-                // move the node offset forward
-                offset++;
-                // move the total consumed item count forward
-                index++;
-
-                // retry for the next item/terminal event if any
-                continue;
-            }
-
-            // commit the changed references back
-            consumer.index = index;
-            consumer.offset = offset;
-            consumer.node = node;
-            // release the changes and see if there were more replay request in the meantime
-            missed = consumer.addAndGet(-missed);
-            if (missed == 0) {
-                break;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSubscribe(Disposable d) {
-        // we can't do much with the upstream disposable
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(T t) {
-        int tailOffset = this.tailOffset;
-        // if the current tail node is full, create a fresh node
-        if (tailOffset == capacityHint) {
-            Node<T> n = new Node<>(tailOffset);
-            n.values[0] = t;
-            this.tailOffset = 1;
-            tail.next = n;
-            tail = n;
-        } else {
-            tail.values[tailOffset] = t;
-            this.tailOffset = tailOffset + 1;
-        }
-        size++;
-        for (CacheDisposable<T> consumer : observers.get()) {
-            replay(consumer);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public void onError(Throwable t) {
-        error = t;
-        done = true;
-        for (CacheDisposable<T> consumer : observers.getAndSet(TERMINATED)) {
-            replay(consumer);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public void onComplete() {
-        done = true;
-        for (CacheDisposable<T> consumer : observers.getAndSet(TERMINATED)) {
-            replay(consumer);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -331,8 +171,7 @@ implements Observer<T> {
      * {@code this} holds the work-in-progress counter for the serialized replay.
      * @param <T> the value type
      */
-    static final class CacheDisposable<T> extends AtomicInteger
-    implements Disposable {
+    static final class CacheDisposable<T> extends AtomicInteger implements Disposable {
 
         private static final long serialVersionUID = 6770240836423125754L;
 
@@ -362,15 +201,12 @@ implements Observer<T> {
 
         @Override
         public void dispose() {
-            if (!disposed) {
-                disposed = true;
-                parent.remove(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return disposed;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -393,7 +229,7 @@ implements Observer<T> {
 
         @SuppressWarnings("unchecked")
         Node(int capacityHint) {
-            this.values = (T[])new Object[capacityHint];
+            this.values = (T[]) new Object[capacityHint];
         }
     }
 }

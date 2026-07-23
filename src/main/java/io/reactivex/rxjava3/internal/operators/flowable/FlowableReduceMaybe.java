@@ -10,11 +10,9 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.exceptions.Exceptions;
@@ -22,7 +20,6 @@ import io.reactivex.rxjava3.functions.BiFunction;
 import io.reactivex.rxjava3.internal.fuseable.*;
 import io.reactivex.rxjava3.internal.subscriptions.SubscriptionHelper;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
-
 import java.util.Objects;
 
 /**
@@ -30,9 +27,7 @@ import java.util.Objects;
  *
  * @param <T> the value type
  */
-public final class FlowableReduceMaybe<T>
-extends Maybe<T>
-implements HasUpstreamPublisher<T>, FuseToFlowable<T> {
+public final class FlowableReduceMaybe<T> extends Maybe<T> implements HasUpstreamPublisher<T>, FuseToFlowable<T> {
 
     final Flowable<T> source;
 
@@ -45,20 +40,21 @@ implements HasUpstreamPublisher<T>, FuseToFlowable<T> {
 
     @Override
     public Publisher<T> source() {
-        return source;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Flowable<T> fuseToFlowable() {
-        return RxJavaPlugins.onAssembly(new FlowableReduce<>(source, reducer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void subscribeActual(MaybeObserver<? super T> observer) {
-        source.subscribe(new ReduceSubscriber<>(observer, reducer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class ReduceSubscriber<T> implements FlowableSubscriber<T>, Disposable {
+
         final MaybeObserver<? super T> downstream;
 
         final BiFunction<T, T, T> reducer;
@@ -76,68 +72,32 @@ implements HasUpstreamPublisher<T>, FuseToFlowable<T> {
 
         @Override
         public void dispose() {
-            upstream.cancel();
-            done = true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isDisposed() {
-            return done;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Subscription s) {
-            if (SubscriptionHelper.validate(this.upstream, s)) {
-                this.upstream = s;
-
-                downstream.onSubscribe(this);
-
-                s.request(Long.MAX_VALUE);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (done) {
-                return;
-            }
-            T v = value;
-            if (v == null) {
-                value = t;
-            } else {
-                try {
-                    value = Objects.requireNonNull(reducer.apply(v, t), "The reducer returned a null value");
-                } catch (Throwable ex) {
-                    Exceptions.throwIfFatal(ex);
-                    upstream.cancel();
-                    onError(ex);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                RxJavaPlugins.onError(t);
-                return;
-            }
-            done = true;
-            downstream.onError(t);
-         }
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-            T v = value;
-            if (v != null) {
-//                value = null;
-                downstream.onSuccess(v);
-            } else {
-                downstream.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

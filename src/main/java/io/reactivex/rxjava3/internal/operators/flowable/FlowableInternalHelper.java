@@ -10,14 +10,11 @@
  * distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
  * the License for the specific language governing permissions and limitations under the License.
  */
-
 package io.reactivex.rxjava3.internal.operators.flowable;
 
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
-
 import org.reactivestreams.*;
-
 import io.reactivex.rxjava3.core.*;
 import io.reactivex.rxjava3.flowables.ConnectableFlowable;
 import io.reactivex.rxjava3.functions.*;
@@ -28,12 +25,15 @@ import io.reactivex.rxjava3.internal.functions.*;
  */
 public final class FlowableInternalHelper {
 
-    /** Utility class. */
+    /**
+     * Utility class.
+     */
     private FlowableInternalHelper() {
         throw new IllegalStateException("No instances!");
     }
 
     static final class SimpleGenerator<T, S> implements BiFunction<S, Emitter<T>, S> {
+
         final Consumer<Emitter<T>> consumer;
 
         SimpleGenerator(Consumer<Emitter<T>> consumer) {
@@ -42,16 +42,16 @@ public final class FlowableInternalHelper {
 
         @Override
         public S apply(S t1, Emitter<T> t2) throws Throwable {
-            consumer.accept(t2);
-            return t1;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     public static <T, S> BiFunction<S, Emitter<T>, S> simpleGenerator(Consumer<Emitter<T>> consumer) {
-        return new SimpleGenerator<>(consumer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class SimpleBiGenerator<T, S> implements BiFunction<S, Emitter<T>, S> {
+
         final BiConsumer<S, Emitter<T>> consumer;
 
         SimpleBiGenerator(BiConsumer<S, Emitter<T>> consumer) {
@@ -60,16 +60,16 @@ public final class FlowableInternalHelper {
 
         @Override
         public S apply(S t1, Emitter<T> t2) throws Throwable {
-            consumer.accept(t1, t2);
-            return t1;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     public static <T, S> BiFunction<S, Emitter<T>, S> simpleBiGenerator(BiConsumer<S, Emitter<T>> consumer) {
-        return new SimpleBiGenerator<>(consumer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class ItemDelayFunction<T, U> implements Function<T, Publisher<T>> {
+
         final Function<? super T, ? extends Publisher<U>> itemDelay;
 
         ItemDelayFunction(Function<? super T, ? extends Publisher<U>> itemDelay) {
@@ -78,16 +78,16 @@ public final class FlowableInternalHelper {
 
         @Override
         public Publisher<T> apply(final T v) throws Throwable {
-            Publisher<U> p = Objects.requireNonNull(itemDelay.apply(v), "The itemDelay returned a null Publisher");
-            return new FlowableTakePublisher<>(p, 1).map(Functions.justFunction(v)).defaultIfEmpty(v);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     public static <T, U> Function<T, Publisher<T>> itemDelay(final Function<? super T, ? extends Publisher<U>> itemDelay) {
-        return new ItemDelayFunction<>(itemDelay);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class SubscriberOnNext<T> implements Consumer<T> {
+
         final Subscriber<T> subscriber;
 
         SubscriberOnNext(Subscriber<T> subscriber) {
@@ -96,11 +96,12 @@ public final class FlowableInternalHelper {
 
         @Override
         public void accept(T v) {
-            subscriber.onNext(v);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static final class SubscriberOnError<T> implements Consumer<Throwable> {
+
         final Subscriber<T> subscriber;
 
         SubscriberOnError(Subscriber<T> subscriber) {
@@ -109,11 +110,12 @@ public final class FlowableInternalHelper {
 
         @Override
         public void accept(Throwable v) {
-            subscriber.onError(v);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static final class SubscriberOnComplete<T> implements Action {
+
         final Subscriber<T> subscriber;
 
         SubscriberOnComplete(Subscriber<T> subscriber) {
@@ -122,24 +124,26 @@ public final class FlowableInternalHelper {
 
         @Override
         public void run() {
-            subscriber.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     public static <T> Consumer<T> subscriberOnNext(Subscriber<T> subscriber) {
-        return new SubscriberOnNext<>(subscriber);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Consumer<Throwable> subscriberOnError(Subscriber<T> subscriber) {
-        return new SubscriberOnError<>(subscriber);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Action subscriberOnComplete(Subscriber<T> subscriber) {
-        return new SubscriberOnComplete<>(subscriber);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class FlatMapWithCombinerInner<U, R, T> implements Function<U, R> {
+
         private final BiFunction<? super T, ? super U, ? extends R> combiner;
+
         private final T t;
 
         FlatMapWithCombinerInner(BiFunction<? super T, ? super U, ? extends R> combiner, T t) {
@@ -149,35 +153,33 @@ public final class FlowableInternalHelper {
 
         @Override
         public R apply(U w) throws Throwable {
-            return combiner.apply(t, w);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static final class FlatMapWithCombinerOuter<T, R, U> implements Function<T, Publisher<R>> {
+
         private final BiFunction<? super T, ? super U, ? extends R> combiner;
+
         private final Function<? super T, ? extends Publisher<? extends U>> mapper;
 
-        FlatMapWithCombinerOuter(BiFunction<? super T, ? super U, ? extends R> combiner,
-                Function<? super T, ? extends Publisher<? extends U>> mapper) {
+        FlatMapWithCombinerOuter(BiFunction<? super T, ? super U, ? extends R> combiner, Function<? super T, ? extends Publisher<? extends U>> mapper) {
             this.combiner = combiner;
             this.mapper = mapper;
         }
 
         @Override
         public Publisher<R> apply(final T t) throws Throwable {
-            @SuppressWarnings("unchecked")
-            Publisher<U> u = (Publisher<U>)Objects.requireNonNull(mapper.apply(t), "The mapper returned a null Publisher");
-            return new FlowableMapPublisher<>(u, new FlatMapWithCombinerInner<U, R, T>(combiner, t));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    public static <T, U, R> Function<T, Publisher<R>> flatMapWithCombiner(
-            final Function<? super T, ? extends Publisher<? extends U>> mapper,
-                    final BiFunction<? super T, ? super U, ? extends R> combiner) {
-        return new FlatMapWithCombinerOuter<>(combiner, mapper);
+    public static <T, U, R> Function<T, Publisher<R>> flatMapWithCombiner(final Function<? super T, ? extends Publisher<? extends U>> mapper, final BiFunction<? super T, ? super U, ? extends R> combiner) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class FlatMapIntoIterable<T, U> implements Function<T, Publisher<U>> {
+
         private final Function<? super T, ? extends Iterable<? extends U>> mapper;
 
         FlatMapIntoIterable(Function<? super T, ? extends Iterable<? extends U>> mapper) {
@@ -186,35 +188,37 @@ public final class FlowableInternalHelper {
 
         @Override
         public Publisher<U> apply(T t) throws Throwable {
-            return new FlowableFromIterable<>(Objects.requireNonNull(mapper.apply(t), "The mapper returned a null Iterable"));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     public static <T, U> Function<T, Publisher<U>> flatMapIntoIterable(final Function<? super T, ? extends Iterable<? extends U>> mapper) {
-        return new FlatMapIntoIterable<>(mapper);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Supplier<ConnectableFlowable<T>> replaySupplier(final Flowable<T> parent) {
-        return new ReplaySupplier<>(parent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Supplier<ConnectableFlowable<T>> replaySupplier(final Flowable<T> parent, final int bufferSize, boolean eagerTruncate) {
-        return new BufferedReplaySupplier<>(parent, bufferSize, eagerTruncate);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Supplier<ConnectableFlowable<T>> replaySupplier(final Flowable<T> parent, final int bufferSize, final long time, final TimeUnit unit, final Scheduler scheduler, boolean eagerTruncate) {
-        return new BufferedTimedReplay<>(parent, bufferSize, time, unit, scheduler, eagerTruncate);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Supplier<ConnectableFlowable<T>> replaySupplier(final Flowable<T> parent, final long time, final TimeUnit unit, final Scheduler scheduler, boolean eagerTruncate) {
-        return new TimedReplay<>(parent, time, unit, scheduler, eagerTruncate);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public enum RequestMax implements Consumer<Subscription> {
+
         INSTANCE;
+
         @Override
         public void accept(Subscription t) {
-            t.request(Long.MAX_VALUE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -228,7 +232,7 @@ public final class FlowableInternalHelper {
 
         @Override
         public ConnectableFlowable<T> get() {
-            return parent.replay();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -248,15 +252,20 @@ public final class FlowableInternalHelper {
 
         @Override
         public ConnectableFlowable<T> get() {
-            return parent.replay(bufferSize, eagerTruncate);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static final class BufferedTimedReplay<T> implements Supplier<ConnectableFlowable<T>> {
+
         final Flowable<T> parent;
+
         final int bufferSize;
+
         final long time;
+
         final TimeUnit unit;
+
         final Scheduler scheduler;
 
         final boolean eagerTruncate;
@@ -272,14 +281,18 @@ public final class FlowableInternalHelper {
 
         @Override
         public ConnectableFlowable<T> get() {
-            return parent.replay(bufferSize, time, unit, scheduler, eagerTruncate);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static final class TimedReplay<T> implements Supplier<ConnectableFlowable<T>> {
+
         private final Flowable<T> parent;
+
         private final long time;
+
         private final TimeUnit unit;
+
         private final Scheduler scheduler;
 
         final boolean eagerTruncate;
@@ -294,7 +307,7 @@ public final class FlowableInternalHelper {
 
         @Override
         public ConnectableFlowable<T> get() {
-            return parent.replay(time, unit, scheduler, eagerTruncate);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }
